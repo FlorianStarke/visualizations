@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group actions</title>
+<meta name="claude:search" content="Interactive maths page in English and German on group actions and the orbit-stabilizer theorem. An action is drawn as a graph with one arrow colour per generator. A marker walks along the arrows from a point x, and every group element found on the way is left on the point it reaches as a sequence of coloured dots, so each point of the orbit collects equally many. A coloured table of the group shows the stabilizer and its cosets. Examples: symmetries of a square, cube rotations, conjugation, and the actions in the proofs of Cauchy's and Sylow's theorems. Also: Gruppenoperation, Bahn, Stabilisator, Bahnensatz, Bahnformel.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141f);--ink:light-dark(#14162a,#eceefa);--mut:light-dark(#565a72,#a5a9c4);--rule:light-dark(#c9cee6,#363b56);--soft:light-dark(#eef1fc,#1e2237);--band:light-dark(#1c2fa8,#1a2468);
+--g0:light-dark(#2440d8,#7088ff);--g1:light-dark(#c8231f,#f0625f);--g2:light-dark(#12a58a,#22b592);--g3:light-dark(#8a3fb0,#c58ae6);--x:light-dark(#e09a10,#c98f1c);--co:light-dark(#d5dcfb,#2b3565)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.m{font-family:"STIX Two Text",Cambria,Georgia,"Times New Roman",serif}
+h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:600}
+h2{margin:0;font-size:20px;line-height:1.25;font-weight:600}
+p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+.b{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:none;font-weight:600}
+.b:hover:enabled{border-color:var(--ink)}.b:disabled{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding-block:20px 22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+#lang{flex:none;height:44px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#14162a;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.top+.chips{margin-top:18px}
+.chips{position:relative;padding-left:124px}.chips span{position:absolute;left:0;top:10px;color:#e6eaff}
+.chips button{min-height:44px;padding:4px 13px;border:1px solid #ffffff70;border-radius:6px;background:none;color:#fff}
+.chips [aria-pressed=true]{background:#fff;color:#1c2fa8;border-color:#fff;font-weight:600}
+#def{margin-top:14px;max-width:88ch}#def p{font-size:18px}#def ol{margin:8px 0 0}#def li{margin:3px 0}#def li{display:grid;grid-template-columns:176px minmax(0,1fr);align-items:baseline}#def ol{list-style:none;padding:0}@media(max-width:600px){#def li{grid-template-columns:minmax(0,1fr)}}#def li b{font-size:20px}#def li span{font:16px system-ui,sans-serif;color:#e6eaff}
+#thm{margin-top:16px;max-width:80ch;padding:12px 16px;border-radius:8px;background:#ffffff1c;font-size:20px;line-height:1.4}
+#why{margin-top:12px;max-width:88ch;color:#e6eaff;font-size:17px}
+header :focus-visible{outline-color:#fff}
+@media(max-width:700px){.chips{padding-left:0}.chips span{position:static;flex:0 0 100%}}
+</style>
+<header><div class="w">
+<div class="top"><h1 data-i="title">Group actions</h1><select id="lang" aria-label="Language / Sprache"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select></div>
+<div id="def"><p data-i="def1"></p><ol class="m"><li><b>e·x = x</b> <span data-i="ax1"></span></li><li><b>g·(h·x) = (gh)·x</b> <span data-i="ax2"></span></li></ol></div>
+<div class="chips" id="c0"></div><div class="chips" id="c1"></div><p id="thm" class="m"></p><p id="why"></p>
+</div></header>
+<style>
+main{padding-block:16px 28px;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px 36px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;min-height:44px}
+.bar label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.bar input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--g2)}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:104px}
+.gen{display:inline-flex;align-items:center;gap:9px;border-width:2px;border-color:var(--c)}
+.d{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:var(--c);margin-right:2px}
+.sq{white-space:nowrap}.sq sup{font-size:.62em;line-height:0;margin-left:-1px}
+#speed{width:110px;accent-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{min-height:42px;padding:0 13px;border:0;background:none}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+#seq{margin-top:10px;font-size:20px}#seq small{font:16px system-ui,sans-serif;color:var(--mut)}#seq small.m{font:19px "STIX Two Text",Cambria,Georgia,serif;margin-left:12px}
+#seq>div{min-height:34px}#seq .full{height:60px;overflow:hidden;line-height:29px}#seq .full .d{width:13.500px;height:13.500px;vertical-align:-1px}
+#st{display:block;width:100%;height:clamp(360px,56vh,520px);user-select:none;-webkit-user-select:none;fill:var(--ink);font:15px "STIX Two Text",Cambria,Georgia,"Times New Roman",serif}
+#st.tall{height:clamp(640px,86vh,720px)}@media(max-width:600px){#st.tall{height:860px}}
+#st text{text-anchor:middle;dominant-baseline:central}
+#st [data-x]{cursor:pointer}#st [data-x]:focus{outline:none}#st [data-x]:focus-visible .n{stroke:var(--g2);stroke-width:5}
+#cap{min-height:3.2em;margin:6px auto 10px;text-align:center;max-width:62ch;font-size:17px}
+#pn h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:20px}#pn h2:first-child{margin-top:4px}#pn h2 small{font:400 16px system-ui,sans-serif;color:var(--mut)}
+#tab{display:grid;gap:5px;margin-top:10px}
+#tab button{min-height:50px;padding:3px 2px;border:1.5px solid var(--rule);border-radius:6px;background:none;line-height:1.2;overflow:hidden}
+#tab button b{display:block;font:600 16px "STIX Two Text",Cambria,Georgia,serif;white-space:nowrap}#tab .sq{font-size:13px;min-height:16px;display:block}
+#tab button:not(.f) b{color:var(--mut);font-weight:400}#tab .f{border-color:transparent}#tab .now{border-color:var(--ink)}
+#tab.s button{min-height:44px}#tab.s b{font-size:15px}#tab.s .sq{font-size:11.500px}#tab.t b{font-size:13px}#tab.t .sq{font-size:10px}
+#pn .big{font-size:clamp(26px,3vw,34px);line-height:1.2;font-weight:600;margin-top:6px;min-height:1.2em}#pn .sm{color:var(--mut)}
+#pn .set{font-size:19px;margin-top:4px;overflow-wrap:anywhere}
+@media(max-width:480px){#tab.s b{font-size:14px}#tab.t b{font-size:11.500px;letter-spacing:-.3px}#tab.t .sq{font-size:9px}#tab.s{gap:4px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+#here{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 44px;padding-block:14px;border-bottom:1px solid var(--rule)}
+#here div{display:flex;gap:12px;align-items:baseline}#here b{font-size:24px;white-space:nowrap}#here span{font-size:17px}
+@media(max-width:800px){#here{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="w"><div id="here"></div></div>
+<main class="w">
+<section>
+<div class="bar"><button class="b" id="play"></button><span id="gens" class="bar"></span><button class="b" id="all"></button><button class="b" id="rs"></button><label><span data-i="speed"></span><input type="range" id="speed" min="0" max="4" step="0.5" value="2"></label></div>
+<div id="seq" class="m" aria-live="off"></div>
+<svg id="st" role="group"></svg>
+<p id="cap" aria-live="polite"></p>
+<div class="bar"><span data-i="click"></span><span class="seg" role="group"><button id="ma" type="button"></button><button id="mx" type="button"></button></span><label><input type="checkbox" id="hue" checked><span data-i="hue"></span></label><label id="pl"><input type="checkbox" id="pic" checked><span data-i="pic"></span></label></div>
+</section>
+<section id="pn"></section>
+</main>
+<style>
+.ed{border-top:1px solid var(--rule);padding-block:22px 40px}
+#own{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-top:14px}
+#own label{display:block;font-size:15px;color:var(--mut)}#own .f{flex:1 1 300px}
+#own input,#own select{display:block;width:100%;height:46px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);font-size:17px}
+#err{color:var(--g1);font-weight:600;min-height:1.5em;margin-top:10px}
+</style>
+<section class="ed"><div class="w"><h2 data-i="own"></h2><p data-i="ownp" style="color:var(--mut);max-width:80ch"></p>
+<form id="own" autocomplete="off"><label class="f"><span data-i="gen"></span><input id="txt" value="(1 2 3), (1 2)(4 5)" spellcheck="false"></label><label><span data-i="on"></span><select id="act"></select></label><button class="b" data-i="go"></button></form><p id="err" role="alert"></p></div></section>
+<script>
+{
+/* ---------- Words ---------- */
+const TX={
+en:{title:'Group actions',g0:'Examples',g1:'Towards Sylow',def1:'Definition. A group G acts on a set X if there is a map G × X → X, written (g, x) ↦ g·x, such that for all x in X and all g, h in G:',ax1:'The identity moves nothing.',ax2:'First h, then g is the same as the product gh. This is why sequences are read from right to left.',whole:'Whole path:',short_:'Simplified:',steps:n=>n==1?'1 step':n+' steps',hue:'Colours',play:'Walk',pause:'Pause',all:'Find all',rs:'Start over',speed:'Speed',pic:'Picture',click:'Move:',ma:'all points',mx:'only x',like:n=>`1 of ${n} orbits like this`,leg:'In A₄: a = (1 2)(3 4), b = (1 3)(2 4), c = (1 4)(2 3), d = (1 2 3).',
+thms:{ost:['Orbit-stabilizer theorem','If a finite group G acts on X, then |G| = |G·x| · |Stab(x)| for every x in X.'],
+cyc:['Theorem','The orbits of an action divide X into disjoint parts. For the powers of a permutation, these parts are its cycles.'],
+col:['Theorem','Every point of X lies in exactly one orbit, so |X| is the sum of the lengths of all orbits.'],
+conj:['Class equation','For a finite group G, |G| = |Z(G)| + Σ |G : C(x)|. The sum takes one x from each conjugacy class with more than one element.'],
+cau:['Cauchy’s theorem','If a prime p divides the order of a finite group G, then G contains an element of order p.'],
+wie:['First Sylow theorem','Let G be a finite group and pᵏ a prime power that divides |G|. Then G has a subgroup of order pᵏ. If pᵏ is the highest power of p dividing |G|, it is called a Sylow p-subgroup.'],
+cos:['Second Sylow theorem','Any two Sylow p-subgroups P and Q of a finite group G are conjugate: there is a g in G with g⁻¹Qg = P.'],
+syl:['Third Sylow theorem, part 1','Let |G| = pᵏ · m, where p does not divide m. Then the number nₚ of Sylow p-subgroups divides m.'],
+cnt:['Third Sylow theorem, part 2','The number nₚ of Sylow p-subgroups satisfies nₚ ≡ 1 modulo p.']},
+gob:n=>`Go one step along ${n}`,grp:'Group',fnd:(a,b)=>`${a} of ${b} found`,tile:'Walk this element, starting at x',whyb:'Why equally many?',
+own:'Your own group',ownp:'Enter generators as cycles, separated by commas. The group may have at most 60 elements, on the numbers 1 to 8.',gen:'Generators',on:'Acts on',go:'Show',
+acts:{pts:'the numbers 1 to n',pairs:'pairs of numbers',conj:'itself, by conjugation',left:'itself, by multiplication'},
+here:{cyc:['Powers of σ','numbers 1 to 10','the image g(x)'],sq:['Symmetries of the square, D₄','corners of the square','the corner that g takes x to'],diag:['Symmetries of the square, D₄','diagonals 13 and 24','the diagonal that g takes x to'],col:['Symmetries of the square, D₄','black and white colourings of the corners','the colouring turned or reflected by g'],
+face:['Rotations of the cube','faces of the cube','the face that g takes x to'],edge:['Rotations of the cube','edges of the cube','the edge that g takes x to'],corn:['Rotations of the cube','corners of the cube','the corner that g takes x to'],conj:['Symmetric group S₃','the elements of S₃','g x g⁻¹'],
+cau:['Cyclic group C₃, generated by z','triples from A₄ with product e','z·(x₁, x₂, x₃) = (x₂, x₃, x₁)'],wie:['Alternating group A₄','subsets of A₄ with 4 elements','multiply each element of x by g from the left'],cos:['Sylow 3-subgroup Q = ⟨q⟩ of A₄','cosets of P = ⟨d⟩ in A₄','multiply the coset by q from the left'],syl:['Alternating group A₄','Sylow 3-subgroups of A₄','g x g⁻¹'],cnt:['P = ⟨d⟩, a Sylow 3-subgroup of A₄','Sylow 3-subgroups of A₄','g x g⁻¹'],
+own:k=>['Your group',{pts:'the numbers 1 to n',pairs:'pairs of numbers',conj:'the elements of G',left:'the elements of G'}[k],{pts:'the image g(x)',pairs:'the pair of the two images',conj:'g x g⁻¹',left:'the product g x'}[k]]},
+msg:{start:'Every arrow colour is a generator. Press “Walk”, or choose the next arrow yourself. Each sequence of steps is an element of G, and it stays as a label on the point it reaches.',go:'Press “Walk”, or choose the next arrow yourself.',
+new:(n,l)=>`New: ${n} takes x to ${l}, a new point of the orbit.`,again:(n,l)=>`New: ${n} is another way to ${l}. One point can have several labels.`,stab:n=>`New: ${n} leads back to x, so it is in the stabilizer.`,
+known:n=>`${n} has already been found.`,short:(a,b)=>`${a} does the same as ${b}, which has already been found.`,walk:(n,m)=>`Starting at x and walking ${m} = ${n}, from right to left.`,
+done:(o,s)=>o>1?`All elements are found. Each of the ${o} points in the orbit has ${s} ${s>1?'labels':'label'}, exactly as many as x itself.`:'All elements are found. Every one of them leaves x in place, so the stabilizer is the whole group.',
+why:'Take one fixed way from x to another point. If you go through a label of x first, you always get a new way to that point, and every way arises like this. So both points have equally many labels.'},
+orb:'Orbit',stab:'Stabilizer',thm:'Orbit-stabilizer theorem',split:'All orbits',splitp:n=>n>1?`X splits into ${n} orbits.`:'There is only one orbit. The action is transitive.',fix:n=>n==1?' One of them is a fixed point.':n>1?` ${n} of them are fixed points.`:'',
+pt:l=>`Point ${l}. Choose as x.`,bad:'Please write cycles such as (1 2 3), (1 2)(4 5), with the numbers 1 to 8.',big:'This group has more than 60 elements. Please choose smaller generators.',ownw:n=>`Your group has ${n} elements.`,
+faces:['F','B','R','L','T','D'],
+ex:{cyc:['Powers of a permutation','The powers of σ = (1 2 3 4)(5 6)(7 8 9) act on the numbers 1 to 10. The orbits are exactly the cycles of σ.'],
+sq:['Square: corners','The 8 symmetries of a square act on its corners. r is a quarter turn and s the reflection that keeps corner 1 in place.'],
+diag:['Square: diagonals','The same 8 symmetries act on the two diagonals. The orbit is smaller, so the stabilizer is larger.'],
+col:['Square: colourings','The symmetries of the square act on its 16 colourings with two colours. Colourings in one orbit look the same after turning or reflecting.'],
+face:['Cube: faces','The 24 rotations of a cube act on its 6 faces (front, back, right, left, top, down). The names in the table say how a rotation permutes the four space diagonals.'],
+edge:['Cube: edges','The 24 rotations of a cube act on its 12 edges. Each edge is named after its two faces.'],
+corn:['Cube: corners','The 24 rotations of a cube act on its 8 corners. The stabilizer consists of the turns about the diagonal through the corner.'],
+conj:['Conjugation in S₃','S₃ acts on itself by g·x = g x g⁻¹. The orbits are the conjugacy classes and the stabilizers are the centralizers.'],
+cau:['Cauchy','Take p = 3 and G = A₄. X consists of all triples from A₄ with product e. There are 12 · 12 = 144, because two entries determine the third. C₃ shifts them cyclically, so orbits have length 1 or 3, and the number of fixed points is divisible by 3. Fixed points are (x, x, x) with x³ = e. Since (e, e, e) is one, there must be more. Here there are 9, so A₄ has 8 elements of order 3.'],
+wie:['Sylow 1: existence','A₄ has 12 = 2² · 3 elements and acts by multiplication on its subsets with 4 elements, drawn as filled fields of the group table. There are 495, an odd number, so some orbit has odd length. Its stabilizer has an order divisible by 4. It cannot be larger than 4, because only e fixes an element under multiplication. So it is a subgroup of order 4.'],
+cos:['Sylow 2: conjugate','Let P = ⟨d⟩ and let Q be another Sylow 3-subgroup of A₄. Q acts by multiplication on the 4 cosets gP, which are the columns of the group table. Orbits have length 1 or 3, and 4 is not divisible by 3, so there is a fixed coset gP. For it QgP = gP, so g⁻¹Qg lies in P. Both have 3 elements, so they are equal. Here g = a.'],
+syl:['Sylow 3: divides m','A₄ acts by conjugation on its Sylow 3-subgroups. By the second theorem there is only one orbit. The stabilizer of P is the normalizer N(P), so n₃ = 12 : |N(P)|. Since P lies in N(P), n₃ divides 12 : 3 = 4. Here N(P) = P and n₃ = 4.'],
+cnt:['Sylow 3: 1 modulo p','Now only P = ⟨d⟩ acts by conjugation on the four Sylow 3-subgroups of A₄. P itself is the only fixed point, and all other orbits have a length divisible by 3. So n₃ = 1 + 3.']}},
+de:{title:'Gruppenoperationen',g0:'Beispiele',g1:'Richtung Sylow',def1:'Definition. Eine Gruppe G operiert auf einer Menge X, wenn es eine Abbildung G × X → X gibt, geschrieben (g, x) ↦ g·x, so dass für alle x aus X und alle g, h aus G gilt:',ax1:'Das neutrale Element bewegt nichts.',ax2:'Erst h, dann g ist dasselbe wie das Produkt gh. Deshalb liest man die Folgen von rechts nach links.',whole:'Ganzer Weg:',short_:'Vereinfacht:',steps:n=>n==1?'1 Schritt':n+' Schritte',hue:'Farben',play:'Loslaufen',pause:'Pause',all:'Alle finden',rs:'Von vorn',speed:'Tempo',pic:'Bild',click:'Bewegen:',ma:'alle Punkte',mx:'nur x',like:n=>`1 von ${n} solchen Bahnen`,leg:'In A₄: a = (1 2)(3 4), b = (1 3)(2 4), c = (1 4)(2 3), d = (1 2 3).',
+thms:{ost:['Bahnensatz','Operiert eine endliche Gruppe G auf X, dann gilt |G| = |G·x| · |Stab(x)| für jedes x aus X.'],
+cyc:['Satz','Die Bahnen einer Operation zerlegen X in disjunkte Teile. Bei den Potenzen einer Permutation sind diese Teile ihre Zyklen.'],
+col:['Satz','Jeder Punkt von X liegt in genau einer Bahn, also ist |X| die Summe der Längen aller Bahnen.'],
+conj:['Klassengleichung','Für eine endliche Gruppe G gilt |G| = |Z(G)| + Σ |G : C(x)|. Die Summe läuft über je ein x aus jeder Konjugationsklasse mit mehr als einem Element.'],
+cau:['Satz von Cauchy','Teilt eine Primzahl p die Ordnung einer endlichen Gruppe G, dann enthält G ein Element der Ordnung p.'],
+wie:['Erster Sylowsatz','Sei G eine endliche Gruppe und pᵏ eine Primzahlpotenz, die |G| teilt. Dann hat G eine Untergruppe der Ordnung pᵏ. Ist pᵏ die höchste Potenz von p, die |G| teilt, heißt sie p-Sylowgruppe.'],
+cos:['Zweiter Sylowsatz','Je zwei p-Sylowgruppen P und Q einer endlichen Gruppe G sind konjugiert: Es gibt ein g in G mit g⁻¹Qg = P.'],
+syl:['Dritter Sylowsatz, Teil 1','Sei |G| = pᵏ · m, wobei p kein Teiler von m ist. Dann teilt die Anzahl nₚ der p-Sylowgruppen die Zahl m.'],
+cnt:['Dritter Sylowsatz, Teil 2','Für die Anzahl nₚ der p-Sylowgruppen gilt nₚ ≡ 1 modulo p.']},
+gob:n=>`Einen Schritt mit ${n} gehen`,grp:'Gruppe',fnd:(a,b)=>`${a} von ${b} gefunden`,tile:'Dieses Element laufen, von x aus',whyb:'Warum gleich viele?',
+own:'Eigene Gruppe',ownp:'Erzeuger als Zyklen eingeben, durch Kommas getrennt. Die Gruppe darf höchstens 60 Elemente haben, auf den Zahlen 1 bis 8.',gen:'Erzeuger',on:'Operiert auf',go:'Anzeigen',
+acts:{pts:'den Zahlen 1 bis n',pairs:'Paaren von Zahlen',conj:'sich selbst, durch Konjugation',left:'sich selbst, durch Multiplikation'},
+here:{cyc:['Potenzen von σ','Zahlen 1 bis 10','das Bild g(x)'],sq:['Symmetrien des Quadrats, D₄','Ecken des Quadrats','die Ecke, auf die g die Ecke x bringt'],diag:['Symmetrien des Quadrats, D₄','Diagonalen 13 und 24','die Diagonale, auf die g die Diagonale x bringt'],col:['Symmetrien des Quadrats, D₄','schwarz-weiße Färbungen der Ecken','die mit g gedrehte oder gespiegelte Färbung'],
+face:['Drehungen des Würfels','Seiten des Würfels','die Seite, auf die g die Seite x bringt'],edge:['Drehungen des Würfels','Kanten des Würfels','die Kante, auf die g die Kante x bringt'],corn:['Drehungen des Würfels','Ecken des Würfels','die Ecke, auf die g die Ecke x bringt'],conj:['Symmetrische Gruppe S₃','die Elemente von S₃','g x g⁻¹'],
+cau:['Zyklische Gruppe C₃, erzeugt von z','Tripel aus A₄ mit Produkt e','z·(x₁, x₂, x₃) = (x₂, x₃, x₁)'],wie:['Alternierende Gruppe A₄','Teilmengen von A₄ mit 4 Elementen','jedes Element von x von links mit g multiplizieren'],cos:['3-Sylowgruppe Q = ⟨q⟩ von A₄','Nebenklassen von P = ⟨d⟩ in A₄','die Nebenklasse von links mit q multiplizieren'],syl:['Alternierende Gruppe A₄','3-Sylowgruppen von A₄','g x g⁻¹'],cnt:['P = ⟨d⟩, eine 3-Sylowgruppe von A₄','3-Sylowgruppen von A₄','g x g⁻¹'],
+own:k=>['Eigene Gruppe',{pts:'die Zahlen 1 bis n',pairs:'Paare von Zahlen',conj:'die Elemente von G',left:'die Elemente von G'}[k],{pts:'das Bild g(x)',pairs:'das Paar der beiden Bilder',conj:'g x g⁻¹',left:'das Produkt g x'}[k]]},
+msg:{start:'Jede Pfeilfarbe ist ein Erzeuger. „Loslaufen“ drücken oder den nächsten Pfeil selbst wählen. Jede Folge von Schritten ist ein Element von G und bleibt als Etikett an dem Punkt, den sie erreicht.',go:'„Loslaufen“ drücken oder den nächsten Pfeil selbst wählen.',
+new:(n,l)=>`Neu: ${n} bringt x zu ${l}, einem neuen Punkt der Bahn.`,again:(n,l)=>`Neu: ${n} ist ein weiterer Weg zu ${l}. Ein Punkt kann mehrere Etiketten haben.`,stab:n=>`Neu: ${n} führt zurück zu x, liegt also im Stabilisator.`,
+known:n=>`${n} ist schon gefunden.`,short:(a,b)=>`${a} bewirkt dasselbe wie ${b} und ist schon gefunden.`,walk:(n,m)=>`Von x aus wird ${m} = ${n} gelaufen, von rechts nach links.`,
+done:(o,s)=>o>1?`Alle Elemente sind gefunden. Jeder der ${o} Punkte der Bahn hat ${s} ${s>1?'Etiketten':'Etikett'}, genau so viele wie x selbst.`:'Alle Elemente sind gefunden. Jedes lässt x fest, also ist der Stabilisator die ganze Gruppe.',
+why:'Man nimmt einen festen Weg von x zu einem anderen Punkt. Geht man vorher ein Etikett von x, ergibt das immer einen neuen Weg zu diesem Punkt, und jeder Weg entsteht so. Also haben beide Punkte gleich viele Etiketten.'},
+orb:'Bahn',stab:'Stabilisator',thm:'Bahnensatz',split:'Alle Bahnen',splitp:n=>n>1?`X zerfällt in ${n} Bahnen.`:'Es gibt nur eine Bahn. Die Operation ist transitiv.',fix:n=>n==1?' Eine davon ist ein Fixpunkt.':n>1?` ${n} davon sind Fixpunkte.`:'',
+pt:l=>`Punkt ${l}. Als x wählen.`,bad:'Bitte Zyklen wie (1 2 3), (1 2)(4 5) mit den Zahlen 1 bis 8 eingeben.',big:'Diese Gruppe hat mehr als 60 Elemente. Bitte kleinere Erzeuger wählen.',ownw:n=>`Die eigene Gruppe hat ${n} ${n==1?'Element':'Elemente'}.`,
+faces:['V','H','R','L','O','U'],
+ex:{cyc:['Potenzen einer Permutation','Die Potenzen von σ = (1 2 3 4)(5 6)(7 8 9) operieren auf den Zahlen 1 bis 10. Die Bahnen sind genau die Zyklen von σ.'],
+sq:['Quadrat: Ecken','Die 8 Symmetrien eines Quadrats operieren auf seinen Ecken. r ist eine Vierteldrehung, s die Spiegelung, die Ecke 1 festhält.'],
+diag:['Quadrat: Diagonalen','Dieselben 8 Symmetrien operieren auf den beiden Diagonalen. Die Bahn ist kleiner, also ist der Stabilisator größer.'],
+col:['Quadrat: Färbungen','Die Symmetrien des Quadrats operieren auf seinen 16 Färbungen mit zwei Farben. Färbungen in derselben Bahn sehen nach Drehen oder Spiegeln gleich aus.'],
+face:['Würfel: Seiten','Die 24 Drehungen eines Würfels operieren auf seinen 6 Seiten (vorne, hinten, rechts, links, oben, unten). Die Namen in der Tabelle sagen, wie eine Drehung die vier Raumdiagonalen vertauscht.'],
+edge:['Würfel: Kanten','Die 24 Drehungen eines Würfels operieren auf seinen 12 Kanten. Jede Kante ist nach ihren beiden Seiten benannt.'],
+corn:['Würfel: Ecken','Die 24 Drehungen eines Würfels operieren auf seinen 8 Ecken. Der Stabilisator besteht aus den Drehungen um die Diagonale durch die Ecke.'],
+conj:['Konjugation in S₃','S₃ operiert auf sich selbst durch g·x = g x g⁻¹. Die Bahnen sind die Konjugationsklassen, die Stabilisatoren die Zentralisatoren.'],
+cau:['Cauchy','Sei p = 3 und G = A₄. X besteht aus allen Tripeln aus A₄ mit Produkt e. Es gibt 12 · 12 = 144, denn zwei Einträge bestimmen den dritten. C₃ verschiebt sie zyklisch, also haben Bahnen Länge 1 oder 3, und die Anzahl der Fixpunkte ist durch 3 teilbar. Fixpunkte sind (x, x, x) mit x³ = e. Da (e, e, e) einer ist, muss es weitere geben. Hier sind es 9, also hat A₄ 8 Elemente der Ordnung 3.'],
+wie:['Sylow 1: Existenz','A₄ hat 12 = 2² · 3 Elemente und operiert durch Multiplikation auf seinen Teilmengen mit 4 Elementen, gezeichnet als gefüllte Felder der Gruppentabelle. Es gibt 495, eine ungerade Anzahl, also hat eine Bahn ungerade Länge. Die Ordnung ihres Stabilisators ist durch 4 teilbar. Größer als 4 kann sie nicht sein, denn bei der Multiplikation hält nur e ein Element fest. Also ist er eine Untergruppe der Ordnung 4.'],
+cos:['Sylow 2: konjugiert','Sei P = ⟨d⟩ und Q eine andere 3-Sylowgruppe von A₄. Q operiert durch Multiplikation auf den 4 Nebenklassen gP, das sind die Spalten der Gruppentabelle. Bahnen haben Länge 1 oder 3, und 4 ist nicht durch 3 teilbar, also gibt es eine feste Nebenklasse gP. Für sie gilt QgP = gP, also liegt g⁻¹Qg in P. Beide haben 3 Elemente, sind also gleich. Hier ist g = a.'],
+syl:['Sylow 3: teilt m','A₄ operiert durch Konjugation auf seinen 3-Sylowgruppen. Nach dem zweiten Satz gibt es nur eine Bahn. Der Stabilisator von P ist der Normalisator N(P), also ist n₃ = 12 : |N(P)|. Da P in N(P) liegt, teilt n₃ die Zahl 12 : 3 = 4. Hier ist N(P) = P und n₃ = 4.'],
+cnt:['Sylow 3: 1 modulo p','Jetzt operiert nur P = ⟨d⟩ durch Konjugation auf den vier 3-Sylowgruppen von A₄. P selbst ist der einzige Fixpunkt, und alle anderen Bahnen haben eine durch 3 teilbare Länge. Also ist n₃ = 1 + 3.']}}};
+//ENGINE
+/* ---------- Permutations: arrays, p[i] = image of i. mul(g,h) applies h first. ---------- */
+const mul=(g,h)=>h.map(i=>g[i]),inv=g=>{const r=[];g.forEach((v,i)=>r[v]=i);return r};
+const perm=(n,...cs)=>{const p=Array.from({length:n},(_,i)=>i);for(const c of cs)c.forEach((a,i)=>p[a-1]=c[(i+1)%c.length]-1);return p};
+const cyclesOf=p=>{const s=new Set,o=[];p.forEach((_,i)=>{if(s.has(i))return;const c=[];for(let x=i;!s.has(x);x=p[x]){s.add(x);c.push(x)}o.push(c)});return o};
+const cyc=p=>cyclesOf(p).filter(c=>c.length>1).map(c=>'('+c.map(i=>i+1).join('')+')').join('')||'e';
+function generate(gens,max=60){const e=gens[0].map((_,i)=>i),G=[e],at=new Map([[e+'',0]]);
+  for(let i=0;i<G.length;i++)for(const g of gens){const q=mul(g,G[i]);if(!at.has(q+'')){at.set(q+'',G.length);G.push(q);if(G.length>max)return null}}return G}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',pow=(a,k)=>k?a+(k>1?[...String(k)].map(d=>SUP[d]).join(''):''):'';
+const choose2=a=>a.flatMap((x,i)=>a.slice(i+1).map(y=>[x,y]));
+// Turns a group and a list of objects into tables: A[g][x] = number of g·x
+function action({G,names,gens,gn,X,labels,key=x=>x+'',act,...o}){const at=new Map(X.map((x,i)=>[key(x),i])),A=G.map(g=>X.map(x=>at.get(key(act(g,x)))));
+  const id=new Map(G.map((g,i)=>[g+'',i]));return{...o,G,names,A,X,labels,gens:gens.map(g=>id.get(g+'')),gn,mul:(g,h)=>id.get(mul(G[g],G[h])+'')}}
+/* A sensible order for the table: a cyclic half in the first row, or rows that are cosets of Klein's four-group.
+   S: the same elements as permutations of few numbers, from which the names come. */
+function order(G,names,S=G){const n=S.length,id=S.findIndex(p=>p.every((v,i)=>v==i)),at=new Map(S.map((p,i)=>[p+'',i])),find=p=>at.get(p+''),ord=p=>cyclesOf(p).reduce((a,c)=>{const g=(u,v)=>v?g(v,u%v):u;return a*c.length/g(a,c.length)},1),odd=p=>(p.length-cyclesOf(p).length)%2;
+  const nice=S.map((p,i)=>i).sort((a,b)=>(a!=id)-(b!=id)||odd(S[a])-odd(S[b])||ord(S[a])-ord(S[b])||names[a].length-names[b].length||(names[a]<names[b]?-1:1));
+  let L=nice,cols=n>24?6:4;const pows=c=>{const r=[id];for(let p=S[c];r.length<ord(S[c]);p=mul(S[c],p))r.push(find(p));return r},whole=nice.find(i=>ord(S[i])==n),half=nice.find(i=>ord(S[i])*2==n&&n>4);
+  const V=S[0].length==4&&n%12==0?[perm(4),perm(4,[1,2],[3,4]),perm(4,[1,3],[2,4]),perm(4,[1,4],[2,3])]:null;
+  if(whole!==undefined){L=pows(whole);cols=n<7?n:n%4?n%3?5:3:4}
+  else if(half!==undefined){const r=pows(half),s=nice.find(i=>!r.includes(i));L=[...r,...r.map(i=>find(mul(S[i],S[s])))];cols=n/2<7?n/2:4}
+  else if(V){L=[];for(const i of nice)if(!L.includes(i))L.push(...V.map(v=>find(mul(v,S[i]))))}
+  return[L.map(i=>G[i]),L.map(i=>names[i]),cols]}
+const R4=perm(4,[1,2,3,4]),S4_=perm(4,[2,4]);
+const D4=()=>{const G=[],names=[];for(const s of[0,1])for(let k=0,p=s?S4_:perm(4);k<4;k++,p=mul(R4,p)){G.push(p);names.push(pow('r',k)+(s?'s':'')||'e')}return{G,names,gens:[R4,S4_],gn:['r','s'],cols:4}};
+const SYM=(n,gens)=>{const g=gens||[perm(n,Array.from({length:n},(_,i)=>i+1)),perm(n,[1,2])],[G,names,cols]=order(...(q=>[q,q.map(cyc)])(generate(g)));return{G,names,cols,gens:g,gn:g.map(cyc)}};
+// A4: rows of the table are the cosets of V = {e, a, b, c}, columns the cosets of P = {e, d, d²}
+const A4=()=>{const V=[perm(4),perm(4,[1,2],[3,4]),perm(4,[1,3],[2,4]),perm(4,[1,4],[2,3])],d=perm(4,[1,2,3]),G=[],names=[];for(let k=0,q=perm(4);k<3;k++,q=mul(d,q))V.forEach((v,i)=>{G.push(mul(v,q));names.push((i?'abc'[i-1]:'')+pow('d',k)||'e')});
+  const find=p=>G.findIndex(q=>q+''==p+'');return{G,names,cols:4,gens:[d,V[1]],gn:['d','a'],find,leg:1,left:(g,U)=>U.map(i=>find(mul(g,G[i]))).sort((x,y)=>x-y),conj:(g,U)=>U.map(i=>find(mul(mul(g,G[i]),inv(g)))).sort((x,y)=>x-y)}};
+const subsets=(n,k,from=0)=>k?Array.from({length:n-from-k+1},(_,i)=>subsets(n,k-1,from+i+1).map(z=>[from+i,...z])).flat():[[]];
+// Cube: rotations as signed axes, acting on vectors
+const FACE=[[0,-1,0],[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+function cube(kind){const V=[];for(const x of[-1,0,1])for(const y of[-1,0,1])for(const z of[-1,0,1]){const k=Math.abs(x)+Math.abs(y)+Math.abs(z);if(k==kind)V.push([x,y,z])}
+  const C=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])C.push([x,y,z]);
+  const onV=f=>C.map(c=>C.findIndex(d=>d+''==f(c)+'')),turn=onV(([x,y,z])=>[-y,x,z]),tip=onV(([x,y,z])=>[z,y,-x]);
+  // the corners of an edge or a face determine it
+  const near=v=>C.map((c,i)=>i).filter(i=>C[i].every((q,a)=>!v[a]||q==v[a])),from=s=>[0,1,2].map(a=>s.every(i=>C[i][a]==C[s[0]][a])?C[s[0]][a]:0);
+  const diag=[[1,1,1],[-1,1,1],[-1,-1,1],[1,-1,1]],dg=g=>diag.map(d=>{const q=C[g[C.findIndex(c=>c+''==d+'')]],s=q[2]>0?q:q.map(a=>-a);return diag.findIndex(c=>c+''==s+'')});
+  const G0=generate([turn,tip]),[G,names,cols]=order(G0,G0.map(g=>cyc(dg(g))),G0.map(dg));
+  return action({G,names,cols,gens:[turn,tip],gn:[cyc(dg(turn)),cyc(dg(tip))],X:V,act:(g,v)=>from(near(v).map(i=>g[i])),
+    labels:l=>V.map(v=>FACE.map((f,i)=>f.every((q,a)=>!q||q==v[a])?l[i]:'').join('')),pos:V.map(([x,y,z])=>[x+y*.36,-z-y*.24]),wire:'cube'})}
+const C3=[perm(3),perm(3,[1,2,3]),perm(3,[1,3,2])],conj=(g,x)=>mul(mul(g,x),inv(g));
+const EX={
+cyc:()=>{const s=perm(10,[1,2,3,4],[5,6],[7,8,9]),G=[perm(10)];while(G.length<12)G.push(mul(s,G.at(-1)));return action({G,names:G.map((_,k)=>pow('σ',k)||'e'),gens:[s],gn:['σ'],X:G[0],act:(g,x)=>g[x],labels:()=>G[0].map(i=>i+1+''),x:0})},
+sq:()=>action({...D4(),X:[0,1,2,3],act:(g,x)=>g[x],labels:()=>['1','2','3','4'],x:0,pos:[[-1,1],[1,1],[1,-1],[-1,-1]],wire:'square'}),
+diag:()=>action({...D4(),X:[[0,2],[1,3]],act:(g,x)=>x.map(i=>g[i]).sort(),labels:()=>['13','24'],x:0}),
+col:()=>{const X=Array.from({length:16},(_,n)=>[0,1,2,3].map(i=>n>>i&1));return action({...D4(),X,act:(g,c)=>{const r=[];c.forEach((v,i)=>r[g[i]]=v);return r},labels:()=>X.map(c=>c.join('')),glyph:1,x:1})},
+face:()=>({...cube(1),x:0,grp:1}),edge:()=>({...cube(2),x:0}),corn:()=>({...cube(3),x:0}),
+conj:()=>{const s=SYM(3);return action({...s,X:s.G,act:(g,x)=>mul(mul(g,x),inv(g)),labels:()=>s.names,x:3})},
+cau:()=>{const s=A4(),X=[];s.G.forEach((a,i)=>s.G.forEach((b,j)=>X.push([i,j,s.find(inv(mul(a,b)))])));return action({G:C3,names:['e','z','z²'],cols:3,gens:[C3[1]],gn:['z'],leg:1,X,act:(g,x)=>g.map(i=>x[i]),labels:()=>X.map(x=>x.map(i=>s.names[i]).join(',')),x:X.findIndex(x=>x+''=='4,4,4'),like:X.findIndex(x=>x+''=='1,2,3')})},
+wie:()=>{const s=A4(),X=subsets(12,4);return action({...s,X,act:s.left,labels:()=>X.map(x=>x.map(i=>s.names[i]).join(' ')),glyph:'grid',tall:1,x:0})},
+cos:()=>{const s=A4(),q=mul(mul(s.G[1],s.G[4]),inv(s.G[1])),X=[0,1,2,3].map(c=>[c,c+4,c+8]);return action({G:[perm(4),q,mul(q,q)],names:['e','q','q²'],cols:3,gens:[q],gn:['q'],leg:1,X,act:s.left,labels:()=>X.map(x=>x.map(i=>s.names[i]).join(' ')),glyph:'grid',x:1})},
+syl:()=>{const s=A4(),X=[0,1,2,3].map(v=>s.conj(s.G[v],[0,4,8]));return action({...s,X,act:s.conj,labels:()=>['P','aPa⁻¹','bPb⁻¹','cPc⁻¹'],x:0})},
+cnt:()=>{const s=A4(),X=[0,1,2,3].map(v=>s.conj(s.G[v],[0,4,8]));return action({G:[s.G[0],s.G[4],s.G[8]],names:['e','d','d²'],cols:3,gens:[s.G[4]],gn:['d'],leg:1,X,act:s.conj,labels:()=>['P','aPa⁻¹','bPb⁻¹','cPc⁻¹'],x:0})}};
+function ownAction(txt,kind){const parts=txt.replace(/\)\s*[,;]\s*\(/g,')|(').split('|').map(s=>s.trim()).filter(Boolean),gs=[];if(!parts.length||parts.length>4)throw'bad';let n=1;
+  for(const s of parts){if(s.replace(/\([^()]*\)/g,'').trim())throw'bad';const cs=[...s.matchAll(/\(([^()]*)\)/g)].map(m=>{const b=m[1].trim(),c=/[\s,]/.test(b)?b.split(/[\s,]+/):[...b];return c.map(v=>/^[1-8]$/.test(v)?+v:(()=>{throw'bad'})())});
+    const all=cs.flat();if(new Set(all).size<all.length)throw'bad';n=Math.max(n,...all);gs.push(cs)}
+  const gens=gs.map(c=>perm(n,...c)),L=generate(gens);if(!L)throw'big';const s=SYM(n,gens),P=perm(n);
+  if(kind=='pts')return action({...s,X:P,act:(g,x)=>g[x],labels:()=>P.map(i=>i+1+''),x:0});
+  if(kind=='pairs'&&n>2){const X=choose2(P);return action({...s,X,act:(g,x)=>x.map(i=>g[i]).sort((a,b)=>a-b),labels:()=>X.map(x=>x.map(i=>i+1).join('')),x:0})}
+  if(kind=='pairs')throw'bad';
+  return action({...s,X:s.G,act:kind=='conj'?(g,x)=>mul(mul(g,x),inv(g)):(g,x)=>mul(g,x),labels:()=>s.names,x:Math.min(1,s.G.length-1)})}
+// Orbits; for x: orbit order, one element for each point, and the stabilizer
+function orbits(M){const seen=new Set,o=[];M.X.forEach((_,x)=>{if(seen.has(x))return;const c=[...new Set(M.A.map(r=>r[x]))];c.forEach(y=>seen.add(y));o.push(c)});return o}
+function study(M,x){const stab=M.G.map((_,g)=>g).filter(g=>M.A[g][x]==x),orb=[x],rep=[0];M.A.forEach((r,g)=>{if(!orb.includes(r[x])){orb.push(r[x]);rep.push(g)}});
+  return{stab,orb,rep,stack:rep.map(g=>stab.map(h=>M.mul(g,h)))}}
+// For large sets only one orbit of each kind is drawn. Two orbits are of the same kind if their stabilizers are conjugate.
+function kinds(M,O){if(M.X.length<=60)return O.map(o=>({o,n:1}));const K=new Map;for(const o of O){const k=o.length+':'+o.map(y=>M.A.map((r,g)=>r[y]==y?g:'').join()).sort()[0];K.has(k)?K.get(k).push(o):K.set(k,[o])}
+  return[...K.values()].flatMap(L=>L.length*L[0].length<=10?L.map(o=>({o,n:1})):[{o:L.find(o=>o.includes(M.x)||o.includes(M.like))||L[0],n:L.length}])}
+//END
+const $=i=>document.getElementById(i),svg=$('st'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let lang=(navigator.language||'').startsWith('de')?'de':'en';try{const l=localStorage.getItem('lang');if(l)lang=l=='de'?'de':'en'}catch(e){}
+const t=k=>TX[lang][k],clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,u)=>a+(b-a)*u,mix=(p,q,u)=>[lerp(p[0],q[0],u),lerp(p[1],q[1],u)],ease=u=>u<.5?4*u**3:1-(2-2*u)**3/2;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let id='sq',own=null,M,O,KO,SX,Q,LB=[],L=null,W=0,H=0,pic=true,together=true,raf=0,hues=true;
+/* The walk. g: the element walked so far, found: elements seen, in order, path: all steps since the start, newest first; raw: the last label with the newest step, before shortening.
+   more: other points that move along, by where they started. mv: the step in progress. */
+let x=0,g=0,found=[0],path=[],raw=null,more=[],mv=null,play=0,lazy=0,queue=[],flash=null,why=null,msg=['start'];
+/* ---------- Sequences ---------- */
+// The shortest sequence of generators for every element. New steps are written on the left, like in a product.
+function words_(M){const w=[];w[0]=[];const q=[0];for(const a of q)M.gens.forEach((s,i)=>{const b=M.mul(s,a);if(!w[b]){w[b]=[i,...w[a]];q.push(b)}});return w}
+const runs=w=>{const r=[];for(const c of w)r.length&&r.at(-1).c==c?r.at(-1).n++:r.push({c,n:1});return r};
+const dots=w=>`<span class="sq">${w.length?runs(w).map(({c,n})=>n>3?`<i class="d" style="--c:var(--g${c})"></i><sup>${n}</sup>`:`<i class="d" style="--c:var(--g${c})"></i>`.repeat(n)).join(''):'e'}</span>`;
+let Z=1,DW=9.5,CH=16; // size of the labels, larger where there is room
+const size=()=>{Z=W>560&&M.X.length<=12&&M.G.length<=24?1.3:1;DW=9.5*Z;CH=16*Z},chipW=w=>w.length?runs(w).reduce((a,{n})=>a+(n>3?DW+(5.5*String(n).length+1)*Z:n*DW),0)+9*Z:20*Z;
+function chip(w,cx,cy,fill,o=''){let s=cx-chipW(w)/2,h=`<rect x="${s.toFixed(1)}" y="${(cy-CH/2).toFixed(1)}" width="${chipW(w).toFixed(1)}" height="${CH}" rx="${5*Z}" style="fill:${fill}" ${o}/>`;s+=4.5*Z;
+  if(!w.length)return h+`<text x="${cx}" y="${cy}" font-size="${13*Z}">e</text>`;
+  for(const{c,n}of runs(w))for(let k=0;k<(n>3?1:n);k++){h+=`<circle cx="${(s+DW/2).toFixed(1)}" cy="${cy.toFixed(1)}" r="${3.9*Z}" fill="var(--g${c})"/>`;s+=DW;if(n>3){h+=`<text x="${(s+2.75*Z*String(n).length).toFixed(1)}" y="${(cy-1.5).toFixed(1)}" font-size="${10.5*Z}">${n}</text>`;s+=(5.5*String(n).length+1)*Z}}
+  return h}
+// Every point of the orbit has a colour of its own, which the table repeats
+const tint=c=>{if(!hues)return'var(--soft)';const h=80+360*c/Q.orb.length;return`light-dark(oklch(88% .1 ${h}),oklch(41% .09 ${h}))`};
+/* ---------- Places ---------- */
+function shape(o){const n=o.length;if(n<2)return{r:0,at:[[0,0]],o};
+  let best=null;M.gens.forEach(g=>{const s=new Set,c=[];for(const a of o)if(!s.has(a)){const k=[];for(let b=a;!s.has(b);b=M.A[g][b]){s.add(b);k.push(b)}c.push(k)}const m=Math.max(...c.map(k=>k.length));if(!best||m>best.m||m==best.m&&c.length<best.c.length)best={c,m}});
+  let{c,m}=best;const same=c.every(k=>k.length==m),ring=(k,r)=>k.map((_,i)=>{const w=2*Math.PI*i/k.length+(k.length==2?Math.PI:Math.PI*.75);return[r*Math.cos(w),-r*Math.sin(w)]});
+  const need=(k,d=2.3)=>k<2?0:Math.max(1.1,d/(2*Math.sin(Math.PI/k)));
+  if(c.length>1&&c.length<=3&&same&&m>2){ // rings one inside the other, turned so that arrows between them stay short
+    const r0=need(m,2.1),out=[],ord=[];let prev=null;c.forEach((k,j)=>{if(prev){let b=null;for(let s=0;s<m;s++)for(const f of[1,-1]){const q=k.map((_,i)=>k[(s+f*i+m*2)%m]),v=q.reduce((a,y,i)=>a+M.gens.filter(g=>M.A[g][prev[i]]==y||M.A[g][y]==prev[i]).length,0);if(!b||v>b.v)b={v,q}}k=b.q}prev=k;ring(k,r0+j*1.9).forEach((p,i)=>{out.push(p);ord.push(k[i])})});
+    return{r:r0+(c.length-1)*1.9,at:out,o:ord}}
+  if(c.length==4&&m==3&&same&&M.gens.length==2){const h=M.gens.find(q=>M.A[q][o[0]]!==undefined&&!c[0].includes(M.A[q][c[0][0]])),to=y=>M.A[h][y],mid=c[0],out=[],ord=[],place=(y,p)=>{ord.push(y);out.push(p)};
+    if(h&&new Set(mid.map(y=>c.findIndex(k=>k.includes(to(y))))).size==3){const w=i=>Math.PI/2-2*Math.PI*i/3;mid.forEach((y,i)=>{place(y,[1.25*Math.cos(w(i)),-1.25*Math.sin(w(i))]);const k=c.find(k=>k.includes(to(y))),C=[4.25*Math.cos(w(i)),-4.25*Math.sin(w(i))],rest=k.filter(z=>z!=to(y)),nxt=c.find(k=>k.includes(to(mid[(i+1)%3]))),a=rest.find(z=>nxt.includes(to(z)))??rest[0],b=rest.find(z=>z!=a),at=(z,v)=>place(z,[C[0]+1.25*Math.cos(v),C[1]-1.25*Math.sin(v)]);at(to(y),w(i)+Math.PI);at(a,w(i)-Math.PI/3);at(b,w(i)+Math.PI/3)});return{r:4.9,at:out,o:ord}}}
+  const k=c.sort((a,b)=>b.length-a.length).flat();return{r:need(n),at:ring(k,need(n)),o:k}}
+// The labels of a point form a small block
+function block(o){const k=M.G.length/o.length;if(k>8||M.G.length>24)return{k,w:46,h:20,many:1};
+  const w=Math.max(...M.A.map((r,a)=>o.includes(r[o[0]])?chipW(M.w[a]):0)),cols=k<=3||W<560?1:k<=6&&w<50?2:k<=4?1:2,rows=Math.ceil(k/cols);return{k,cols,rows,cw:w,w:cols*(w+3)-3,h:rows*(CH+3)-3}}
+function layout(){W=svg.clientWidth;H=svg.clientHeight;if(!W)return;size();const P=[];let r;
+  if(M.pos){const b=block(Q.orb),[w,h]=M.wire=='cube'?[1.36,1.24]:[1,1],s=Math.min((W/2-24-Math.min(b.w,W*.13)-14)/w,(H/2-26-Math.min(b.h,44))/h);
+    M.pos.forEach((p,i)=>P[i]=[W/2+p[0]*s,H/2+p[1]*s]);r=clamp(s*.18,15,25);L={s}}
+  else{const S=KO.map(({o,n})=>({...shape(o),n,b:M.tall&&o!=O.find(q=>q.includes(x))?{w:-8,h:0}:block(o)})).sort((a,b)=>b.r-a.r),L_mul=[];let u,rows;
+    for(u=Math.min(66,W/5);u>8;u*=.95){rows=[];let cur=null;const gap=.7*u;for(const s of S){const mx=s.b.w+8,pw=Math.max(1.1*u,...s.o.map(y=>2*wide(y,Math.min(25,u*.45))+6)),w=2*s.r*u+pw+(s.o.length>1?2*mx:mx),h=2*Math.max(...s.at.map(p=>Math.abs(p[1])))*u+1.4*u+(s.o.length==1?Math.max(0,s.b.h-1.4*u):s.at.some(p=>Math.abs(p[0])<.3*Math.abs(p[1]))?s.b.h:6)+(s.n>1?34:0);
+        if(!cur||cur.w+gap+w>W-12){cur={w:-gap,h:0,a:[]};rows.push(cur)}cur.w+=gap+w;cur.h=Math.max(cur.h,h);cur.a.push([s,w,pw])}
+      if(rows.reduce((a,q)=>a+q.h,0)+(rows.length-1)*u*.4<=H-12&&rows.every(q=>q.w<=W-8))break}
+    const th=rows.reduce((a,q)=>a+q.h,0),vg=(H-th)/(rows.length+1);let y=vg;
+    for(const q of rows){const g2=Math.min(80,(W-q.w)/(q.a.length+1));let X=(W-q.w-g2*(q.a.length-1))/2;for(const[s,w,pw]of q.a){const cx=X+(s.o.length>1?w/2:pw/2);if(s.n>1)L_mul.push([cx,y+q.h/2+(s.r+.75)*u+16,s.n]);s.at.forEach((p,i)=>P[s.o[i]]=[cx+p[0]*u,y+q.h/2+p[1]*u]);X+=w+.7*u+g2}y+=q.h+vg}r=Math.min(25,u*.45);L={mul:L_mul}}
+  Object.assign(L,{P,r});L.E=M.gens.map(s=>SX.map(a=>drawEdge(s,a)).join(''));place()}
+// Find a free spot next to each point of the orbit for its labels
+function place(){const{P,r}=L,b=L.b=block(Q.orb),S=[];M.gens.forEach(s=>SX.forEach(a=>{const e=edge(s,a);for(let k=1;k<14;k++)S.push(bez(e.p,k/14))}));
+  for(const[a,b]of L.mul||[])S.push([a-60,b],[a-20,b],[a+20,b],[a+60,b]);
+  const mid=[0,1].map(d=>Q.orb.reduce((s,y)=>s+P[y][d],0)/Q.orb.length),R=SX.map(y=>{const p=P[y],h=wide(y,r);return[p[0]-h-3,p[1]-r-3,p[0]+h+3,p[1]+r+3]}),done=(L.mul||[]).map(([a,b])=>[a-95,b-11,a+95,b+11]),over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  L.at=Q.orb.map(y=>{const p=P[y],dx=p[0]-mid[0],dy=p[1]-mid[1],l=Math.hypot(dx,dy);let best=null;
+    for(let i=0;i<24;i++)for(const far of[0,10]){const w=2*Math.PI*i/24,c=Math.cos(w),s=Math.sin(w),q=[p[0]+clamp(c*1.5,-1,1)*(wide(y,r)+9+far+b.w/2),p[1]+clamp(s*1.5,-1,1)*(r+8+far+b.h/2)],B=[q[0]-b.w/2,q[1]-b.h/2,q[0]+b.w/2,q[1]+b.h/2];
+      let v=far*2-(l>3?(c*dx+s*dy)/l:c)*70;for(const z of R)v+=over(B,z)*1.5;for(const z of done)v+=over(B,z)*3;for(const z of S)if(z[0]>B[0]-2&&z[0]<B[2]+2&&z[1]>B[1]-2&&z[1]<B[3]+2)v+=26;v+=(Math.max(0,2-B[0])+Math.max(0,B[2]-W+2)+Math.max(0,2-B[1])+Math.max(0,B[3]-H+2))*40;
+      if(!best||v<best.v)best={v,q,B}}
+    done.push(best.B);return best.q});
+  // the letter x next to the starting point
+  let bx=null;const p=P[x];for(let i=0;i<24;i++){const w=2*Math.PI*(i+15)/24,q=[p[0]+(r+17)*Math.cos(w),p[1]+(r+17)*Math.sin(w)],B=[q[0]-8,q[1]-9,q[0]+8,q[1]+9];let v=0;for(const z of[...R,...done])v+=over(B,z);for(const z of S)if(z[0]>B[0]&&z[0]<B[2]&&z[1]>B[1]&&z[1]<B[3])v+=30;v+=(Math.max(0,-B[0])+Math.max(0,B[2]-W)+Math.max(0,-B[1])+Math.max(0,B[3]-H))*40;if(!bx||v<bx.v)bx={v,q}}L.tx=bx.q}
+const chipAt=a=>{const c=Q.orb.indexOf(M.A[a][x]),b=L.b,j=Q.stack[c].indexOf(a),o=L.at[c],col=j%b.cols,rw=Math.floor(j/b.cols);return[o[0]-b.w/2+col*(b.cw+3)+b.cw/2,o[1]-b.h/2+rw*(CH+3)+CH/2]};
+/* ---------- Arrows ---------- */
+function edge(g,a){const b=M.A[g][a],A=L.P[a],B=L.P[b],i=M.gens.indexOf(g),r=L.r;
+  if(a==b){const o=O.find(q=>q.includes(a)),z=M.pos?[W/2,H/2]:[0,1].map(d=>o.reduce((s,y)=>s+L.P[y][d],0)/o.length);let dx=A[0]-z[0],dy=A[1]-z[1],l=Math.hypot(dx,dy);if(l<3){dx=-.6;dy=1}
+    const w=Math.atan2(dy,dx)+(i-(M.gens.length-1)/2)*1.05,f=r*2.6,p=q=>[A[0]+f*Math.cos(w+q),A[1]+f*Math.sin(w+q)],e=q=>[A[0]+(r+3)*Math.cos(w+q),A[1]+(r+3)*Math.sin(w+q)];return{loop:1,p:[e(-.42),p(-.5),p(.5),e(.42)]}}
+  const back=M.A[g][b]==a,dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),nx=dy/l,ny=-dx/l,share=M.gens.filter(h=>M.A[h][a]==b||M.A[h][b]==a).length>1,k=share?(i-(M.gens.length-1)/2)*Math.max(.24,22/l)*(a>b?-1:1):back?0:.1;
+  return{back,p:[A,[(A[0]+B[0])/2+nx*l*k,(A[1]+B[1])/2+ny*l*k],B]}}
+const bez=(p,v)=>{const w=1-v;return p.length==3?[0,1].map(d=>w*w*p[0][d]+2*w*v*p[1][d]+v*v*p[2][d]):[0,1].map(d=>w**3*p[0][d]+3*w*w*v*p[1][d]+3*w*v*v*p[2][d]+v**3*p[3][d])};
+function drawEdge(g,a){const e=edge(g,a),i=M.gens.indexOf(g);if(e.back&&a>M.A[g][a])return'';
+  const q=[];for(let k=0;k<=160;k++)q.push(bez(e.p,k/160));const D=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]),r=L.r,B=e.p.at(-1);let k0=0,k1=160;
+  if(!e.loop){while(k0<160&&D(q[k0],e.p[0])<r+2)k0++;while(k1>0&&D(q[k1],B)<r+3)k1--}if(k1-k0<4)return'';
+  const T=q[k1],hd=clamp(r*.62,6,12);let kb=k1;while(kb>k0&&D(q[kb],T)<hd)kb--;if(e.back)kb=k1;const Z=q[Math.min(kb,k1-1)],dx=T[0]-Z[0],dy=T[1]-Z[1],l=Math.hypot(dx,dy)||1,f=n=>n.toFixed(1);
+  return`<path d="M${q.slice(k0,kb+1).filter((_,n,z)=>n%6==0||n==z.length-1).map(s=>f(s[0])+' '+f(s[1])).join('L')}" fill="none" stroke="var(--g${i})" stroke-width="${e.loop?1.8:2.6}"/>`+(e.back?'':`<path d="M${f(T[0])} ${f(T[1])}L${f(T[0]-dx/l*hd-dy/l*hd*.5)} ${f(T[1]-dy/l*hd+dx/l*hd*.5)}L${f(T[0]-dx/l*hd+dy/l*hd*.5)} ${f(T[1]-dy/l*hd-dx/l*hd*.5)}Z" fill="var(--g${i})"/>`)}
+function wire(){const s=L.s;let d='';if(M.wire=='square')d=`M${W/2-s} ${H/2-s}h${2*s}v${2*s}h${-2*s}z`;
+  else{const p=(x,y,z)=>`${W/2+(x+y*.36)*s} ${H/2+(-z-y*.24)*s}`,V=[-1,1];for(const a of V)for(const b of V)d+=`M${p(-1,a,b)}L${p(1,a,b)}M${p(a,-1,b)}L${p(a,1,b)}M${p(a,b,-1)}L${p(a,b,1)}`}
+  return`<path d="${d}" fill="none" stroke="var(--rule)" stroke-width="3" stroke-linejoin="round"/>`}
+/* ---------- Drawing ---------- */
+const reached=c=>found.some(a=>M.A[a][x]==Q.orb[c]);
+const fsize=(l,r)=>Math.max(Math.min(r*1.05,r*2.5/Math.max(2,l.length*.98),20),Math.min(11,r*.7)),wide=(y,r)=>M.glyph=='grid'?r*1.25:M.glyph?r:Math.max(r,LB[y].length*fsize(LB[y],r)*.25+5);
+// Pictures for points: a coloured square, or a subset of the group as filled fields of its table
+function glyph(y,cx,cy,r,col){if(M.glyph=='grid'){const a=r*1.02,b=r*.74,w=2*a/4,h=2*b/3;let s='';for(let i=0;i<12;i++)s+=`<rect x="${(cx-a+i%4*w+.6).toFixed(1)}" y="${(cy-b+Math.floor(i/4)*h+.6).toFixed(1)}" width="${(w-1.2).toFixed(1)}" height="${(h-1.2).toFixed(1)}" rx="1" fill="${M.X[y].includes(i)?col:'none'}" stroke="${col}" stroke-width=".7" ${M.X[y].includes(i)?'':'stroke-opacity=".45"'}/>`;return s}
+  const q=r*.42;return[[-q,q],[q,q],[q,-q],[-q,-q]].map((a,i)=>`<circle cx="${(cx+a[0]).toFixed(1)}" cy="${(cy+a[1]).toFixed(1)}" r="${(r*.27).toFixed(1)}" fill="${M.X[y][i]?col:'none'}" stroke="${col}" stroke-width="1.3"/>`).join('')}
+function node(y){const p=L.P[y],r=L.r,l=LB[y],c=Q.orb.indexOf(y),f=c>=0&&reached(c)?tint(c):'var(--bg)',fs=fsize(l,r),hw=wide(y,r),g_=M.glyph=='grid'?r*.95:r;
+  const s=M.glyph?glyph(y,...p,r,'var(--ink)'):`<text x="${p[0].toFixed(1)}" y="${(p[1]+fs*.05).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="600">${esc(l)}</text>`;
+  const box=M.glyph||hw>r+1?`<rect class="n" x="${(p[0]-hw).toFixed(1)}" y="${(p[1]-(M.glyph?g_:r*.8)).toFixed(1)}" width="${(2*hw).toFixed(1)}" height="${(M.glyph?2*g_:r*1.6).toFixed(1)}" rx="${(M.glyph?r*.3:r*.8).toFixed(1)}"`:`<circle class="n" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}"`;
+  return`<g data-x="${y}" tabindex="0" role="button" aria-label="${t('pt')(esc(l))}">${box} style="fill:${f}" stroke="var(--ink)" stroke-width="${!mv&&y==M.A[g][x]?5:1.6}"/>${s}</g>`}
+const mover=(p,main)=>!mv?'':main?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(L.r*.5).toFixed(1)}" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`:`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(L.r*.34).toFixed(1)}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`;
+function draw(){if(!L||!W)return;let h='';if(M.wire&&pic)h+=wire();
+  M.gens.forEach((_,i)=>h+=`<g opacity="${mv&&mv.i!=i?.2:mv?1:.85}">${L.E[i]}</g>`);
+  SX.forEach(y=>h+=node(y));for(const[a,b,n]of L.mul||[])h+=`<text x="${a.toFixed(1)}" y="${b.toFixed(1)}" font-size="16" style="fill:var(--mut);font-family:system-ui,sans-serif">${t('like')(n)}</text>`;
+  h+=`<text x="${L.tx[0].toFixed(1)}" y="${L.tx[1].toFixed(1)}" font-size="23" font-style="italic" font-weight="600">x</text>`;
+  // labels on the points
+  const now=performance.now();
+  Q.orb.forEach((y,c)=>{const n=found.filter(a=>M.A[a][x]==y);if(!n.length)return;if(L.b.many){const q=L.at[c];h+=`<rect x="${q[0]-23}" y="${q[1]-11}" width="46" height="22" rx="6" style="fill:var(--bg)" stroke="var(--rule)" stroke-width="1.4"/><text x="${q[0]}" y="${q[1]+.5}" font-size="14">${n.length}</text>`;return}
+    for(const a of n){const q=chipAt(a),on=flash&&flash.a==a?clamp((now-flash.t)/500):1,k=flash&&flash.a==a&&on<1?1+.55*Math.sin(Math.PI*on)*(flash.fresh?1:.6):1;h+=`<g ${k!=1?`transform="translate(${q[0]} ${q[1]}) scale(${k.toFixed(3)}) translate(${-q[0]} ${-q[1]})"`:''}>${chip(M.w[a],...q,'var(--bg)',a==g&&!mv?'stroke="var(--ink)" stroke-width="2.2"':'stroke="var(--rule)" stroke-width="1.4"')}</g>`}});
+  // the moving points
+  const all=[...more.map(s=>[s,0]),[x,1]];
+  for(const[s,main]of all){const from=M.A[g][s];h+=mover(mv?bez(edge(M.gens[mv.i],from).p.length==4?[L.P[from],...edge(M.gens[mv.i],from).p.slice(1,3),L.P[from]]:edge(M.gens[mv.i],from).p,ease(mv.u)):L.P[from],main)}
+  if(why){const c=why.c;Q.stab.forEach((s,j)=>{const v=ease(clamp(why.u*1.5-j*.5/Q.stab.length)),b=Q.stack[c][j],q=mix(chipAt(s),chipAt(b),v);q[1]-=Math.sin(Math.PI*v)*26;h+=chip(v>.12&&v<.97?[...M.w[Q.rep[c]],...M.w[s]]:v<.5?M.w[s]:M.w[b],...q,'var(--bg)','stroke="var(--ink)" stroke-width="1.6"')})}
+  const f=document.activeElement?.closest?.('#st [data-x]')?.dataset.x;svg.innerHTML=h;if(f!==undefined)svg.querySelector(`[data-x="${f}"]`)?.focus({preventScroll:true})}
+function panel(){const n=M.G.length,full=found.length==n,cols=M.cols||4,ls=O.map(q=>q.length).sort((a,b)=>a-b),fx=ls.filter(q=>q<2).length,A=document.activeElement?.id,
+  orb=Q.orb.filter((_,c)=>reached(c)),st=Q.stab.filter(a=>found.includes(a)),lab=y=>M.glyph?mini(y):esc(LB[y]);
+  $('pn').innerHTML=`<h2><span>${t('grp')} <span class="m">G</span></span><small>${t('fnd')(found.length,n)}</small></h2><div id="tab" class="${n>12?'s':''}${cols>4?' t':''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${M.names.map((s,a)=>{const f=found.includes(a);return`<button id="t${a}" class="${f?'f':''} ${a==g&&!mv?'now':''}" ${f?`style="background:${tint(Q.orb.indexOf(M.A[a][x]))}"`:''} title="${t('tile')}"><b>${esc(s)}</b>${f&&M.w[a].length?dots(M.w[a]):'<span class="sq"></span>'}</button>`}).join('')}</div>
+  <h2>${t('thm')}</h2><p class="m big">${full?`${n} = ${Q.orb.length} · ${Q.stab.length}`:'…'}</p><p class="m sm">|G| = |G·x| · |Stab(x)|</p>
+  ${full&&Q.orb.length>1&&!L?.b?.many?`<button class="b" id="why2" style="margin-top:10px">${t('whyb')}</button>`:''}
+  <h2>${t('orb')}</h2><p class="m set">G·x = { g·x | g ∈ G }<br>= { ${orb.map(lab).join(M.glyph?' ':', ')}${orb.length<Q.orb.length?', …':''} }</p>
+  <h2>${t('stab')}</h2><p class="m set">Stab(x) = { g ∈ G | g·x = x }<br>= { ${st.map(a=>esc(M.names[a])).join(', ')}${full?'':', …'} }</p>
+  ${M.leg?`<p class="sm" style="margin-top:10px">${t('leg')}</p>`:''}${ls.length>1?`<h2>${t('split')}</h2><p class="m set">|X| = ${M.X.length} = ${ls.length>6?[...new Set(ls)].map(l=>{const n=ls.filter(q=>q==l).length;return n>1?n+' · '+l:l}).join(' + '):ls.join(' + ')}</p><p class="sm">${t('splitp')(ls.length)}${t('fix')(fx)}</p>`:''}`;
+  if(A&&/^(t\d+|why2)$/.test(A))$(A)?.focus({preventScroll:true})}
+function bar(){const w=M.w[g],room=Math.max(12,Math.floor(((W||600)-24)/15.5)*2-9),cut=path.length>room;
+  $('seq').innerHTML=`<div><small>${t('short_')}</small> ${dots(w)} ${w.length?`= ${esc(M.names[g])}`:''} <small class="m">${esc(M.names[g])}·x = ${M.glyph?mini(M.A[g][x]):esc(LB[M.A[g][x]])}</small></div>
+  <div class="full"><small>${t('whole')}</small> ${path.length?path.slice(0,room).map(c=>`<i class="d" style="--c:var(--g${c})"></i>`).join('')+(cut?' …':'')+` <small>${t('steps')(path.length)}</small>`:'<small>–</small>'}</div>`;
+  $('play').textContent=t(play?'pause':'play');$('ma').setAttribute('aria-pressed',together);$('mx').setAttribute('aria-pressed',!together);$('rs').disabled=found.length<2&&!g;$('all').disabled=found.length==M.G.length;
+  const c=t('msg')[msg[0]];$('cap').innerHTML=typeof c=='function'?c(...msg.slice(1)):c}
+const mini=y=>M.glyph=='grid'?`<svg width="36" height="27" viewBox="-13 -10 26 20" style="vertical-align:-7px">${glyph(y,0,0,12,'var(--ink)')}</svg>`:`<svg width="24" height="24" viewBox="-12 -12 24 24" style="vertical-align:-5px"><rect x="-11" y="-11" width="22" height="22" rx="4" fill="none" stroke="var(--ink)" stroke-width="1.4"/>${glyph(y,0,0,11,'var(--ink)')}</svg>`;
+const all=()=>{panel();bar();draw()};
+/* ---------- Walking ---------- */
+const pace=()=>[1700,1200,800,500,260][Math.round(+$('speed').value)]*(M.G.length>12?.8:1);
+// First at random; after two steps without news, on the shortest way to something missing
+function choose(){const k=M.gens.length;if(found.length<M.G.length&&lazy>=2){const p=new Map([[g,null]]),q=[g];for(const a of q){if(!found.includes(a)){let b=a,i;while(p.get(b)){[b,i]=p.get(b)}return i}M.gens.forEach((s,j)=>{const b=M.mul(s,a);if(!p.has(b)){p.set(b,[a,j]);q.push(b)}})}}
+  return Math.floor(Math.random()*k)}
+function step(i){if(mv||why)return;mv={i,u:0,t:0};raw=null;panel();bar();if(!raf)raf=requestAnimationFrame(tick)}
+function land(){const i=mv.i,b=M.mul(M.gens[i],g),y=M.A[b][x],fresh=!found.includes(b),had=found.some(a=>M.A[a][x]==y);raw=[i,...M.w[g]];path.unshift(i);g=b;mv=null;if(fresh){found.push(b);lazy=0}else lazy++;flash={a:b,t:performance.now(),fresh};
+  const n=dots(M.w[b]),l=M.glyph?mini(y):esc(LB[y]);
+  if(fresh&&found.length==M.G.length){msg=['done',Q.orb.length,Q.stab.length];play=0;queue=[]}
+  else msg=!fresh?raw.join()==M.w[b].join()?['known',n]:['short',dots(raw),n]:y==x?['stab',n]:had?['again',n,l]:['new',n,l];all()}
+function tick(n){raf=0;let on=false;
+  if(mv){mv.t||=n;mv.u=still.matches?1:clamp((n-mv.t)/pace());if(mv.u>=1){land();hold=n+pace()*(raw.join()!=M.w[g].join()?1.1:.5)}on=true}
+  else if(why){why.t||=n;why.u=still.matches?1:clamp((n-why.t)/(1300+350*Q.stab.length));on=true;if(why.u>=1&&n-why.t>1900+350*Q.stab.length){if(why.c<Q.orb.length-1&&why.c<3)why={c:why.c+1,u:0,t:0};else{why=null;all();on=false}}}
+  else if(queue.length||play){on=true;if(n>=hold){const i=queue.length?queue.shift():choose();step(i)}}
+  if(flash){if(n-flash.t<520)on=true;else flash=null}
+  draw();if(on&&!raf)raf=requestAnimationFrame(tick)}
+let hold=0,ownKind='pts';const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+const crowd=()=>{more=together?SX.filter(y=>y!=x):[]};
+function reset(m='start'){mv=why=flash=null;play=0;queue=[];g=0;found=[0];path=[];raw=null;lazy=0;msg=[m]}
+function pick(y){x=y;Q=study(M,x);crowd();reset();layout();all()}
+/* ---------- Setup ---------- */
+function words(){document.documentElement.lang=lang;document.title=t('title');$('lang').value=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));for(const k of['all','rs','ma','mx'])$(k).textContent=t(k);
+  const K=Object.keys(EX);[0,1].forEach(c=>$('c'+c).innerHTML=`<span>${t('g'+c)}</span>`+(c?K.slice(8):K.slice(0,8)).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==id}">${t('ex')[k][0]}</button>`).join(''));
+  {const T=t('thms'),q=(!own&&T[id]||T.ost);$('thm').innerHTML=`<b>${q[0]}.</b> ${q[1]}`}$('why').textContent=own?t('ownw')(M.G.length):t('ex')[id][1];const a=$('act').value||'pts';$('act').innerHTML=Object.entries(t('acts')).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('act').value=a;LB=M.labels(t('faces'));$('pl').hidden=!M.wire;
+  const D=own?t('here').own(ownKind):t('here')[id];$('here').innerHTML=`<div><b class="m">G</b><span>${D[0]}, |G| = ${M.G.length}</span></div><div><b class="m">X</b><span>${D[1]}, |X| = ${M.X.length}</span></div><div><b class="m">g·x</b><span>${D[2]}</span></div>`;
+  $('gens').innerHTML=M.gens.map((_,i)=>`<button class="b gen m" id="g${i}" style="--c:var(--g${i})" aria-label="${t('gob')(esc(M.gn[i]))}" title="${t('gob')(esc(M.gn[i]))}"><i class="d"></i>${esc(M.gn[i])}</button>`).join('')}
+function show(k,o){id=k;own=o;M=o||EX[k]();M.w=words_(M);O=orbits(M);KO=kinds(M,O);svg.setAttribute('class',M.tall?'tall':'');SX=KO.flatMap(k=>k.o);words();pick(M.x)}
+$('play').onclick=()=>{if(why)return;play=!play;queue=[];hold=0;bar();go()};
+$('gens').onclick=e=>{const b=e.target.closest('.gen');if(!b||why)return;play=0;const i=+b.id.slice(1);if(mv){if(queue.length<6)queue.push(i)}else step(i);bar()};
+$('all').onclick=()=>{reset();found=M.G.map((_,a)=>a).sort((a,b)=>M.w[a].length-M.w[b].length);msg=['done',Q.orb.length,Q.stab.length];all()};
+$('rs').onclick=()=>{reset();all()};for(const k of['ma','mx'])$(k).onclick=()=>{together=k=='ma';crowd();bar();draw()};
+$('hue').onchange=e=>{hues=e.target.checked;all()};$('pic').onchange=e=>{pic=e.target.checked;draw()};
+// A tile starts again at x and walks its own sequence, from right to left
+$('pn').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='why2'){if(mv||why)return;play=0;queue=[];why={c:1,u:0,t:0};msg=['why'];bar();return go()}
+  const a=+b.id.slice(1);if(why)return;play=0;mv=null;g=0;path=[];raw=null;queue=[...M.w[a]].reverse();hold=performance.now()+250;msg=['walk',dots(M.w[a]),esc(M.names[a])];all();go()};
+function touch(y){if(!why)pick(y)}
+svg.addEventListener('click',e=>{const q=e.target.closest('[data-x]');if(q)touch(+q.dataset.x)});
+svg.addEventListener('keydown',e=>{const q=e.target.closest('[data-x]');if(q&&(e.key=='Enter'||e.key==' ')){e.preventDefault();touch(+q.dataset.x)}});
+for(const c of['c0','c1'])$(c).onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;$('err').textContent='';show(k);document.querySelector(`[data-k=${k}]`).focus({preventScroll:true})};
+$('own').onsubmit=e=>{e.preventDefault();$('err').textContent='';try{const o=ownAction($('txt').value,$('act').value);ownKind=$('act').value;show('own',o);svg.scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})}catch(q){if(typeof q!='string')throw q;$('err').textContent=t(q)}};
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('lang',lang)}catch(q){}words();if(!['start','done','why'].includes(msg[0]))msg=['go'];all()};
+// Address: #de, #wie or #de-wie
+const hash=()=>{const o={};for(const p of location.hash.slice(1).split('-')){if(TX[p])o.l=p;if(EX[p])o.k=p}return o};
+addEventListener('hashchange',()=>{const h=hash();if(h.l)lang=h.l;show(h.k||(own?'sq':id))});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({id,x,g,found,path,together,lang,own:own&&[$('txt').value,$('act').value]}));
+const begin=d=>{const h=hash();lang=h.l||d?.lang||lang;show(h.k||(EX[d?.id]?d.id:'sq'));
+  try{if(d?.own){$('txt').value=d.own[0];$('act').value=d.own[1];ownKind=d.own[1];show('own',ownAction(...d.own))}if(d&&M.X[d.x]!==undefined&&d.found?.every(a=>a<M.G.length)){pick(d.x);g=d.g;found=d.found;path=d.path||[];together=d.together!==false;crowd();msg=['go'];all()}}catch(e){show('sq')}
+  const ro=new ResizeObserver(()=>{layout();draw()});ro.observe(svg)};
+hot?.ready?hot.ready(begin):begin(hot?.data);
+}
+</script>
+</body>
+</html>
