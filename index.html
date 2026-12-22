@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths visualizations</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141f);--ink:light-dark(#14162a,#eceefa);--mut:light-dark(#565a72,#a5a9c4);--rule:light-dark(#c9cee6,#363b56);--band:light-dark(#1c2fa8,#1a2468)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Cambria,Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+header{background:var(--band);color:#fff}
+.w{max-width:1100px;margin:auto;padding:28px clamp(16px,4vw,32px)}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:clamp(28px,5vw,42px)}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:#14162a;cursor:pointer}
+h2{font-size:26px;margin:12px 0 16px}
+section{margin-bottom:36px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:24px}
+.g a{color:inherit;text-decoration:none;border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:block}
+.g a:hover h3{text-decoration:underline}
+.g img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top}
+.g div{padding:14px 16px 18px}
+.g h3{font-size:21px;margin-bottom:6px}
+.g p{margin:0;color:var(--mut)}
+:focus-visible{outline:3px solid #12a58a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1 id="t"></h1><button id="l" type="button"></button></div></header>
+<main class="w" id="m"></main>
+<script>
+// To add a visualization: create its folder, then add an entry here.
+// dir: folder of the page. It must contain index.html and preview.jpg (16:9).
+const SUBJECTS = [
+  {
+    name: { en: 'Analysis', de: 'Analysis' },
+    pages: [
+      {
+        dir: 'analysis/continuity/',
+        title: { en: 'Forms of continuity', de: 'Formen der Stetigkeit' },
+        text: {
+          en: 'Continuity, uniform continuity and Lipschitz continuity, shown by the largest possible δ. With your own functions.',
+          de: 'Stetigkeit, gleichmäßige Stetigkeit und Lipschitz-Stetigkeit, gezeigt am größtmöglichen δ. Auch mit eigenen Funktionen.'
+        }
+      }
+    ]
+  },
+  {
+    name: { en: 'Geometry', de: 'Geometrie' },
+    pages: [
+      {
+        dir: 'geometry/einstein-tile/',
+        title: { en: 'Einstein tile', de: 'Einsteinkachel' },
+        text: {
+          en: 'Lay the hat, the Spectre, Penrose rhombs and other tilings yourself, and explore their hidden structures.',
+          de: 'Hut, Spectre, Penrose-Rauten und andere Parkettierungen selbst legen und ihre verborgenen Strukturen entdecken.'
+        }
+      }
+    ]
+  }
+];
+const TITLE = { en: 'Maths visualizations', de: 'Mathematische Visualisierungen' };
+
+const $ = id => document.getElementById(id);
+let lang = (navigator.language || '').startsWith('de') ? 'de' : 'en';
+try { const s = localStorage.getItem('lang'); if (s) lang = s === 'de' ? 'de' : 'en'; } catch (e) {}
+function show() {
+  document.documentElement.lang = lang;
+  document.title = $('t').textContent = TITLE[lang];
+  $('l').textContent = lang === 'de' ? 'English' : 'Deutsch';
+  $('l').lang = lang === 'de' ? 'en' : 'de';
+  $('m').innerHTML = SUBJECTS.map(s => `<section><h2>${s.name[lang]}</h2><div class="g">${s.pages.map(p =>
+    `<a href="${p.dir}"><img src="${p.dir}preview.jpg" alt=""><div><h3>${p.title[lang]}</h3><p>${p.text[lang]}</p></div></a>`).join('')}</div></section>`).join('');
+}
+$('l').onclick = () => { lang = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('lang', lang); } catch (e) {} show(); };
+show();
+</script>
+</body>
+</html>

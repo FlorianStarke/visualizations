@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einsteinkachel</title>
+<meta name="claude:search" content="An interactive puzzle and explorer for tilings of the plane: the einstein hat, the Spectre, Penrose rhombs, the eight-fold Ammann-Beenker pattern, a spiral and repeating patterns such as honeycomb, herringbone and Cairo pentagons. You drag tiles onto a petrol board, turn them, get hints, let the page finish an endless pattern, and colour its hidden structures. In German and English. Also known as: tessellation game, Parkettierung, aperiodic monotile.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:600;font-display:swap;src:url(fonts/jost-latin-600-normal.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light;--board:#0f3d45;--ink:#0d2f36;--panel:#fff;--line:#c9d3cf;--accent:#b02a30;--cream:#f7f1e1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--board);color:var(--ink);font:400 17px/1.45 Jost,"Century Gothic",Futura,system-ui,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #f2b544;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:4px;padding:6px 16px;color:var(--cream)}
+h1{font-size:24px;font-weight:600;line-height:1.05;margin:0 auto 0 0}
+header #pick{font-weight:600;display:flex;align-items:center;gap:10px;border:1.5px solid #ffffff55;border-radius:10px;text-align:left}
+#pick svg{flex:none}
+header button{min-height:44px;padding:0 12px;border-radius:8px;font-weight:500}
+header button:hover{background:#ffffff1f}
+</style>
+<header>
+  <h1><button id="pick"><span id="kname">Hut</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6l5 5 5-5"/></svg></button></h1>
+  <button id="help" data-t="help">Anleitung</button>
+  <button id="lang" lang="en">English</button>
+</header>
+
+<style>
+main{position:relative;overflow:hidden}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#board:focus-visible{outline-offset:-3px}
+#zoom{position:absolute;right:12px;top:8px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:50%;background:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+#zoom button:hover{background:var(--cream)}
+#info{position:absolute;left:16px;top:8px;right:72px;color:var(--cream);pointer-events:none;margin:0}
+#info b{font-weight:400}#info span{display:table;background:var(--board);padding:2px 10px;margin:0 0 4px -10px;border-radius:8px}
+#gaps::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:2px}#gaps::before{background:#ff5a4f}
+#viewinfo i{display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:2px}
+#toast{position:absolute;left:50%;bottom:14px;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:#fff;border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 18px #0007}
+#toast button{flex:none;min-height:44px;padding:0 14px;border-radius:8px;background:var(--ink);color:#fff;font-weight:500}
+</style>
+<main>
+  <canvas id="board" tabindex="0" aria-describedby="info"></canvas>
+  <p id="info"><span id="count" aria-live="polite"></span><span id="gaps" hidden></span><span id="viewinfo" hidden><i></i><b></b></span></p>
+  <div id="zoom">
+    <button id="zin" data-l="zin">+</button>
+    <button id="zout" data-l="zout">−</button>
+    <button id="fit" data-l="fit"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
+  </div>
+  <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tact"></button></div>
+</main>
+
+<style>
+#dock{background:var(--panel);padding:10px max(12px,env(safe-area-inset-left,0px)) 12px;display:grid;gap:10px}
+#dock h2{display:none;font-size:19px;font-weight:600;margin:0}
+#dock section{display:grid;gap:8px}
+#pieces{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#pieces.still{grid-template-columns:minmax(0,1fr) minmax(0,.5fr)}
+#tray{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.still #left,.still #right,.noflip #flip{display:none}.noflip #del{grid-column:1/-1}
+#views{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#views:empty{display:none}
+.piece{background:var(--board);color:var(--cream);border-radius:10px;padding:4px 4px 6px;touch-action:none;cursor:grab;font-size:15px;line-height:1.2;user-select:none;-webkit-user-select:none}
+.piece canvas{display:block;margin:auto;width:100%;height:68px;pointer-events:none}
+#turn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.b{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:2px 6px;font-weight:500;font-size:16px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:7px}
+.b:hover{border-color:var(--ink)}
+.b:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.b svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#auto{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:8px}
+#auto .b{border-color:var(--ink)}
+#finish.b{background:var(--accent);border-color:var(--accent);color:#fff}
+#finish.b:hover{background:#8f1f25}
+#edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#views [aria-pressed=true]{background:#f2b544;border-color:#f2b544}
+#dock p{margin:0;display:none}
+@media(max-width:480px){#pieces.many{grid-template-columns:1.5fr 1fr}.many .piece span{display:none}.many .piece canvas{height:86px}.many .b svg{display:none}#edit,#views{gap:6px}#dock{gap:7px}.b{font-size:15px}.b svg{width:18px;height:18px}#edit .b svg,#flip svg,#del svg{display:none}h1{font-size:20px}header button{padding:0 8px}.b{padding:2px}#turn{gap:5px}}
+@media(min-width:900px){
+ body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 330px}
+ header{grid-column:1/-1}
+ #dock{align-content:start;gap:18px;padding:14px 20px;overflow:auto}
+ #dock h2,#dock p{display:block}
+ #pieces,#pieces.still{grid-template-columns:1fr}
+ .piece canvas{height:80px}
+ #auto{grid-template-columns:1fr 1fr}#finish{grid-column:1/-1;order:-1}#auto #finish{min-height:50px;font-size:18px}
+ #edit{grid-template-columns:1fr 1fr}
+}
+@media(max-width:899px) and (max-height:620px){.piece canvas{height:48px}.b{min-height:44px}}
+</style>
+<aside id="dock">
+  <section>
+    <h2 data-t="own">Selbst legen</h2>
+    <p data-t="ownp"></p>
+    <div id="pieces">
+      <div id="tray"></div>
+      <div id="turn">
+        <button class="b" id="left"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 5"/></svg><span data-t="left"></span></button>
+        <button class="b" id="right"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6M19.500 10a8 8 0 1 0 .5 5"/></svg><span data-t="right"></span></button>
+        <button class="b" id="flip"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l-5 10h5zM16 7l5 10h-5z"/></svg><span data-t="flip"></span></button>
+        <button class="b" id="del"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span data-t="del"></span></button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2 data-t="auto">Legen lassen</h2>
+    <div id="auto">
+      <button class="b" id="hint" data-t="hint"></button>
+      <button class="b" id="finish" data-t="finish"></button>
+      <button class="b" id="fresh" data-t="fresh"></button>
+    </div>
+  </section>
+  <section id="look">
+    <h2 data-t="look">Entdecken</h2>
+    <div id="views"></div>
+  </section>
+  <section>
+    <div id="edit">
+      <button class="b" id="undo"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg><span data-t="undo"></span></button>
+      <button class="b" id="redo"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h3"/></svg><span data-t="redo"></span></button>
+      <button class="b" id="clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-t="clear"></span></button>
+      <button class="b" id="color"><svg viewBox="0 0 24 24"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/></svg><span data-t="color"></span></button>
+    </div>
+  </section>
+</aside>
+
+<style>
+dialog{border:0;border-radius:14px;padding:24px;max-width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#062026b3}
+dialog a{color:var(--accent);font-weight:500}
+dialog h2{margin:0 0 10px;font-size:26px;line-height:1.1;font-weight:600}
+dialog h3{margin:18px 0 4px;font-size:18px;font-weight:600}
+dialog ul{margin:0;padding-left:20px}dialog li{margin:4px 0}dialog p{margin:0}
+#close,.close{margin-top:20px;background:var(--ink);color:#fff;border-radius:10px;min-height:48px;padding:0 24px;font-weight:500}
+</style>
+<style>
+#gal{width:min(1000px,calc(100vw - 32px));max-width:none}
+#gal h3{margin:18px 0 8px}#gal h3:first-of-type{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cards button{background:var(--board);color:var(--cream);border-radius:12px;padding:0 0 10px;overflow:hidden;font-weight:500;line-height:1.2;border:3px solid transparent}
+.cards button[aria-current=true]{border-color:#f2b544}.cards button:hover{filter:brightness(1.15)}
+.cards canvas{display:block;width:100%;height:104px;margin-bottom:8px}
+@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}dialog{padding:18px}}
+</style>
+<dialog id="gal"><h2 data-t="choose"></h2><div id="cards"></div><button class="close" data-t="cancel"></button></dialog>
+<dialog id="dlg"><div id="dtext"></div><button id="close" data-t="close">Los geht’s</button></dialog>
+
+<script>
+'use strict';
+/* ==================== 1. Shapes and positions ====================
+   A tiling here is a "kit": its tile shapes (kinds), how far one turn goes, and a function that lists
+   the tiles of the endless pattern in any rectangle. A tile is {k: kind, r: turns, x, y}. */
+const H3=Math.sqrt(3)/2,TAU=2*Math.PI,range=n=>Array.from({length:n},(_,i)=>i),mod=(n,m)=>((n%m)+m)%m;
+const polar=(d,l=1)=>[l*Math.cos(d*TAU/360),l*Math.sin(d*TAU/360)];
+const area=P=>P.reduce((a,p,i)=>{const q=P[(i+1)%P.length];return a+p[0]*q[1]-p[1]*q[0]},0)/2;
+const middle=P=>[P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length];
+// Placements {m: mirrored?, r, x, y} can be chained and undone. Turns stay whole numbers, so nothing drifts.
+function algebra(turn){
+  const mat=[0,1].map(m=>range(turn).map(r=>{const a=TAU*r/turn,c=Math.cos(a),s=Math.sin(a);return m?[c,s,s,-c]:[c,-s,s,c]}));
+  const go=(m,r,x,y)=>{const e=mat[m][r];return[e[0]*x+e[1]*y,e[2]*x+e[3]*y]};
+  const mul=(A,B)=>{const t=go(A.m,A.r,B.x,B.y);return{m:A.m^B.m,r:mod(A.m?A.r-B.r:A.r+B.r,turn),x:t[0]+A.x,y:t[1]+A.y}};
+  const inv=A=>{const r=A.m?A.r:mod(-A.r,turn),t=go(A.m,r,A.x,A.y);return{m:A.m,r,x:-t[0],y:-t[1]}};
+  return{mat,go,mul,inv}}
+const HOME={m:0,r:0,x:0,y:0};
+// Positions are rounded to compare them; 335,000 units apart the numbers repeat, far more than any screen shows.
+const spot=(x,y)=>(Math.round(x*100+.37)&33554431)*33554432+(Math.round(y*100+.37)&33554431);
+const inset=(P,d)=>P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],lu=Math.hypot(...u),lv=Math.hypot(...v),
+  n=[-u[1]/lu,u[0]/lu],m=[-v[1]/lv,v[0]/lv],k=1+n[0]*m[0]+n[1]*m[1];return[p[0]+(n[0]+m[0])*d/k,p[1]+(n[1]+m[1])*d/k]});
+function inside(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function clash(A,ax,ay,B,bx,by){const dx=bx-ax,dy=by-ay;
+  for(let i=0,j=A.length-1;i<A.length;j=i++){const p=A[j],q=A[i],ux=q[0]-p[0],uy=q[1]-p[1];
+    for(let k=0,l=B.length-1;k<B.length;l=k++){const s0=B[l][0]+dx-p[0],s1=B[l][1]+dy-p[1],t0=B[k][0]+dx-p[0],t1=B[k][1]+dy-p[1];
+      const c1=ux*s1-uy*s0,c2=ux*t1-uy*t0;if(c1>0===c2>0)continue;
+      const vx=t0-s0,vy=t1-s1,d1=vx*-s1+vy*s0,d2=vx*(uy-s1)-vy*(ux-s0);if(d1>0!==d2>0)return true}}
+  return inside(B,A[0][0]-dx,A[0][1]-dy)||inside(A,B[0][0]+dx,B[0][1]+dy)}
+
+const KITS={};
+function kit(d){
+  const K=KITS[d.id]=d,al=algebra(d.turn);Object.assign(K,al);
+  K.views??={};K.anchor??=c=>c;K.canon=(k,r)=>mod(r,K.kinds[k].per);
+  K.pose=(t,s=0)=>({m:K.mirror?t.k:0,r:mod(t.r+s*K.kinds[t.k].per,K.turn),x:t.x,y:t.y});
+  K.kinds.forEach((q,k)=>{if(area(q.pts)<0)q.pts=[...q.pts].reverse();q.per??=K.turn;q.mid??=middle(q.pts);
+    const I=[inset(q.pts,.03),inset(q.pts,.06)];
+    q.sh=range(K.turn).map(r=>{const f=P=>P.map(p=>al.go(0,r,p[0],p[1])),pts=f(q.pts);let fine=pts;
+      // Curved sides: the same S-bend on every side fits its neighbour, but never a mirrored tile
+      if(K.bend)fine=pts.flatMap((p,i)=>{const b=pts[(i+1)%pts.length],dx=b[0]-p[0],dy=b[1]-p[1],w=K.bend;return range(8).map(j=>{const t=j/8,h=w*Math.sin(TAU*t);return[p[0]+dx*t-dy*h,p[1]+dy*t+dx*h]})});
+      return{pts,fine,a:f(I[0]),b:f(I[1]),mid:al.go(0,r,...q.mid),
+        edges:pts.map((p,i)=>{const b=pts[(i+1)%pts.length];return{p,q:b,mx:(p[0]+b[0])/2,my:(p[1]+b[1])/2,dx:b[0]-p[0],dy:b[1]-p[1],lab:q.lab?q.lab[i]:0}})}});
+    q.R=Math.max(...q.pts.map(p=>Math.hypot(p[0]-q.mid[0],p[1]-q.mid[1])));q.reach=Math.max(...q.pts.map(p=>Math.hypot(...p)))});
+  K.reach=Math.max(...K.kinds.map(q=>q.reach));K.R=Math.max(...K.kinds.map(q=>q.R));K.turns=K.kinds.some(q=>q.per>1);
+  K.shape=t=>K.kinds[t.k].sh[t.r];
+  K.mid=t=>{const m=K.shape(t).mid;return[m[0]+t.x,m[1]+t.y]};
+  K.key=t=>{const m=K.mid(t);return spot(m[0],m[1])*8+((t.k*5+t.r)&7)};
+  K.put=(g,t)=>{const p=al.go(g.m,g.r,t.x,t.y),k=g.m?t.k^1:t.k;return{...t,k,r:K.canon(k,g.m?g.r-t.r:g.r+t.r),x:p[0]+g.x,y:p[1]+g.y}};
+  // Patterns that are computed in their own coordinates: turn the rectangle back, collect, place
+  if(K.list)K.query=(g,x0,y0,x1,y1)=>{const v=al.inv(g),c=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(p=>{const q=al.go(v.m,v.r,...p);return[q[0]+v.x,q[1]+v.y]}),e=K.reach,xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);
+    return K.list(Math.min(...xs)-e,Math.min(...ys)-e,Math.max(...xs)+e,Math.max(...ys)+e).map(t=>K.put(g,t)).filter(t=>t.x>x0-e&&t.x<x1+e&&t.y>y0-e&&t.y<y1+e)};
+  // A generous sample of the pattern to compare the player's tiles with
+  let sample;K.sample=()=>sample??=(()=>{const[cx,cy]=K.origin||[0,0],W=320,d=t=>Math.hypot(t.x-cx,t.y-cy),near=K.query(HOME,cx-W,cy-W,cx+W,cy+W);
+    return{list:near.filter(t=>d(t)<(K.rep?45:170)).sort((a,b)=>d(a)-d(b)),set:new Set(near.map(K.key))}})();
+  return K}
+
+/* Laid tiles, prepared for quick questions: who is near, which sides are open? */
+const CELL=12,bucket=(x,y)=>Math.floor(x/CELL)*1048576+Math.floor(y/CELL);
+function indexOf(K,ts){const idx={n:ts.length,ts,grid:new Map,edges:new Map,free:[]};
+  for(const t of ts){const m=K.mid(t),b=bucket(m[0],m[1]);idx.grid.has(b)?idx.grid.get(b).push(t):idx.grid.set(b,[t]);
+    for(const e of K.shape(t).edges){const k=spot(e.mx+t.x,e.my+t.y),o={t,e,mx:e.mx+t.x,my:e.my+t.y,n:1},was=idx.edges.get(k);if(was)was.n++;else idx.edges.set(k,o)}}
+  for(const o of idx.edges.values())if(o.n===1)idx.free.push(o);
+  K.prepare?.(idx);return idx}
+function fits(K,t,idx){const s=K.shape(t),m=K.mid(t);
+  for(const e of s.edges){const o=idx.edges.get(spot(e.mx+t.x,e.my+t.y));if(o&&(o.n>1||o.e.lab+e.lab))return false}
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const u of idx.grid.get(bucket(m[0]+i*CELL,m[1]+j*CELL))||[]){const n=K.mid(u),d=Math.hypot(n[0]-m[0],n[1]-m[1]);
+    if(d<.05)return false;if(d<K.kinds[t.k].R+K.kinds[u.k].R&&clash(s.a,t.x,t.y,K.shape(u).b,u.x,u.y))return false}
+  return true}
+const along=(e,o)=>Math.abs(e.dx+o.e.dx)<1e-4&&Math.abs(e.dy+o.e.dy)<1e-4&&!(e.lab+o.e.lab);
+// Nearest free place for a tile whose middle should be at c. Tiles always lean on a side of another one.
+function settle(K,k,r,c,idx,max){r=K.canon(k,r);const s=K.kinds[k].sh[r],x=c[0]-s.mid[0],y=c[1]-s.mid[1];
+  if(!idx.n){const a=K.anchor([x,y]);return{k,r,x:a[0],y:a[1]}}
+  if(K.settle)return K.settle(k,r,x,y,idx,max);
+  const out=[];for(const o of idx.free){if(Math.hypot(o.mx-c[0],o.my-c[1])>K.R+max)continue;
+    for(const e of s.edges)if(along(e,o)){const t={k,r,x:o.mx-e.mx,y:o.my-e.my},d=Math.hypot(t.x-x,t.y-y);if(d<max)out.push([d,t])}}
+  out.sort((a,b)=>a[0]-b[0]);for(const[,t]of out.slice(0,120))if(fits(K,t,idx))return t;return null}
+const contact=(K,t,idx)=>{let n=0;for(const e of K.shape(t).edges)if(idx.edges.has(spot(e.mx+t.x,e.my+t.y)))n++;return n};
+const enclosed=(K,t,idx)=>K.shape(t).edges.every(e=>idx.edges.get(spot(e.mx+t.x,e.my+t.y)).n>1);
+// Open sides where no tile fits any more, in any position
+function deadEnds(K,idx){if(K.dead)return K.dead(idx);if(idx.free.length>350)return[];
+  return idx.free.filter(o=>{for(let k=0;k<K.kinds.length;k++)for(let r=0;r<K.kinds[k].per;r++)for(const e of K.kinds[k].sh[r].edges)
+    if(along(e,o)&&fits(K,{k,r,x:o.mx-e.mx,y:o.my-e.my},idx))return false;return true}).map(o=>({line:[[o.e.p[0]+o.t.x,o.e.p[1]+o.t.y],[o.e.q[0]+o.t.x,o.e.q[1]+o.t.y]]}))}
+/* Lay the known pattern over the player's tiles so that as many as possible agree. */
+function matchTiles(K,ts){
+  const{list,set}=K.sample(),n=ts.length,far=t=>Math.hypot(t.x,t.y),stop=performance.now()+800;let best=0,found=[]; // with a wild mix, a good answer now beats the best one later
+  for(let i=0;i<n&&best<n-i+(i?0:1)&&(!best||performance.now()<stop);i++)for(let s=0;s<K.turn/K.kinds[ts[i].k].per;s++){
+    const at=K.pose(ts[i],s),u=K.inv(at),rel=ts.filter((_,j)=>j!==i).map(t=>K.put(u,t)).sort((a,b)=>far(a)-far(b));
+    for(const p of list){if(!K.mirror&&p.k!==ts[i].k)continue;
+      let hit=1,miss=0;const P=K.pose(p);for(const q of rel){if(set.has(K.key(K.put(P,q))))hit++;else if(++miss>n-best)break}
+      if(hit>best){best=hit;found=[]}
+      if(hit===best&&hit+miss===n&&found.length<40)found.push([at,P])}}
+  const[at,P]=found[K.center?0:Math.floor(Math.random()*found.length)],g=K.mul(at,K.inv(P)),gi=K.inv(g),good=[],bad=[];
+  for(const t of ts)(set.has(K.key(K.put(gi,t)))?good:bad).push(t);
+  return{g,good,bad}}
+
+/* ==================== 2. Colours of the special views ==================== */
+const DIM='#2c5f68',GROUP=['#f7f1e1','#e9805a','#8ecbc4','#f2b544','#5fa3f5','#b02a30','#a8c86a','#d98cb3','#7a6fc4','#5b8a72'];
+const groupView=(de,en)=>({de:['Gruppen',de],en:['Groups',en],level:true,colors:GROUP,idx:t=>t.g});
+
+/* ==================== 3. Patterns made of groups of groups: hat and Spectre ==================== */
+function wrap(K,levels,start,pick){ // levels: list of {type: node}; wraps ever larger groups around the start
+  for(const[l,set]of levels.entries())for(const n of Object.values(set)){n.lv=l;const c=n.kids.map(k=>{const q=k.g?k.g.c:K.kinds[0].mid,p=K.go(k.m,k.r,...q);return[p[0]+k.x,p[1]+k.y]});
+    n.c=middle(c);n.R=Math.max(...n.kids.map((k,i)=>Math.hypot(c[i][0]-n.c[0],c[i][1]-n.c[1])+(k.g?k.g.R:K.kinds[0].R)))}
+  let{node,at}=start();
+  for(let l=node.lv+1;l<levels.length;l++){const[n,k]=pick(levels[l],node);at=K.mul(at,K.inv(k));node=n}
+  K.sizes=levels.map(s=>Object.values(s)[0].R);
+  return{top:node,at}}
+function treeQuery(K){let W;K.query=(g,x0,y0,x1,y1,L=-1)=>{W??=K.world();const out=[],root=K.mul(g,W.at),T=K.turn,e=K.reach,mat=K.mat;
+  (function open(n,m,r,x,y,gi){const M=mat[m][r],cx=x+M[0]*n.c[0]+M[1]*n.c[1],cy=y+M[2]*n.c[0]+M[3]*n.c[1];
+    if(cx+n.R<x0||cx-n.R>x1||cy+n.R<y0||cy-n.R>y1)return;
+    n.kids.forEach((k,i)=>{const a=x+M[0]*k.x+M[1]*k.y,b=y+M[2]*k.x+M[3]*k.y,q=mod(m?r-k.r:r+k.r,T);
+      if(k.g)open(k.g,m^k.m,q,a,b,k.g.lv===L?i:gi);
+      else if(a>x0-e&&a<x1+e&&b>y0-e&&b<y1+e)out.push(K.leaf(m^k.m,q,a,b,k.f|0,gi))})
+  })(W.top,root.m,root.r,root.x,root.y,0);return out}}
+
+/* ---------- Hat ----------
+   Every hat is 8 kites of a hexagon grid, so for hats all fits are checked exactly on that grid (points in 60-degree axes). */
+const HAT=[[0,0],[-1,-1],[0,-2],[1,-2],[2,-2],[2,-1],[4,-2],[5,-1],[4,0],[3,0],[2,2],[0,3],[0,2],[-1,2]];
+const eu=p=>[p[0]+p[1]/2,p[1]*H3],hexOf=(x,y)=>[x-y/H3/2,y/H3];
+const rot=(p,r)=>{let[x,y]=p;for(r=mod(r,6);r--;)[x,y]=[-y,x+y];return[x,y]};
+const CELLS=[0,1].map(m=>range(6).map(r=>[[0,5],[0,-5],[5,-5],[5,0],[16,-3],[11,-3],[3,8],[8,3]].map(c=>m?rot([c[1],c[0]],r-1):rot(c,r))));
+const hexPos=t=>{const h=hexOf(t.x,t.y);return[Math.round(h[0]/2)*2,Math.round(h[1]/2)*2]};
+const cells=t=>{const[x,y]=hexPos(t);return CELLS[t.k][t.r].map(c=>[c[0]+4*x,c[1]+4*y])};
+const ckey=(x,y)=>(x+33554432)*67108864+y+33554432;
+const DIR=range(6).map(r=>rot([0,5],r)),onGrid=(x,y)=>x%2===0&&y%2===0&&mod(x-y,6)===0;
+function kite(c){for(let k=0;k<6;k++){const x=(c[0]-DIR[k][0])/4,y=(c[1]-DIR[k][1])/4;if(onGrid(x,y))return{x,y,k}}}
+const kitePoly=c=>{const q=kite(c);return[[0,0],[1,1],[0,2],[-1,2]].map(p=>{const[a,b]=rot(p,q.k);return eu([a+q.x,b+q.y])})};
+function beside(c){const q=kite(c),k=q.k,a=rot([2,2],k),b=rot([2,2],k+1),at=(d,j)=>{const e=DIR[mod(j,6)];return[4*(q.x+d[0])+e[0],4*(q.y+d[1])+e[1]]};
+  return[at([0,0],k+1),at([0,0],k-1),at(a,k+2),at(b,k-2)]}
+const hexNear=(x,y)=>{const h=hexOf(x,y),b=Math.round((h[1]-h[0])/6),a=Math.round(h[0]/2+b),out=[];
+  for(let i=a-4;i<=a+4;i++)for(let j=b-4;j<=b+4;j++){const p=eu([2*i-2*j,2*i+4*j]);out.push([Math.hypot(p[0]-x,p[1]-y),p])}return out.sort((p,q)=>p[0]-q[0])};
+const vacant=(t,idx)=>cells(t).every(c=>!idx.occ.has(ckey(c[0],c[1])));
+
+kit({id:'hat',group:0,mirror:true,turn:6,kinds:[{pts:HAT.map(eu),mid:eu([1.5,.3125])},{pts:HAT.map(p=>{const q=eu(p);return[q[0],-q[1]]}),mid:(q=>[q[0],-q[1]])(eu([1.5,.3125]))}],
+  names:{de:['Hut','Spiegelhut'],en:['Hat','Mirrored hat']},tray:[0,3],col:t=>t.k?6:t.r,seed:t=>t.k,
+  leaf:(m,r,x,y,f,g)=>{const v=y/H3,p=eu([Math.round((x-v/2)/2)*2,Math.round(v/2)*2]);return{k:m,r,x:p[0],y:p[1],f,g}},
+  anchor:c=>hexNear(c[0],c[1])[0][1],
+  prepare(idx){idx.occ=new Set;for(const t of idx.ts)for(const c of cells(t))idx.occ.add(ckey(c[0],c[1]))},
+  settle(k,r,x,y,idx,max){for(const[d,p]of hexNear(x,y)){if(d>max)break;const t={k,r,x:p[0],y:p[1]};if(vacant(t,idx))return t}return null},
+  dead(idx){const seen=new Set,out=[];for(const t of idx.ts)for(const c of cells(t))for(const q of beside(c)){const k=ckey(q[0],q[1]);if(idx.occ.has(k)||seen.has(k))continue;seen.add(k);let ok=false;
+    for(let m=0;m<2&&!ok;m++)for(let r=0;r<6&&!ok;r++)for(const e of CELLS[m][r]){const x=(q[0]-e[0])/4,y=(q[1]-e[1])/4;if(onGrid(x,y)){const p=eu([x,y]);if(vacant({k:m,r,x:p[0],y:p[1]},idx)){ok=true;break}}}
+    if(!ok)out.push({poly:kitePoly(q)})}return out},
+  backdrop(cx,X,Y,s,W,H){ // a faint grid shows where hats can lie
+    if(s<9)return;cx.strokeStyle='#ffffff12';cx.lineWidth=1;cx.beginPath();const R=Math.ceil(Math.hypot(W,H)/2/s/3)+2,h=hexOf(X,Y),b0=Math.round((h[1]-h[0])/6),a0=Math.round(h[0]/2+b0);
+    for(let a=a0-R*1.2|0;a<=a0+R*1.2;a++)for(let b=b0-R;b<=b0+R;b++){const p=eu([2*a-2*b,2*a+4*b]),c=(p[0]-X)*s+W/2,e=(p[1]-Y)*s+H/2;if(c<-3*s||e<-3*s||c>W+3*s||e>H+3*s)continue;
+      for(let k=0;k<3;k++){const p=eu(rot([2,0],k)),q=eu(rot([2,0],k+1));cx.moveTo(c+p[0]*s,e+p[1]*s);cx.lineTo(c+q[0]*s,e+q[1]*s)}}cx.stroke()},
+  world:()=>hatWorld(18),
+  views:{
+    tree:{de:['Baum','Gelb: der Baum aus dreiarmigen Propellern'],en:['Tree','Yellow: the tree of three-armed propellers'],colors:[DIM,'#f2b544'],idx:t=>t.f,dot:1},
+    chain:{de:['Ketten','Ketten gleich gerichteter Hüte, rot die Spiegelhüte'],en:['Chains','Chains of hats facing the same way, mirrored hats in red'],colors:['#f7f1e1','#f2b544','#8ecbc4','#e9805a','#a8c86a','#5fa3f5','#b02a30',DIM],dot:6,idx:t=>t.c,
+      // neighbouring hats that face the same way; the chains run straight through the mirrored hats
+      prep(K,ts,g){const all=new Set(ts.map(K.key)),st=eu([2,-4]);for(const t of ts){const d=K.go(t.k,t.r,...st),at=n=>all.has(K.key({...t,x:t.x+n*d[0],y:t.y+n*d[1]}));t.c=t.k!==g.m?6:at(1)||at(-1)?t.r:7}}},
+    group:groupView('Gruppen aus Gruppen. Beim Herauszoomen werden sie immer größer','Groups made of groups. They keep growing as you zoom out')},
+  text:{de:{name:'Hut',about:`<p>Mit dieser Kachel lässt sich eine unendliche Fläche lückenlos füllen, aber nie in einem Muster, das sich regelmäßig wiederholt. Gefunden hat sie 2022 der Hobby-Mathematiker David Smith. „Einstein“ kommt von „ein Stein“: Eine einzige Form genügt. Der Hut braucht dafür auch sein Spiegelbild, etwa eines auf sieben Hüte.</p>
+      <ul><li><b>Gruppen</b> zeigt die Idee des Beweises: Die Kacheln bilden Gruppen, diese wieder größere Gruppen, und so endlos weiter. Ein Muster, das sich wiederholt, kann das nicht.</li><li><b>Baum</b> färbt die dreiarmigen Propeller. Sie scheinen einen einzigen verzweigten Baum zu bilden. Das haben die Entdecker beobachtet, aber nicht bewiesen.</li><li><b>Ketten</b> färbt Hüte, die in dieselbe Richtung zeigen. Ihre Ketten laufen in sechs Richtungen durch die roten Spiegelhüte und drehen sich um kleine Dreiecke.</li></ul>`},
+    en:{name:'Hat',about:`<p>This tile can cover an endless surface without gaps, but never in a pattern that repeats regularly. Hobby mathematician David Smith found it in 2022. “Einstein” comes from the German “ein Stein”, one stone: a single shape is enough. The hat does need its mirror image too, about one for every seven hats.</p>
+      <ul><li><b>Groups</b> shows the idea of the proof: tiles form groups, those form larger groups, and so on without end. A repeating pattern cannot do that.</li><li><b>Tree</b> colours the three-armed propellers. They seem to form one single branching tree. The discoverers observed this but did not prove it.</li><li><b>Chains</b> colours hats that face the same way. Their chains run in six directions through the red mirrored hats and whirl around small triangles.</li></ul>`}},
+  papers:[['An aperiodic monotile','Smith, Myers, Kaplan, Goodman-Strauss, 2023','https://arxiv.org/abs/2303.10798']]});
+
+/* Substitution rules (metatiles H, T, P, F) from "An aperiodic monotile". The rule table and construction are adapted from hatviz:
+
+   BSD 3-Clause License. Copyright (c) 2023, Craig S. Kaplan. All rights reserved.
+   Redistribution and use in source and binary forms, with or without modification, are permitted
+   provided that the following conditions are met: 1. Redistributions of source code must retain the
+   above copyright notice, this list of conditions and the following disclaimer. 2. Redistributions in
+   binary form must reproduce the above copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided with the distribution. 3. Neither the
+   name of the copyright holder nor the names of its contributors may be used to endorse or promote
+   products derived from this software without specific prior written permission.
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
+   WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+   PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+   ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+   LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+   TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+   ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
+function hatWorld(levels){
+  const M=(A,B)=>[A[0]*B[0]+A[1]*B[3],A[0]*B[1]+A[1]*B[4],A[0]*B[2]+A[1]*B[5]+A[2],A[3]*B[0]+A[4]*B[3],A[3]*B[1]+A[4]*B[4],A[3]*B[2]+A[4]*B[5]+A[5]];
+  const on=(A,p)=>[A[0]*p[0]+A[1]*p[1]+A[2],A[3]*p[0]+A[4]*p[1]+A[5]];
+  const add=(p,q)=>[p[0]+q[0],p[1]+q[1]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]];
+  const mv=p=>[1,0,p[0],0,1,p[1]],tr=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0];
+  const about=(p,a)=>M(mv(p),M(tr(a),mv([-p[0],-p[1]])));
+  const match=(p1,q1,p2,q2)=>{const u=sub(q1,p1),v=sub(q2,p2),d=u[0]*u[0]+u[1]*u[1],c=(u[0]*v[0]+u[1]*v[1])/d,s=(u[0]*v[1]-u[1]*v[0])/d;
+    return[c,-s,p2[0]-c*p1[0]+s*p1[1],s,c,p2[1]-s*p1[0]-c*p1[1]]};
+  const cross=(p1,q1,p2,q2)=>{const d=(q2[1]-p2[1])*(q1[0]-p1[0])-(q2[0]-p2[0])*(q1[1]-p1[1]),
+    u=((q2[0]-p2[0])*(p1[1]-p2[1])-(q2[1]-p2[1])*(p1[0]-p2[0]))/d;return[p1[0]+u*(q1[0]-p1[0]),p1[1]+u*(q1[1]-p1[1])]};
+  const PI=Math.PI,h=H3,hat=HAT.filter((_,i)=>i!==3).map(eu),pair=[{T:[.5,0,1.5,0,.5,h]},{T:M(mv([0,2*h]),M([.5,h,0,-h,.5,0],[.5,0,0,0,.5,0]))}];
+  const Ho=[[0,0],[4,0],[4.5,h],[2.5,5*h],[1.5,5*h],[-.5,h]];
+  let s={
+    H:{shape:Ho,ch:[{T:match(hat[5],hat[7],Ho[5],Ho[0])},{T:match(hat[9],hat[11],Ho[1],Ho[2])},{T:match(hat[5],hat[7],Ho[3],Ho[4])},
+      {T:M(mv([2.5,h]),M([-.5,-h,0,h,-.5,0],[.5,0,0,0,-.5,0]))}]},
+    T:{shape:[[0,0],[3,0],[1.5,3*h]],ch:[{T:[.5,0,.5,0,.5,h]}]},
+    P:{shape:[[0,0],[4,0],[3,2*h],[-1,2*h]],ch:pair},
+    F:{shape:[[0,0],[3,0],[3.5,h],[3,2*h],[-1,2*h]],ch:pair.map(p=>({...p,f:1}))}}; // the F hats are the arms of the propellers, which form the tree
+  const rules=[['H'],[0,0,'P',2],[1,0,'H',2],[2,0,'P',2],[3,0,'H',2],[4,4,'P',2],[0,4,'F',3],[2,4,'F',3],[4,1,3,2,'F',0],[8,3,'H',0],[9,2,'P',0],[10,2,'H',0],[11,4,'P',2],[12,0,'H',2],[13,0,'F',3],[14,2,'F',1],[15,3,'H',4],[8,2,'F',1],[17,3,'H',0],[18,2,'P',0],[19,2,'H',2],[20,4,'F',3],[20,0,'P',2],[22,0,'H',2],[23,4,'F',3],[23,0,'F',3],[16,0,'P',2],[9,4,0,2,'T',2],[4,0,'F',3]];
+  const all=[s];
+  for(let l=0;l<levels;l++){
+    const c=[],ev=(n,i)=>on(c[n].T,c[n].g.shape[i%c[n].g.shape.length]);
+    for(const r of rules){
+      if(r.length===1){c.push({T:mv([0,0]),g:s[r[0]]});continue}
+      const edge=r.length===4,g=s[edge?r[2]:r[4]],e=edge?r[3]:r[5],P=edge?ev(r[0],r[1]+1):ev(r[2],r[3]),Q=ev(r[0],r[1]);
+      c.push({T:match(g.shape[e],g.shape[(e+1)%g.shape.length],P,Q),g})}
+    const b1=ev(8,2),b2=ev(21,2),p7=ev(7,2),p25=ev(25,2),llc=cross(b1,on(about(b1,-2*PI/3),b2),ev(6,2),p7);
+    let w=sub(ev(6,2),llc);const H=[llc,b1];
+    w=on(tr(-PI/3),w);H.push(add(H[1],w),ev(14,2));w=on(tr(-PI/3),w);H.push(sub(H[3],w),ev(6,2));
+    const B=add(H[1],sub(H[4],H[5]));
+    const make=(shape,ids)=>{const o=middle(shape).map(v=>-v);return{shape:shape.map(p=>add(p,o)),ch:ids.map(i=>({T:M(mv(o),c[i].T),g:c[i].g}))}};
+    s={H:make(H,[0,9,16,27,26,6,1,8,10,15]),P:make([p7,add(p7,sub(b1,llc)),b1,llc],[7,2,3,4,28]),
+      F:make([b2,ev(24,2),ev(25,0),p25,add(p25,sub(llc,b1))],[21,20,22,23,24,25]),T:make([B,on(about(B,-PI/3),H[2]),H[2]],[11])};
+    all.push(s)}
+  for(const set of all)for(const g of Object.values(set))g.kids=g.ch.map(({T,g,f})=>({g,f,m:T[0]*T[4]-T[1]*T[3]<0?1:0,r:mod(Math.round(Math.atan2(T[3],T[0])/(PI/3)),6),x:2*T[2],y:2*T[5]}));
+  const K=KITS.hat;
+  return wrap(K,all,()=>{ // origin: the most central tile of a middle-sized piece
+    let o=null;(function walk(g,at){for(const k of g.kids){const p=K.mul(at,k);if(k.g)walk(k.g,p);else if(!o||Math.hypot(p.x,p.y)<Math.hypot(...o))o=[p.x,p.y]}})(all[4].H,HOME);
+    return{node:all[4].H,at:{m:0,r:0,x:-o[0],y:-o[1]}}},
+    (set,node)=>[set.H,set.H.kids.filter(k=>k.g===node).reduce((a,b)=>Math.hypot(b.x,b.y)<Math.hypot(a.x,a.y)?b:a)])}
+treeQuery(KITS.hat);
+
+/* ---------- Spectre ---------- Shape, S-shaped sides and the nine-cluster rules follow "A chiral aperiodic monotile". */
+const SU=1.25,SPEC=[[0,0],[1,0],[1.5,-H3],[1.5+H3,.5-H3],[1.5+H3,1.5-H3],[2.5+H3,1.5-H3],[3+H3,1.5],[3,2],[3-H3,1.5],[2.5-H3,1.5+H3],[1.5-H3,1.5+H3],[.5-H3,1.5+H3],[-H3,1.5],[0,1]].map(p=>[p[0]*SU,p[1]*SU]);
+kit({id:'spectre',group:0,turn:12,rstep:2,bend:.16,kinds:[{pts:SPEC}],names:{de:['Spectre'],en:['Spectre']},tray:[0],seed:t=>t.f===2,
+  col:t=>t.f===undefined?(t.r%2?6:t.r/2):t.f===2?6:t.r>>1,
+  leaf:(m,r,x,y,f,g)=>({k:0,r,x,y,f,g}),
+  world(){const K=this,SPC=['Gamma','Delta','Theta','Lambda','Xi','Pi','Sigma','Phi','Psi'];
+    const one={kids:[{m:0,r:0,x:0,y:0}]};let s=Object.fromEntries(SPC.map(n=>[n,n==='Gamma'?{kids:[{m:0,r:0,x:0,y:0,f:1},{m:0,r:1,x:SPEC[8][0],y:SPEC[8][1],f:2}]}:{kids:[...one.kids]}]));
+    let quad=[3,5,7,11].map(i=>SPEC[i]);const all=[s];
+    const T8='Pi Delta - Theta Sigma Xi Phi Gamma|Xi Delta Xi Phi Sigma Pi Phi Gamma|Psi Delta Pi Phi Sigma Pi Phi Gamma|Psi Delta Xi Phi Sigma Pi Phi Gamma|Psi Delta Pi Phi Sigma Psi Phi Gamma|Psi Delta Xi Phi Sigma Psi Phi Gamma|Xi Delta Xi Phi Sigma Pi Lambda Gamma|Psi Delta Psi Phi Sigma Pi Phi Gamma|Psi Delta Psi Phi Sigma Psi Phi Gamma'.split('|').map(l=>l.split(' '));
+    for(let l=0;l<16;l++){const at=[{m:0,r:0,x:0,y:0}],on=(p,q)=>{const v=K.go(p.m,p.r,...q);return[v[0]+p.x,v[1]+p.y]};let r=0;
+      for(const[a,f,t]of[[2,3,1],[0,2,0],[2,3,1],[2,3,1],[0,2,0],[2,3,1],[-4,3,3]]){r=mod(r+a,12);const p=on(at.at(-1),quad[f]),q=K.go(0,r,...quad[t]);at.push({m:0,r,x:p[0]-q[0],y:p[1]-q[1]})}
+      const flip={m:1,r:6,x:0,y:0},A=at.map(p=>K.mul(flip,p));
+      const next=Object.fromEntries(SPC.map((n,i)=>[n,{name:n,kids:T8[i].flatMap((c,j)=>c==='-'?[]:[{...A[j],g:s[c]}])}]));
+      quad=[on(A[6],quad[2]),on(A[5],quad[1]),on(A[3],quad[2]),on(A[0],quad[1])];s=next;all.push(s)}
+    return wrap(K,all,()=>({node:all[4].Delta,at:{...HOME}}),(set,node)=>{let best=null,bd=1e99;
+      for(const n of Object.values(set))for(const k of n.kids)if(k.g===node){const p=K.go(k.m,k.r,...node.c),d=Math.hypot(p[0]+k.x-n.c[0],p[1]+k.y-n.c[1]);if(d<bd-1e-6){bd=d;best=[n,k]}}return best})},
+  views:{
+    odd:{de:['Mystiker','Rot: die verdrehten Kacheln, gelb ihre Partner'],en:['Mystics','Red: the twisted tiles, yellow: their partners'],colors:[DIM,'#f2b544','#d0353c'],idx:t=>t.f,dot:2},
+    group:groupView('Gruppen aus Gruppen. Beim Herauszoomen werden sie immer größer','Groups made of groups. They keep growing as you zoom out')},
+  text:{de:{name:'Spectre',about:`<p>Der kleine Bruder des Huts, ebenfalls von 2023. Er kommt ganz ohne Spiegelbild aus: Nur drehen und schieben, und trotzdem wiederholt sich das Muster nie. Die geschwungenen Seiten sorgen dafür, dass eine gespiegelte Kachel gar nicht passen würde.</p>
+      <ul><li><b>Mystiker</b> zeigt die wenigen Kacheln, die um 30 Grad verdreht sind. Jede bildet mit einem Partner ein Paar, das die Entdecker „Mystic“ nennen, weil es an eine sitzende Figur erinnert.</li><li><b>Gruppen</b> zeigt die Idee des Beweises: Kacheln bilden Gruppen, diese wieder größere, und so endlos weiter.</li></ul>`},
+    en:{name:'Spectre',about:`<p>The hat’s younger sibling, also from 2023. It needs no mirror image at all: just turning and sliding, and still the pattern never repeats. Its curved sides make sure that a mirrored tile would not even fit.</p>
+      <ul><li><b>Mystics</b> shows the few tiles that are twisted by 30 degrees. Each forms a pair with a partner. The discoverers call the pair a “Mystic” because it looks like a seated figure.</li><li><b>Groups</b> shows the idea of the proof: tiles form groups, those form larger ones, and so on without end.</li></ul>`}},
+  papers:[['A chiral aperiodic monotile','Smith, Myers, Kaplan, Goodman-Strauss, 2023','https://arxiv.org/abs/2305.17743']]});
+treeQuery(KITS.spectre);
+
+/* ==================== 4. Patterns from bundles of parallel lines (de Bruijn) ====================
+   n bundles of evenly spaced lines; every crossing of two lines becomes a rhomb. */
+function crossings(n,step,shift,U,make){const E=range(n).map(j=>polar(j*step)),c=E.reduce((a,e,j)=>[a[0]+(shift[j]+.5)*e[0],a[1]+(shift[j]+.5)*e[1]],[0,0]);
+  return(x0,y0,x1,y1)=>{const f=p=>p/U,h=n/2,X0=(f(x0)-c[0])/h-1.6,X1=(f(x1)-c[0])/h+1.6,Y0=(f(y0)-c[1])/h-1.6,Y1=(f(y1)-c[1])/h+1.6,out=[];
+    for(let i=0;i<n;i++){const e=E[i],d=[-e[1],e[0]],v=[X0*e[0]+Y0*e[1],X1*e[0]+Y0*e[1],X0*e[0]+Y1*e[1],X1*e[0]+Y1*e[1]];
+      for(let a=Math.ceil(Math.min(...v)+shift[i]);a<=Math.max(...v)+shift[i];a++){const A=a-shift[i];let t0=-1e12,t1=1e12;
+        for(const[o,q,l,u]of[[A*e[0],d[0],X0,X1],[A*e[1],d[1],Y0,Y1]]){if(Math.abs(q)<1e-12){if(o<l||o>u)t1=-1e13;continue}const p=(l-o)/q,r=(u-o)/q;t0=Math.max(t0,Math.min(p,r));t1=Math.min(t1,Math.max(p,r))}
+        if(t0>t1)continue;
+        for(let j=i+1;j<n;j++){const co=e[0]*E[j][0]+e[1]*E[j][1],si=d[0]*E[j][0]+d[1]*E[j][1],p=A*co+t0*si+shift[j],q=A*co+t1*si+shift[j];
+          for(let b=Math.ceil(Math.min(p,q));b<=Math.max(p,q);b++){const t=(b-shift[j]-A*co)/si,x=A*e[0]+t*d[0],y=A*e[1]+t*d[1];let sum=0,px=0,py=0;
+            for(let l=0;l<n;l++){const k=l===i?a:l===j?b:Math.ceil(x*E[l][0]+y*E[l][1]+shift[l]);sum+=k;px+=k*E[l][0];py+=k*E[l][1]}
+            const m=make(i,j,sum,px,py,E);m.x*=U;m.y*=U;m.b=i===0?mod(a,3):3;out.push(m)}}}}
+    return out}}
+const rhomb=(deg,U,k=.5)=>{const a=polar(-deg*k,U),b=polar(deg*(1-k),U);return[[0,0],a,[a[0]+b[0],a[1]+b[1]],b]};
+// Corners where only equal sharp corners meet: stars
+const stars=(kinds,need)=>function(K,ts){const n=new Map,at=(t,i)=>{const p=K.shape(t).pts[i];return spot(p[0]+t.x,p[1]+t.y)};
+  for(const t of ts)if(kinds.includes(t.k))for(const i of[0,2]){const k=at(t,i);n.set(k,(n.get(k)||0)+1)}
+  for(const t of ts)t.c=!kinds.includes(t.k)?0:n.get(at(t,0))===need?1:n.get(at(t,2))===need?2:0};
+const RIB=['#f2b544','#8ecbc4','#e9805a',DIM];
+
+const PU=3.85;
+kit({id:'penrose',group:0,turn:10,tray:[0,0],names:{de:['Breite Raute','Schmale Raute'],en:['Wide rhomb','Thin rhomb']},origin:[60,35],
+  // Side labels carry Penrose's matching rule: half dots on the sides must join
+  kinds:[{pts:rhomb(72,PU),lab:[1,2,-2,-1]},{pts:rhomb(144,PU),lab:[1,-2,2,-1]}],col:t=>t.k?6:1,
+  list:crossings(5,72,[.2137,.3319,-.1471,.0893,-.4878],PU,(i,j,s,px,py,E)=>{ // corners are numbered 1 to 4; the marked corner is number 1 or 4
+    const near=(j-i)%5===1||j-i===4,a=mod(Math.round(Math.atan2(E[i][1]+E[j][1],E[i][0]+E[j][0])/TAU*10),10);
+    return s===1?{k:near?0:1,r:a,x:px,y:py}:{k:near?0:1,r:mod(a+5,10),x:px+E[i][0]+E[j][0],y:py+E[i][1]+E[j][1]}}),
+  marks(cx,t,a,b,s){for(const e of this.shape(t).edges){const f=e.lab>0?.3:.7,w=Math.atan2(e.dy,e.dx);cx.beginPath();cx.arc(a+(e.p[0]+e.dx*f)*s,b+(e.p[1]+e.dy*f)*s,.42*s,w,w+Math.PI);cx.closePath();cx.fillStyle=Math.abs(e.lab)===1?'#1b2f7a':'#fff';cx.fill()}},
+  views:{
+    star:{de:['Sterne','Gelb und rot: je fünf breite Rauten als Stern'],en:['Stars','Yellow and red: five wide rhombs make a star'],colors:[DIM,'#f2b544','#d0353c'],idx:t=>t.c,prep:stars([0],5),dot:1},
+    band:{de:['Bänder','Bänder aus Rauten mit einer gemeinsamen Richtung'],en:['Ribbons','Ribbons of rhombs that share one direction'],colors:RIB,idx:t=>t.b,dot:0}},
+  text:{de:{name:'Penrose',about:`<p>Das berühmteste Muster ohne Wiederholung: Roger Penrose fand in den 1970er-Jahren Paare von Kacheln, die sich nur so legen lassen. Hier sind es zwei Rauten. Damit es klappt, gilt eine Regel: Die halben Punkte an den Seiten müssen sich zu ganzen ergänzen. Das Spiel achtet beim Einrasten darauf.</p>
+      <ul><li><b>Sterne</b> zeigt Stellen, an denen sich fünf breite Rauten treffen. Diese Fünfer-Symmetrie ist in einem Muster, das sich wiederholt, nicht möglich.</li><li><b>Bänder</b> folgt Rauten, die eine Seitenrichtung gemeinsam haben. Der Mathematiker de Bruijn zeigte 1981, dass das ganze Muster aus fünf Bündeln paralleler Linien entsteht. So berechnet es auch diese Seite.</li></ul>`},
+    en:{name:'Penrose',about:`<p>The most famous pattern without repetition: in the 1970s Roger Penrose found pairs of tiles that can only be laid this way. Here they are two rhombs. To make it work there is one rule: the half dots on the sides must join into full dots. The game takes care of that when tiles click into place.</p>
+      <ul><li><b>Stars</b> shows places where five wide rhombs meet. This five-fold symmetry is impossible in a repeating pattern.</li><li><b>Ribbons</b> follows rhombs that share the direction of one side. In 1981 the mathematician de Bruijn showed that the whole pattern comes from five bundles of parallel lines. This page computes it the same way.</li></ul>`}},
+  papers:[['Pentaplexity','Penrose, 1979','https://doi.org/10.1007/BF03024384'],['Algebraic theory of Penrose’s non-periodic tilings of the plane','de Bruijn, 1981','https://doi.org/10.1016/1385-7258(81)90016-0']]});
+
+const AU=3.75;
+kit({id:'ammann',group:0,turn:8,tray:[0,0],names:{de:['Quadrat','Raute'],en:['Square','Rhomb']},origin:[40,25],kinds:[{pts:rhomb(90,AU,0).map(p=>[p[0]-AU/2,p[1]-AU/2]),per:2},{pts:(P=>{const m=middle(P);return P.map(p=>[p[0]-m[0],p[1]-m[1]])})(rhomb(45,AU,0)),per:4}],
+  col:t=>t.k?[1,3,5,2][t.r]:0,
+  list:crossings(4,45,[.1731,.3947,-.2213,.4519],AU,(i,j,s,px,py,E)=>{const x=px+(E[i][0]+E[j][0])/2,y=py+(E[i][1]+E[j][1])/2,d=j-i;return d===2?{k:0,r:i%2,x,y}:{k:1,r:d===1?i:3,x,y}}),
+  views:{
+    star:{de:['Sterne','Gelb: acht Rauten bilden einen Stern'],en:['Stars','Yellow: eight rhombs make a star'],colors:[DIM,'#f2b544','#f2b544'],idx:t=>t.c,prep:stars([1],8),dot:1},
+    band:{de:['Bänder','Bänder aus Kacheln mit einer gemeinsamen Richtung'],en:['Ribbons','Ribbons of tiles that share one direction'],colors:RIB,idx:t=>t.b,dot:0}},
+  text:{de:{name:'Achterstern',about:`<p>Quadrate und schmale Rauten bilden Sterne mit acht Zacken. Das Muster fand Robert Ammann, ein Hobby-Forscher, in den 1970er-Jahren. Beenker beschrieb es 1982 mathematisch, deshalb heißt es Ammann-Beenker-Parkettierung.</p><p>Aus Quadraten und Rauten kann man auch einfache Muster legen, die sich wiederholen. „Tipp“ und „Fertig legen“ führen immer zum Muster ohne Wiederholung.</p>
+      <ul><li><b>Sterne</b> zeigt die vollständigen Achtersterne.</li><li><b>Bänder</b> folgt Kacheln, die eine Seitenrichtung gemeinsam haben.</li></ul>`},
+    en:{name:'Eight-point star',about:`<p>Squares and thin rhombs form stars with eight points. Robert Ammann, an amateur researcher, found the pattern in the 1970s. Beenker described it mathematically in 1982, so it is called the Ammann–Beenker tiling.</p><p>Squares and rhombs can also make simple patterns that repeat. “Hint” and “Finish it” always lead to the one that does not.</p>
+      <ul><li><b>Stars</b> shows the complete eight-point stars.</li><li><b>Ribbons</b> follows tiles that share the direction of one side.</li></ul>`}},
+  papers:[['Aperiodic tiles','Ammann, Grünbaum, Shephard, 1992','https://doi.org/10.1007/BF02293033'],['Ammann-Beenker, Tilings Encyclopedia','Universität Bielefeld','https://tilings.math.uni-bielefeld.de/substitution/ammann-beenker/']]});
+
+/* ==================== 5. Spiral ====================
+   Twelve wedges of equal triangles around a point; then the upper half slides sideways by one side length. */
+const WU=6.6;
+kit({id:'spiral',group:0,turn:12,center:true,start:9,names:{de:['Dreieck'],en:['Triangle']},tray:[0],kinds:[{pts:[[0,0],polar(0,WU),polar(30,WU)]}],col:t=>t.r%6,
+  list(x0,y0,x1,y1){const out=[];for(let k=0;k<12;k++){const u=polar(30*k),v=polar(30*k+30),up=k<6,o=up?1:0,X0=x0/WU-o,X1=x1/WU-o,Y0=y0/WU,Y1=y1/WU,h=[[X0,Y0],[X1,Y0],[X0,Y1],[X1,Y1]].map(p=>(u[0]*p[1]-u[1]*p[0])*2);
+      for(let q=Math.max(0,Math.floor(Math.min(...h))-2);q<=Math.max(...h)+2;q++){let a=0,b=1e12;
+        for(const[c,d,l,r]of[[u[0],v[0],X0,X1],[u[1],v[1],Y0,Y1]]){if(Math.abs(c)<1e-9){if(q*d<l-2||q*d>r+2)b=-1;continue}const s=(l-q*d)/c,t=(r-q*d)/c;a=Math.max(a,Math.min(s,t)-2.5);b=Math.min(b,Math.max(s,t)+2.5)}
+        for(let p=Math.ceil(a);p<=b;p++){const x=p*u[0]+q*v[0]+o,y=p*u[1]+q*v[1],arm=mod(p+q+(up?1:0),2);
+          out.push({k:0,r:k,x:x*WU,y:y*WU,f:arm,h:up?1:0},{k:0,r:(k+6)%12,x:(x+u[0]+v[0])*WU,y:(y+u[1]+v[1])*WU,f:1-arm,h:up?1:0})}}}return out},
+  views:{
+    arm:{de:['Arme','Zwei Spiralarme, die ineinander laufen'],en:['Arms','Two spiral arms wound into each other'],colors:['#f2b544','#b02a30'],idx:t=>t.f,dot:0},
+    cut:{de:['Trick','Die untere Hälfte ist um eine Seitenlänge verschoben'],en:['Trick','The lower half is shifted by one side length'],colors:['#8ecbc4','#f7f1e1'],idx:t=>t.h,dot:1}},
+  text:{de:{name:'Spirale',about:`<p>Eine echte Spirale aus lauter gleichen Dreiecken. Der Trick: Zuerst legt man die Dreiecke in zwölf Keilen um einen Punkt, so entstehen Ringe. Dann schneidet man das Muster durch die Mitte und schiebt eine Hälfte um eine Seitenlänge weiter. Aus den Ringen werden zwei Spiralarme.</p>
+      <ul><li><b>Arme</b> färbt die beiden Spiralarme.</li><li><b>Trick</b> zeigt die zwei Hälften und den Schnitt.</li></ul><p>Berühmt ist auch die Spirale des Mathematikers Heinz Voderberg von 1936. Die Mitte findet man mit dem Knopf „Alles zeigen“ wieder.</p>`},
+    en:{name:'Spiral',about:`<p>A true spiral made of identical triangles. The trick: first lay the triangles in twelve wedges around a point, which gives rings. Then cut the pattern through the middle and slide one half along by one side length. The rings turn into two spiral arms.</p>
+      <ul><li><b>Arms</b> colours the two spiral arms.</li><li><b>Trick</b> shows the two halves and the cut.</li></ul><p>The spiral found by the mathematician Heinz Voderberg in 1936 is famous, too. The “Show all” button brings you back to the centre.</p>`}},
+  papers:[['Spiral Tilings','Gailiunas, 2000','https://archive.bridgesmathart.org/2000/bridges2000-133.html'],['Is the spiral effect psychological?','Klaassen, 2021','https://arxiv.org/abs/2106.02827']]});
+
+/* ==================== 6. Repeating patterns ==================== */
+const regular=(n,first)=>{const R=.5/Math.sin(Math.PI/n);return range(n).map(i=>polar(first+i*360/n,R))};
+const S3={pts:regular(3,90),sym:3},S4={pts:regular(4,45),sym:4},S6={pts:regular(6,0),sym:6},S8={pts:regular(8,22.5),sym:8};
+const unit={de:['Baustein','Derselbe Baustein, immer wieder nebeneinander'],en:['Building block','The same block, placed side by side again and again'],colors:['#f2b544','#8ecbc4','#e9805a'],idx:t=>t.c3,dot:0};
+const sym={de:['Drehpunkte','Um diese Punkte gedreht, sieht das Muster gleich aus'],en:['Turning points','Turned around these points, the pattern looks the same'],colors:null,idx:null,dot:'#fff',
+  deco(cx,t,a,b,s,K,g){if(t.i)return;for(const q of K.centers()){const p=K.go(g.m,g.r,q.x-K.cell[0].x,q.y-K.cell[0].y),x=a+p[0]*s,y=b+p[1]*s,R=Math.max(4,(q.n===2?.62:.75)*s);
+    cx.beginPath();for(let i=0;i<(q.n===2?4:q.n);i++){const w=TAU*(i/(q.n===2?4:q.n)-.25);cx.lineTo(x+R*Math.cos(w)*(q.n===2?.6:1),y+R*Math.sin(w))}cx.closePath();cx.fillStyle='#fff';cx.fill();cx.strokeStyle='#0f3d45';cx.lineWidth=Math.max(1,s*.12);cx.stroke()}}};
+function periodic(d){const U=d.U,sc=p=>[p[0]*U,p[1]*U],A=sc(d.A),B=sc(d.B),D=A[0]*B[1]-A[1]*B[0];
+  d.kinds=d.kinds.map(q=>({...q,pts:q.pts.map(sc),mid:[0,0],per:q.sym?d.turn/q.sym:q.per}));
+  const K=kit({group:1,rep:true,...d,A,B,list(x0,y0,x1,y1){const f=(x,y)=>[(x*B[1]-y*B[0])/D,(A[0]*y-A[1]*x)/D],c=[f(x0,y0),f(x1,y0),f(x0,y1),f(x1,y1)],a=c.map(p=>p[0]),b=c.map(p=>p[1]),out=[],e=K.span;
+    for(let i=Math.floor(Math.min(...a)-e);i<=Math.max(...a)+e;i++)for(let j=Math.floor(Math.min(...b)-e);j<=Math.max(...b)+e;j++){const X=i*A[0]+j*B[0],Y=i*A[1]+j*B[1];if(X<x0-12||X>x1+12||Y<y0-12||Y>y1+12)continue;
+      K.cell.forEach((t,n)=>out.push({k:t.k,r:t.r,x:t.x+X,y:t.y+Y,i:n,c3:mod(i-j,3)}))}return out},
+    views:{unit,sym}});
+  K.span=1.5;K.cell=d.cell.map(([k,r,x,y])=>({k,r:K.canon(k,r),x:x*U,y:y*U}));
+  let cs;K.centers=()=>cs??=(()=>{ // try every tile middle, corner and side middle of one block
+    const ts=K.list(-40,-40,40,40),marks=(t,o=[])=>{o.push([t.x,t.y,t.k]);for(const e of K.shape(t).edges)o.push([e.mx+t.x,e.my+t.y,9]);return o},all=ts.flatMap(t=>marks(t)),has=new Set(all.map(p=>p[2]+':'+spot(p[0],p[1]))),out=[],seen=new Set;
+    const f=(x,y)=>[(x*B[1]-y*B[0])/D,(A[0]*y-A[1]*x)/D];
+    for(const t of K.cell)for(const p of[[t.x,t.y],...K.shape(t).edges.flatMap(e=>[[e.mx+t.x,e.my+t.y],[e.p[0]+t.x,e.p[1]+t.y]])]){
+      const[i,j]=f(...p).map(v=>v-Math.floor(v+1e-6)),x=i*A[0]+j*B[0],y=i*A[1]+j*B[1],k=spot(x,y);if(seen.has(k))continue;seen.add(k);
+      const near=all.filter(q=>Math.hypot(q[0]-x,q[1]-y)<14);
+      for(const n of[6,4,3,2]){const c=Math.cos(TAU/n),s=Math.sin(TAU/n);if(near.every(q=>has.has(q[2]+':'+spot(x+c*(q[0]-x)-s*(q[1]-y),y+s*(q[0]-x)+c*(q[1]-y))))){out.push({x,y,n});break}}}
+    return out})();
+  return K}
+const REG=['Tilings by Regular Polygons','Grünbaum, Shephard, 1977','https://doi.org/10.2307/2689529'];
+const viewsDe='<ul><li><b>Baustein</b> zeigt das Stück, das sich immer wiederholt.</li><li><b>Drehpunkte</b> markiert die Punkte, um die man das Muster drehen kann, ohne dass es sich ändert. Raute, Dreieck, Quadrat und Sechseck stehen für eine halbe, drittel, viertel und sechstel Drehung.</li></ul>';
+const viewsEn='<ul><li><b>Building block</b> shows the piece that repeats over and over.</li><li><b>Turning points</b> marks the points around which you can turn the pattern without changing it. Diamond, triangle, square and hexagon stand for a half, third, quarter and sixth of a turn.</li></ul>';
+const tell=(de,ad,en,ae)=>({de:{name:de,about:`<p>${ad}</p>${viewsDe}`},en:{name:en,about:`<p>${ae}</p>${viewsEn}`}});
+const L4=1+Math.SQRT2,LK=1+Math.sqrt(3),W3=Math.sqrt(3);
+
+periodic({id:'squares',U:3.5,turn:4,kinds:[S4],A:[1,0],B:[0,1],cell:[[0,0,0,0]],tray:[0],names:{de:['Quadrat'],en:['Square']},
+  anchor:c=>c.map(v=>Math.round(v/3.5)*3.5),col:t=>mod(Math.round(t.x/3.5)+Math.round(t.y/3.5),2)?5:0,papers:[REG],
+  text:tell('Quadrate','Das einfachste Muster überhaupt: Karopapier, Badezimmer, Schachbrett.','Squares','The simplest pattern of all: graph paper, bathrooms, chessboards.')});
+periodic({id:'triangles',U:5,turn:6,kinds:[S3],A:[1,0],B:[.5,H3],cell:[[0,0,.5,H3/3],[0,1,1,2*H3/3]],tray:[0],names:{de:['Dreieck'],en:['Triangle']},col:t=>t.r?1:5,papers:[REG],
+  text:tell('Dreiecke','Nur drei regelmäßige Vielecke füllen allein die Ebene: Dreieck, Quadrat und Sechseck.','Triangles','Only three regular polygons fill the plane by themselves: triangle, square and hexagon.')});
+const HU=2.15,HA=[W3*HU,0],HB=[W3/2*HU,1.5*HU];
+periodic({id:'hexagons',U:HU,turn:6,kinds:[{pts:regular(6,30),sym:6}],A:[W3,0],B:[W3/2,1.5],cell:[[0,0,0,0]],tray:[0],names:{de:['Sechseck'],en:['Hexagon']},
+  anchor(c){const j=Math.round(c[1]/HB[1]),i=Math.round((c[0]-j*HB[0])/HA[0]);return[i*HA[0]+j*HB[0],j*HB[1]]},col:t=>{const j=Math.round(t.y/HB[1]),i=Math.round((t.x-j*HB[0])/HA[0]);return[1,3,0][mod(i-j,3)]},papers:[REG],
+  text:tell('Sechsecke','Das Muster der Bienenwaben. Es umschließt gleich große Flächen mit der kürzesten Wandlänge.','Hexagons','The honeycomb pattern. It encloses equal areas with the shortest possible walls.')});
+periodic({id:'octagons',U:2.3,turn:8,kinds:[S8,S4],A:[L4,0],B:[0,L4],cell:[[0,0,0,0],[1,1,L4/2,L4/2]],tray:[0,1],names:{de:['Achteck','Quadrat'],en:['Octagon','Square']},col:t=>t.k?6:0,papers:[REG],
+  text:tell('Achtecke','Achtecke und Quadrate, ein Klassiker auf alten Fliesenböden.','Octagons','Octagons and squares, a classic on old tiled floors.')});
+periodic({id:'kagome',U:3.3,turn:12,kinds:[S6,S3],A:[2,0],B:[1,W3],cell:[[0,0,0,0],[1,2,1,W3/3],[1,0,2,2*W3/3]],tray:[0,0],names:{de:['Sechseck','Dreieck'],en:['Hexagon','Triangle']},col:t=>t.k?t.r?1:3:5,papers:[REG],
+  text:tell('Korbgeflecht','Sechsecke und Dreiecke. In Japan heißt das Muster Kagome, nach geflochtenen Bambuskörben.','Basket weave','Hexagons and triangles. In Japan the pattern is called kagome, after woven bamboo baskets.')});
+const kl=polar(30,LK),kb=polar(90,LK);
+periodic({id:'rosettes',U:3,turn:12,kinds:[S6,S4,S3],A:kl,B:kb,cell:[[0,0,0,0],[1,1,kl[0]/2,kl[1]/2],[1,0,kb[0]/2,kb[1]/2],[1,2,(kb[0]-kl[0])/2,(kb[1]-kl[1])/2],[2,1,(kl[0]+kb[0])/3,(kl[1]+kb[1])/3],[2,3,(2*kb[0]-kl[0])/3,(2*kb[1]-kl[1])/3]],tray:[0,0,0],names:{de:['Sechseck','Quadrat','Dreieck'],en:['Hexagon','Square','Triangle']},col:t=>[6,1,0][t.k],papers:[REG],
+  text:tell('Rosetten','Um jedes Sechseck liegt ein Kranz aus Quadraten und Dreiecken. Die Kranzränder sind große Zwölfecke, die sich überlappen.','Rosettes','Every hexagon wears a wreath of squares and triangles. The rims of the wreaths are large, overlapping twelve-sided shapes.')});
+// Twisted squares: put a triangle on every side of the two squares
+const LS=Math.sqrt(2+W3),sa=polar(15,LS),sb=polar(105,LS);
+const snub=(()=>{const q=[[0,0,0,0],[0,1,(sa[0]+sb[0])/2,(sa[1]+sb[1])/2]],out=q.map(c=>[...c]),seen=[];
+  for(const[,r,x,y]of q)for(let i=0;i<4;i++){const d=r*30+i*90,p=polar(d,.5+H3/3),X=x+p[0],Y=y+p[1],D=sa[0]*sb[1]-sa[1]*sb[0],a=(X*sb[1]-Y*sb[0])/D,b=(sa[0]*Y-sa[1]*X)/D,fa=mod(a+1e-6,1)-1e-6,fb=mod(b+1e-6,1)-1e-6;
+    if(seen.some(s=>Math.hypot(s[0]-fa,s[1]-fb)<.01))continue;seen.push([fa,fb]);out.push([1,mod((d-90)/30,4),fa*sa[0]+fb*sb[0],fa*sa[1]+fb*sb[1]])}return out})();
+periodic({id:'twisted',U:4,turn:12,kinds:[S4,S3],A:sa,B:sb,cell:snub,tray:[0,0],names:{de:['Quadrat','Dreieck'],en:['Square','Triangle']},col:t=>t.k?[0,2,0,2][t.r]:t.r?1:3,papers:[REG],
+  text:tell('Verdrehte Quadrate','Die Quadrate sind abwechselnd nach links und rechts gekippt, dazwischen passen genau Dreiecke.','Twisted squares','The squares tilt left and right in turn, and triangles fit exactly in between.')});
+// Cairo pentagons connect the middles of the tiles around each corner of the twisted squares
+const cairo=(()=>{const T=[];for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)for(const[k,r,x,y]of snub)T.push([k,x+i*sa[0]+j*sb[0],y+i*sa[1]+j*sb[1]]);
+  const out=[];let base=null;for(let i=0;i<4;i++){const v=polar(45+90*i,Math.SQRT1_2),P=T.filter(t=>Math.abs(Math.hypot(t[1]-v[0],t[2]-v[1])-(t[0]?H3*2/3:Math.SQRT1_2))<1e-4).map(t=>[t[1],t[2]]);
+    const m=middle(P);P.sort((a,b)=>Math.atan2(a[1]-m[1],a[0]-m[0])-Math.atan2(b[1]-m[1],b[0]-m[0]));base??=P.map(p=>[p[0]-m[0],p[1]-m[1]]);out.push([0,i,m[0],m[1]])}return{base,out}})();
+periodic({id:'cairo',U:4,turn:4,kinds:[{pts:cairo.base}],A:sa,B:sb,cell:cairo.out,tray:[0],names:{de:['Fünfeck'],en:['Pentagon']},col:t=>[1,3,0,5][t.r],papers:[],
+  text:tell('Kairo-Fünfecke','Regelmäßige Fünfecke lassen immer Lücken, dieses hier nicht. Der Name kommt von Gehwegen in Kairo, auf denen das Muster liegt.','Cairo pentagons','Regular pentagons always leave gaps, but this one does not. The name comes from pavements in Cairo that use the pattern.')});
+periodic({id:'herringbone',U:2.45,turn:4,kinds:[{pts:[[-1,-.5],[0,-.5],[1,-.5],[1,.5],[0,.5],[-1,.5]],sym:2}],A:[1,1],B:[4,0],cell:[[0,0,1,.5],[0,1,-.5,1]],tray:[0],names:{de:['Stein'],en:['Brick']},col:t=>t.r?1:3,papers:[],
+  text:tell('Fischgrät','Rechtecke im Zickzack, bekannt von Parkettböden und Pflasterwegen. Weil die Steine ineinander greifen, verrutscht nichts.','Herringbone','Rectangles in a zigzag, familiar from parquet floors and paved paths. The bricks interlock, so nothing slips.')});
+
+/* ==================== 7. Words ==================== */
+const W={
+de:{help:'Info',own:'Selbst legen',ownp:'Eine Kachel aufs Feld ziehen, mit dem Mausrad drehen. Sie rastet von selbst ein.',ownq:'Eine Kachel aufs Feld ziehen. Sie rastet von selbst ein.',left:'Links',right:'Rechts',flip:'Spiegeln',del:'Entfernen',look:'Entdecken',
+ auto:'Legen lassen',hint:'Tipp',finish:'Fertig legen',fresh:'Neues Muster',undo:'Zurück',redo:'Vor',clear:'Leeren',color:'Farben',close:'Los geht’s',choose:'Welche Kachel?',cancel:'Schließen',pick:'Andere Kachel wählen',
+ groups:['Muster, die sich nie wiederholen','Muster, die sich wiederholen'],
+ zin:'Vergrößern',zout:'Verkleinern',fit:'Alles zeigen',board:'Spielfeld. Pfeiltasten bewegen, R dreht, F spiegelt, Entf entfernt.',
+ count:n=>n===1?'1 Kachel':n+' Kacheln',endless:n=>n+' Kacheln im Bild, endlos',gaps:n=>n===1?'Eine Lücke lässt sich nicht mehr füllen':'Rot: Hier passt keine Kachel mehr',
+ loose:'Hier passt die Kachel nicht. Weiterdrehen oder an eine andere Kachel schieben.',looseq:'Hier passt die Kachel nicht. An eine andere Kachel schieben.',bad:n=>n===1?'Mit der markierten Kachel geht es nicht weiter.':`Mit den ${n} markierten Kacheln geht es nicht weiter.`,rm:'Entfernen',
+ removed:n=>n===1?'Fertig. Eine Kachel passte nicht und wurde entfernt.':`Fertig. ${n} Kacheln passten nicht und wurden entfernt.`,done:'Fertig, alle eigenen Kacheln sind geblieben.',
+ fresh1:'Neues Muster. Es geht in jede Richtung endlos weiter.',fresh2:'Dieses Muster wiederholt sich in jede Richtung endlos.',cleared:'Das Feld ist leer.',back:'Zurück',
+ full:'Hier ist schon alles voll. Mit „Zurück“ oder „Leeren“ geht es von Hand weiter.',lock:'Diese Kachel ist rundum eingeschlossen und liegt fest.',viewno:'Das zeigt sich erst in einem fertigen Muster.',
+ papers:'Zum Nachlesen',
+ how:`<h3>Selbst legen</h3><ul><li>Eine Kachel aufs Feld ziehen. Sie rastet an der nächsten freien Stelle ein.</li><li>Das Mausrad dreht die Kachel, die man gerade zieht oder auf die der Mauszeiger zeigt. Auf freier Fläche vergrößert und verkleinert es.</li><li>Am Handy oder Tablet: Beim Ziehen mit einem zweiten Finger aufs Feld tippen dreht die Kachel. Eine gelegte Kachel antippen und nochmal antippen dreht sie auch.</li><li>Zum Entfernen die Kachel vom Feld ziehen oder „Entfernen“ drücken.</li><li>Rundum eingeschlossene Kacheln liegen fest. Dort lässt sich das Feld einfach verschieben.</li><li>Rote Stellen sind Lücken, in die keine Kachel mehr passt.</li></ul>
+ <h3>Wenn es klemmt</h3><ul><li><b>Tipp</b> legt eine passende Kachel dazu oder zeigt, welche stören.</li><li><b>Fertig legen</b> setzt das eigene Muster fort.</li><li><b>Neues Muster</b> füllt das ganze Feld.</li><li>Fertige Muster sind endlos: beliebig weit verschieben oder herauszoomen.</li></ul>
+ <h3>Mit der Tastatur</h3><p>R dreht, F spiegelt, Pfeiltasten verschieben, Entf entfernt, Strg+Z macht rückgängig.</p>`},
+en:{help:'Info',own:'Lay it yourself',ownp:'Drag a tile onto the board, turn it with the mouse wheel. It clicks into place by itself.',ownq:'Drag a tile onto the board. It clicks into place by itself.',left:'Left',right:'Right',flip:'Flip',del:'Remove',look:'Explore',
+ auto:'Have it laid',hint:'Hint',finish:'Finish it',fresh:'New pattern',undo:'Undo',redo:'Redo',clear:'Clear',color:'Colours',close:'Let’s go',choose:'Which tile?',cancel:'Close',pick:'Choose another tile',
+ groups:['Patterns that never repeat','Patterns that repeat'],
+ zin:'Zoom in',zout:'Zoom out',fit:'Show all',board:'Board. Arrow keys move, R turns, F flips, Delete removes.',
+ count:n=>n===1?'1 tile':n+' tiles',endless:n=>n+' tiles in view, endless',gaps:n=>n===1?'One gap can no longer be filled':'Red: no tile fits here any more',
+ loose:'The tile does not fit here. Turn it or move it next to another tile.',looseq:'The tile does not fit here. Move it next to another tile.',bad:n=>n===1?'The marked tile is blocking the pattern.':`The ${n} marked tiles are blocking the pattern.`,rm:'Remove',
+ removed:n=>n===1?'Finished. One tile did not fit and was removed.':`Finished. ${n} tiles did not fit and were removed.`,done:'Finished, and all your own tiles stayed.',
+ fresh1:'New pattern. It goes on endlessly in every direction.',fresh2:'This pattern repeats endlessly in every direction.',cleared:'The board is empty.',back:'Undo',
+ full:'The board is already full. Press “Undo” or “Clear” to go on by hand.',lock:'This tile is surrounded on all sides, so it stays put.',viewno:'This only shows in a finished pattern.',
+ papers:'Read more',
+ how:`<h3>Lay it yourself</h3><ul><li>Drag a tile onto the board. It clicks into the nearest free spot.</li><li>The mouse wheel turns the tile you are dragging or pointing at. Over empty space it zooms.</li><li>On a phone or tablet, tap the board with a second finger while dragging to turn the tile. You can also tap a placed tile, then tap it again.</li><li>To remove a tile, drag it off the board or press “Remove”.</li><li>Tiles surrounded on all sides stay put, so you can drag the view from there.</li><li>Red spots are gaps that no tile can fill any more.</li></ul>
+ <h3>When you are stuck</h3><ul><li><b>Hint</b> adds one fitting tile, or shows which ones are in the way.</li><li><b>Finish it</b> continues your own pattern.</li><li><b>New pattern</b> fills the whole board.</li><li>Finished patterns are endless: move as far as you like, or zoom out.</li></ul>
+ <h3>With the keyboard</h3><p>R turns, F flips, arrow keys move, Delete removes, Ctrl+Z undoes.</p>`}};
+
+/* ==================== 8. State ==================== */
+const $=id=>document.getElementById(id),cv=$('board'),cx=cv.getContext('2d');
+const PALS=[['#f7f1e1','#f2b544','#8ecbc4','#e9805a','#d3dcc0','#5fa3b5','#b02a30'],
+  ['#ffffff','#7db4dc','#bcd9ee','#4a8cc4','#e3edf3','#9fc4d8','#1b2f7a'],
+  ['#f1e6d2','#d9c8a4','#fffaf0','#c4b490','#e8dcc0','#b3a27c','#e0592a']];
+const KEY='kacheln-2',still=matchMedia('(prefers-reduced-motion:reduce)');
+let L=(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en',pal=0;
+let K=KITS.hat;                       // the tiling on the board
+let tiles=[],field=null;              // placed tiles; field = where the endless pattern lies once it is finished
+let past=[],future=[],last='';
+let seen=null,locked=new Set,idx=null;// part of the endless pattern now in tiles; tiles that are walled in; index of placed tiles
+let sel=null,home=null,loose=null;    // key of selected tile, its wished-for middle, tile that does not fit yet
+let view='',hand={r:0},drag=null,bad=new Set,dead=[],born=new Map,cam={x:0,y:0,s:16},ghost=null,raf=0,VW=0,VH=0;
+let store={};const live={};           // saved boards of the other tilings; their undo steps while the page is open
+const w=()=>W[L];
+
+const N=v=>Math.round(v*1e6)/1e6;
+const pack=()=>JSON.stringify({t:field?[]:tiles.map(t=>[t.k,t.r,N(t.x),N(t.y)]),f:field&&[field.m,field.r,N(field.x),N(field.y)]});
+function unpack(s){const o=JSON.parse(s);field=o.f?{m:o.f[0],r:o.f[1],x:o.f[2],y:o.f[3]}:null;tiles=field?[]:o.t.map(a=>({k:a[0],r:a[1],x:a[2],y:a[3]}));seen=null}
+const saved=()=>{store[K.id]={b:last,cam:{...cam},view,r:hand.r};return{id:K.id,L,pal,store}};
+function save(){const s=saved();try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}window.claude?.hot?.snapshot?.(()=>({...saved(),past:past.slice(-10)}))}
+let group=0; // several turns in quick succession count as one step for undo
+function commit(turn){const s=pack(),now=performance.now();
+  if(s!==last){if(last&&!(turn&&group&&now-group<1500))past.push(last);if(past.length>80)past.shift();future=[];last=s;group=turn?now:0}
+  else if(!turn)group=0;
+  refresh();save()}
+const calm=()=>{sel=loose=home=null;bad.clear()};
+function step(from,to){if(!from.length)return;to.push(last);last=from.pop();group=0;unpack(last);calm();born.clear();hideToast();refresh();save()}
+const undo=()=>step(past,future),redo=()=>step(future,past);
+
+// Keep the part of the endless pattern around the view in tiles
+const active=()=>field?K.views[view]:null;
+const level=()=>{const v=active();if(!v?.level)return-1;const i=K.sizes.findIndex(R=>2*R*cam.s>=130);return Math.max(0,i<0?K.sizes.length-1:i)};
+function cover(){if(!field)return;const a=world(0,0),b=world(VW,VH),X=b[0]-a[0],Y=b[1]-a[1],l=level();
+  if(seen&&seen.f===field&&seen.view===view&&seen.l===l&&a[0]>=seen.x0&&a[1]>=seen.y0&&b[0]<=seen.x1&&b[1]<=seen.y1&&(seen.x1-seen.x0)*(seen.y1-seen.y0)<X*Y*5)return;
+  seen={f:field,view,l,x0:a[0]-X*.15-4,y0:a[1]-Y*.15-4,x1:b[0]+X*.15+4,y1:b[1]+Y*.15+4};tiles=K.query(field,seen.x0,seen.y0,seen.x1,seen.y1,l);active()?.prep?.(K,tiles,field)}
+function refresh(){
+  cover();locked=new Set;dead=[];
+  if(!field){idx=indexOf(K,tiles);if(tiles.length)dead=deadEnds(K,idx);for(const t of tiles)if(enclosed(K,t,idx))locked.add(K.key(t))}
+  const t=w(),v=active(),n=field?tiles.filter(t=>inView(t,0)).length:tiles.length+(loose?1:0);
+  $('count').textContent=field?t.endless(n.toLocaleString(L)):t.count(n);$('gaps').hidden=!dead.length;$('gaps').textContent=t.gaps(dead.length);
+  $('viewinfo').hidden=!v;if(v){$('viewinfo').lastChild.textContent=v[L][1];const d=typeof v.dot==='number'?v.colors[v.dot]:v.dot;$('viewinfo').firstChild.style.cssText=d?'background:'+d:'display:none'}
+  for(const b of $('views').children)b.setAttribute('aria-pressed',!!v&&b.dataset.v===view);
+  $('undo').disabled=!past.length;$('redo').disabled=!future.length;$('clear').disabled=!n;$('del').disabled=$('flip').disabled=!(sel||loose);
+  draw();trays()}
+
+/* ==================== 9. Drawing ==================== */
+const scr=p=>[(p[0]-cam.x)*cam.s+VW/2,(p[1]-cam.y)*cam.s+VH/2];
+const world=(px,py)=>[(px-VW/2)/cam.s+cam.x,(py-VH/2)/cam.s+cam.y];
+const fillOf=t=>{const v=active();return v?.idx&&t.x!==undefined&&!t.tray?v.colors[v.idx(t)]:PALS[pal][K.col(t)]};
+function trace(g,P,ox,oy,s){g.beginPath();for(const p of P)g.lineTo(p[0]*s+ox,p[1]*s+oy);g.closePath()}
+function draw(){if(!raf)raf=requestAnimationFrame(paint)}
+// Draws all tiles that touch a part of the picture, in batches of one colour
+function batch(cx,K,ts,X,Y,s,W,H,x0,y0,x1,y1,v,g){
+  const m=(K.reach+1)*s,fine=s*K.R>16,shape=K.kinds.map(q=>q.sh.map(h=>(fine?h.fine:h.pts).map(p=>[p[0]*s,p[1]*s]))),cols=v?.colors||PALS[pal],ix=v?.idx||K.col,lots=cols.map(()=>[]),near=[];
+  for(const t of ts){const a=(t.x-X)*s+W/2,b=(t.y-Y)*s+H/2;if(a>x0-m&&b>y0-m&&a<x1+m&&b<y1+m){lots[ix(t)].push(shape[t.k][t.r],a,b);if(v?.deco)near.push(t,a,b)}}
+  cx.lineJoin='round';cx.strokeStyle='#0f3d45';cx.lineWidth=Math.max(Math.min(1.2,s*.2),s*.13);
+  lots.forEach((q,c)=>{cx.fillStyle=cols[c];for(let i=0;i<q.length;){cx.beginPath();
+    for(const end=Math.min(q.length,i+360);i<end;i+=3){const P=q[i],a=q[i+1],b=q[i+2];cx.moveTo(P[0][0]+a,P[0][1]+b);for(let j=1;j<P.length;j++)cx.lineTo(P[j][0]+a,P[j][1]+b);cx.closePath()}
+    cx.fill();cx.stroke()}});
+  if(v?.deco&&s>2.2)for(let i=0;i<near.length;i+=3)v.deco(cx,near[i],near[i+1],near[i+2],s,K,g)}
+const board=(X,Y,x0,y0,x1,y1)=>batch(cx,K,tiles,X,Y,cam.s,VW,VH,x0,y0,x1,y1,active(),field);
+// While dragging the endless pattern, shift the picture and draw only the strips that come into view
+let shown=null;
+function slide(d){
+  const s=cam.s,k=s*d,o=shown;if(!field||born.size||!o||o.f!==field||o.s!==s||o.pal!==pal||o.view!==view)return false;
+  const dx=Math.round((o.x-cam.x)*k),dy=Math.round((o.y-cam.y)*k),w=cv.width,h=cv.height;
+  if(Math.abs(dx)>w/2||Math.abs(dy)>h/2)return false;if(!dx&&!dy)return true;
+  o.x-=dx/k;o.y-=dy/k;cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='copy';cx.drawImage(cv,dx,dy);cx.globalCompositeOperation='source-over';
+  const strip=(x,y,a,b)=>{if(a<=0||b<=0)return;cx.setTransform(1,0,0,1,0,0);cx.save();cx.beginPath();cx.rect(x,y,a,b);cx.clip();cx.fillStyle='#0f3d45';cx.fillRect(x,y,a,b);
+    cx.setTransform(d,0,0,d,0,0);board(o.x,o.y,x/d,y/d,(x+a)/d,(y+b)/d);cx.restore()};
+  strip(dx>0?0:w+dx,0,Math.abs(dx),h);strip(0,dy>0?0:h+dy,w,Math.abs(dy));return true}
+function paint(now){
+  raf=0;const far=K.rep||K.center?1e6:3e6;cam.x=Math.max(-far,Math.min(far,cam.x));cam.y=Math.max(-far,Math.min(far,cam.y));cover();const d=devicePixelRatio||1,s=cam.s;if(slide(d))return;shown=null;cx.setTransform(d,0,0,d,0,0);
+  cx.fillStyle='#0f3d45';cx.fillRect(0,0,VW,VH);cx.lineJoin='round';let busy=false;const wide=(K.reach+1)*s;
+  const at=t=>scr([t.x,t.y]),gap=Math.max(Math.min(1.2,s*.2),s*.13);
+  const one=(t,col,edge,wd)=>{const[a,b]=at(t);if(a<-wide||b<-wide||a>VW+wide||b>VH+wide)return;
+    const bt=born.get(K.key(t));let k=1;
+    if(bt!==undefined){k=Math.min(1,(now-bt)/260);if(k<1){busy=true;if(k<=0)return}}
+    const e=1-(1-k)**3;if(e<1){const[c,f]=scr(K.mid(t));cx.save();cx.translate(c,f);cx.scale(e,e);cx.translate(-c,-f)}
+    trace(cx,K.shape(t).fine,a,b,s);if(col){cx.fillStyle=col;cx.fill()}if(edge){cx.strokeStyle=edge;cx.lineWidth=wd;cx.stroke()}
+    if(e<1)cx.restore()};
+  if(!field)K.backdrop?.(cx,cam.x,cam.y,s,VW,VH);
+  if(born.size)for(const t of tiles)one(t,fillOf(t),'#0f3d45',gap);else board(cam.x,cam.y,0,0,VW,VH);
+  if(!field&&K.marks&&s>5)for(const t of tiles)if(!born.has(K.key(t)))K.marks(cx,t,...at(t),s);
+  for(const c of dead){cx.beginPath();if(c.poly){trace(cx,c.poly.map(scr),0,0,1);cx.fillStyle='#ff5a4f';cx.fill()}else{const[p,q]=c.line.map(scr);cx.moveTo(...p);cx.lineTo(...q);cx.strokeStyle='#ff5a4f';cx.lineWidth=Math.max(4,s*.4);cx.lineCap='round';cx.stroke();cx.lineCap='butt'}}
+  if(bad.size)for(const t of tiles)if(bad.has(K.key(t)))one(t,'#ff5a4faa','#fff',Math.max(2,s*.2));
+  if(sel&&!loose)for(const t of tiles)if(K.key(t)===sel)one(t,null,'#fff',Math.max(3,s*.26));
+  if(ghost)one(ghost,'#ffffff55','#fff',2);
+  if(loose){const t=held(),[a,b]=at(t);
+    trace(cx,K.shape(t).fine,a,b,s);cx.save();cx.shadowColor='#000a';cx.shadowBlur=16*d;cx.shadowOffsetY=6*d;cx.globalAlpha=drag?.85:.75;cx.fillStyle=PALS[pal][K.col(t)];cx.fill();cx.restore();K.marks?.(cx,t,a,b,s);
+    trace(cx,K.shape(t).fine,a,b,s);cx.strokeStyle=drag?'#fff':'#ff5a4f';cx.lineWidth=3;cx.stroke()}
+  if(field&&!born.size)shown={f:field,s,pal,view,x:cam.x,y:cam.y};
+  if(busy)draw();else if(born.size&&[...born.values()].every(b=>now>b+300)){born.clear();if(field||K.marks)draw()}else if(born.size)draw()}
+const held=()=>{const r=K.canon(loose.k,loose.r),m=K.kinds[loose.k].sh[r].mid;return{k:loose.k,r,x:loose.c[0]-m[0],y:loose.c[1]-m[1]}};
+const trayR=k=>K.canon(k,hand.r+K.tray[k]);
+function trays(){const big=2*K.R*1.08;[...$('tray').children].forEach((b,k)=>{const c=b.firstChild,d=devicePixelRatio||1,W0=c.clientWidth,H0=c.clientHeight;if(!W0)return;
+  c.width=W0*d;c.height=H0*d;const g=c.getContext('2d'),t={k,r:trayR(k),x:0,y:0,tray:1},m=K.mid(t),s=Math.min(H0,W0)/big,a=W0/2-m[0]*s,e=H0/2-m[1]*s;g.scale(d,d);g.lineJoin='round';
+  trace(g,K.shape(t).fine,a,e,s);g.fillStyle=PALS[pal][K.col(t)];g.fill();K.marks?.(g,t,a,e,s)})}
+
+/* ==================== 10. Actions ==================== */
+function put(t){tiles=[...tiles,t];sel=K.key(t);field=null}
+function lift(k){const t=tiles.find(t=>K.key(t)===k);if(!t)return null;tiles=tiles.filter(u=>u!==t);field=null;sel=null;return t}
+const wontFit=()=>toast(K.turns?w().loose:w().looseq);
+function drop(max,turn){const t=settle(K,loose.k,loose.r,loose.c,indexOf(K,tiles),max);
+  if(t){home=loose.c;loose=null;put(t);hideToast()}else wontFit();commit(turn)}
+function change(f){ // turn or flip the selected tile, or turn the ones in the tray
+  bad.clear();
+  if(!loose&&sel){const t=lift(sel);if(t)loose={k:t.k,r:t.r,c:home||K.mid(t)}}
+  if(!loose){if(f!==flip)hand.r=f({k:0,r:hand.r}).r;trays();save();return}
+  Object.assign(loose,f(loose));drop(K.id==='hat'?2.1:K.R*.7,true)}
+const right=t=>({k:t.k,r:mod(t.r+1,K.turn)}),left=t=>({k:t.k,r:mod(t.r-1,K.turn)}),flip=t=>K.mirror?{k:t.k^1,r:mod(3-t.r,6)}:t;
+function remove(){if(loose)loose=null;else if(sel)lift(sel);sel=home=null;hideToast();commit()}
+function quick(k){if(field){toast(w().full);return} // tray tapped instead of dragged: use the snuggest free spot in view
+  const r=trayR(k),c=[cam.x,cam.y];loose=null;bad.clear();const ix=indexOf(K,tiles);let best=null,bs=-1e9;
+  if(!tiles.length)best=settle(K,k,r,c,ix,99);
+  else{const s=K.kinds[k].sh[r],tried=new Set;for(const o of ix.free)for(const e of s.edges)if(along(e,o)){let t={k,r,x:o.mx-e.mx,y:o.my-e.my};const h=K.key(t);if(tried.has(h))continue;tried.add(h);
+    const m=K.mid(t),[px,py]=scr(m);if(px<40||py<40||px>VW-40||py>VH-40)continue;const v=contact(K,t,ix)*K.R/3.5-Math.hypot(m[0]-c[0],m[1]-c[1])*.12;if(v<=bs)continue;
+    if(K.settle){t=K.settle(k,r,t.x,t.y,ix,.1);if(!t)continue}else if(!fits(K,t,ix))continue;bs=v;best=t}}
+  if(best){home=K.mid(best);put(best);commit()}else{loose={k,r,c};wontFit();refresh()}}
+const inView=(t,pad)=>{const[a,b]=scr(K.mid(t));return a>-pad&&b>-pad&&a<VW+pad&&b<VH+pad};
+function appear(own){ // new tiles pop up from the middle outwards
+  born.clear();if(still.matches)return;const vis=tiles.filter(t=>inView(t,cam.s*4)&&!own.has(K.key(t)));if(vis.length>2500)return;
+  const now=performance.now(),R=Math.hypot(VW,VH)/2/cam.s;for(const t of vis){const m=K.mid(t);born.set(K.key(t),now+Math.min(1.2,Math.hypot(m[0]-cam.x,m[1]-cam.y)/R)*900)}}
+function extend(){if(field)refresh();save()}
+function finish(){
+  calm();if(!tiles.length)return fresh();
+  if(field){toast(w().full);return}
+  const f=matchTiles(K,tiles);tiles=f.good;
+  // keep at least part of the player's own tiles on screen
+  if(!tiles.some(t=>inView(t,0)))[cam.x,cam.y]=K.mid(tiles[0]);
+  const own=new Set(tiles.map(K.key));field=f.g;cover();appear(own);commit();toast(f.bad.length?w().removed(f.bad.length):w().done,w().back,undo)}
+function fresh(){
+  calm();const u=()=>K.rep?0:Math.random()*4e5-2e5,had=tiles.length,a=K.anchor([cam.x,cam.y]);tiles=[];
+  if(K.center)field={...HOME,x:cam.x,y:cam.y};
+  else{ // jump to a random place in the endless pattern
+    const X=u(),Y=u(),p=K.query(HOME,X-9,Y-9,X+9,Y+9).find(t=>t.k===0),q=K.rstep||1;
+    field=K.mul({m:0,r:K.rep&&K.turn===12?0:mod(Math.floor(Math.random()*K.turn/q)*q+(K.id==='spectre'?p.r%2:0),K.turn),x:a[0],y:a[1]},K.inv(K.pose(p)))}
+  cover();appear(new Set);commit();toast(K.rep?w().fresh2:w().fresh1,had?w().back:'',undo)}
+function hint(){
+  calm();if(field){toast(w().full);return}
+  if(!tiles.length){put(settle(K,0,trayR(0),[cam.x,cam.y],indexOf(K,[]),99));commit();return}
+  const f=matchTiles(K,tiles);
+  if(f.bad.length){bad=new Set(f.bad.map(K.key));refresh();
+    toast(w().bad(f.bad.length),w().rm,()=>{tiles=tiles.filter(t=>!bad.has(K.key(t)));bad.clear();hideToast();commit()});return}
+  const ix=indexOf(K,tiles),have=new Set(tiles.map(K.key));let best=null,bs=-1e9;
+  const E=tiles.map(K.mid),xs=E.map(p=>p[0]),ys=E.map(p=>p[1]),lo=a=>a.reduce((p,q)=>Math.min(p,q)),hi=a=>a.reduce((p,q)=>Math.max(p,q)),e=2*K.R+2;
+  for(const t of K.query(f.g,lo(xs)-e,lo(ys)-e,hi(xs)+e,hi(ys)+e)){if(have.has(K.key(t)))continue;const n=contact(K,t,ix);if(!n)continue;
+    const m=K.mid(t),v=n/K.shape(t).edges.length*14-Math.hypot(m[0]-cam.x,m[1]-cam.y)*.15-(inView(t,-20)?0:50);if(v>bs){bs=v;best=t}}
+  if(!best)return;
+  if(!inView(best,-30))[cam.x,cam.y]=K.mid(best);
+  const{k,r,x,y}=best;if(!still.matches)born.set(K.key(best),performance.now());put({k,r,x,y});hideToast();commit()}
+function show(v){
+  if(!field){toast(w().viewno,w().finish,()=>{view=v;finish()});return}
+  view=view===v?'':v;born.clear();hideToast();refresh();save()}
+function clearAll(){calm();tiles=[];field=null;commit();toast(w().cleared,w().back,undo)}
+
+let tt=0,act=null;
+function toast(msg,label,fn){clearTimeout(tt);$('tmsg').textContent=msg;act=label?fn:null;$('tact').textContent=label||'';$('tact').hidden=!label;$('toast').hidden=false;tt=setTimeout(hideToast,label?9000:4500)}
+function hideToast(){clearTimeout(tt);$('toast').hidden=true}
+$('tact').onclick=()=>{const f=act;hideToast();f&&f()};
+
+/* ---------- Switching to another tiling ---------- */
+function setKit(id,first){
+  if(!first){if(id===K.id)return;saved();live[K.id]={past,future}}
+  K=KITS[id];calm();born.clear();field=null;tiles=[];seen=shown=null;view='';hand={r:0};last='';({past,future}=live[id]||{past:[],future:[]});cam={x:0,y:0,s:16};
+  const s=store[id];try{if(s?.b){unpack(s.b);last=pack();cam={...s.cam};view=s.view in K.views?s.view:'';hand.r=mod(s.r|0,K.turn)}}catch{tiles=[];field=null;last=''}
+  if(!last){ // a small beginning to build on
+    const{list}=K.sample(),p=(K.seed&&list.find((t,i)=>i>5&&K.seed(t)))||list[0],q=K.center?[WU,0]:K.mid(p),d=t=>{const m=K.mid(t);return Math.hypot(m[0]-q[0],m[1]-q[1])};
+    tiles=[...list].sort((a,b)=>d(a)-d(b)).slice(0,K.start||6).map(({k,r,x,y})=>({k,r,x,y}));last=pack();fit()}
+  $('tray').innerHTML=K.tray.map((_,k)=>`<button class="piece" data-k="${k}"><canvas></canvas><span></span></button>`).join('');
+  $('views').innerHTML=Object.keys(K.views).map(v=>`<button class="b" data-v="${v}" id="v-${v}"></button>`).join('');$('look').hidden=!Object.keys(K.views).length;
+  $('pieces').className=(K.turns?'':'still')+(K.mirror?'':' noflip')+(K.tray.length>2?' many':'');hideToast();words();
+  if(!first){save();try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch{}}}
+function gallery(){const G=[0,1];$('cards').innerHTML=G.map(g=>`<h3>${w().groups[g]}</h3><div class="cards">${Object.values(KITS).filter(k=>k.group===g).map(k=>`<button data-id="${k.id}"${k===K?' aria-current="true"':''}><canvas></canvas>${k.text[L].name}</button>`).join('')}</div>`).join('');
+  $('gal').showModal();const todo=[...$('cards').querySelectorAll('button')];
+  (function next(){const b=todo.shift();if(!b||!$('gal').open)return;const c=b.firstChild,k=KITS[b.dataset.id],d=devicePixelRatio||1,W0=c.clientWidth,H0=c.clientHeight,s=7,g=c.getContext('2d'),[X,Y]=k.center?[WU/2,0]:k.origin||[0,0];
+    c.width=W0*d;c.height=H0*d;g.scale(d,d);g.fillStyle='#0f3d45';g.fillRect(0,0,W0,H0);const e=[W0/2/s+4,H0/2/s+4];
+    batch(g,k,k.query(HOME,X-e[0],Y-e[1],X+e[0],Y+e[1]),X,Y,s,W0,H0,0,0,W0,H0,k.center?k.views.arm:null,HOME);setTimeout(next)})()}
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('gal').close();setKit(b.dataset.id)}});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+/* ---------- Camera ---------- */
+const minScale=()=>Math.max(1.2,Math.sqrt(VW*VH/(12*16000))); // about 16,000 tiles on screen at most
+function zoom(f,px=VW/2,py=VH/2){const a=world(px,py);cam.s=Math.max(minScale(),Math.min(60,cam.s*f));const b=world(px,py);cam.x+=a[0]-b[0];cam.y+=a[1]-b[1];settled();draw()}
+let st=0;const settled=()=>{clearTimeout(st);st=setTimeout(()=>{extend();save()},120)};
+function fit(){if(K.center&&field){cam.x=field.x;cam.y=field.y;cam.s=9;settled();draw();return}
+  const ps=(field?[]:tiles).map(K.mid);if(!ps.length){cam.s=16;settled();draw();return}
+  const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+  cam.x=(a+b)/2;cam.y=(c+d)/2;cam.s=Math.max(minScale(),Math.min(24,VW/(b-a+12),VH/(d-c+12)));settled();draw()}
+
+/* ---------- Pointer ---------- */
+const pts=new Map;let pinch=null;
+const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function hitTile(px,py){const q=world(px,py),on=t=>Math.abs(t.x-q[0])<K.reach&&Math.abs(t.y-q[1])<K.reach&&inside(K.shape(t).pts,q[0]-t.x,q[1]-t.y);
+  if(loose&&on(held()))return'loose';if(field)return;return tiles.find(on)}
+cv.addEventListener('pointerdown',e=>{if(e.button)return;if(drag?.piece){turnHeld(right);return}const p=local(e); // second finger turns the held tile
+  pts.set(e.pointerId,p);
+  if(pts.size===2){drag=null;ghost=null;const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};return}
+  if(pts.size>2)return;
+  drag={id:e.pointerId,p0:p,cam0:{...cam},hit:hitTile(p[0],p[1]),live:false,off:[0,0]}});
+$('tray').addEventListener('pointerdown',e=>{const b=e.target.closest('.piece');if(!b||e.button||drag)return;try{e.target.releasePointerCapture(e.pointerId)}catch{}drag={id:e.pointerId,p0:local(e),tray:b,k:+b.dataset.k,live:false,off:[0,e.pointerType==='touch'?-60:0]}});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.piece');if(!b)return;if(b.skip){b.skip=false;return}quick(+b.dataset.k)});
+const skip=b=>{b.skip=true;setTimeout(()=>b.skip=false,80)};
+addEventListener('pointermove',e=>{const p=local(e);
+  if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+  if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+    cam.x-=(x-pinch.x)/cam.s;cam.y-=(y-pinch.y)/cam.s;zoom(d/(pinch.d||1),x,y);pinch={d,x,y};return}
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.live){if(Math.hypot(p[0]-drag.p0[0],p[1]-drag.p0[1])<7)return;drag.live=true;hideToast();
+    if(drag.tray&&field){drag.tray.skip=true;const b=drag.tray;setTimeout(()=>b.skip=false,400);drag=null;toast(w().full);return}
+    if(drag.tray){sel=null;bad.clear();loose={k:drag.k,r:trayR(drag.k),c:[0,0]};drag.piece=true}
+    else if(drag.hit&&(drag.hit==='loose'||!locked.has(K.key(drag.hit)))){bad.clear();let c;if(drag.hit==='loose')c=loose.c;else{const t=lift(K.key(drag.hit));c=K.mid(t);loose={k:t.k,r:t.r,c}}
+      const q=scr(c);drag.off=[q[0]-drag.p0[0],q[1]-drag.p0[1]];drag.piece=true}
+    if(drag.piece){drag.idx=indexOf(K,tiles);dead=[]}}
+  if(drag.piece){drag.at=p;hover()}
+  else{cam.x=drag.cam0.x-(p[0]-drag.p0[0])/cam.s;cam.y=drag.cam0.y-(p[1]-drag.p0[1])/cam.s;draw()}});
+const REACH=()=>Math.max(4.5,K.R*1.2);
+function hover(){const p=drag.at;loose.c=world(p[0]+drag.off[0],p[1]+drag.off[1]);ghost=outside(p)?null:settle(K,loose.k,loose.r,loose.c,drag.idx,REACH());draw()}
+const outside=p=>p[0]<0||p[1]<0||p[0]>VW||p[1]>VH;
+function finishDrag(){ghost=null;const p=drag.at;drag=null;if(p&&outside(p)){loose=null;commit()}else drop(REACH())}
+function up(e){pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;return}
+  if(!drag||drag.id!==e.pointerId)return;const d=drag;
+  if(d.live){if(d.tray)skip(d.tray);if(d.piece)finishDrag();else{drag=null;settled()}return}
+  drag=null;if(d.tray||e.type==='pointercancel')return;
+  if(d.hit==='loose'){change(right);return}
+  if(d.hit){const k=K.key(d.hit);loose=null;if(locked.has(k)){sel=null;bad.clear();refresh();toast(w().lock);return}if(sel===k){if(K.turns)change(right);return}sel=k;home=K.mid(d.hit)}else{sel=null;loose=null}
+  bad.clear();refresh()}
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+// Wheel: turns the held tile, the one under the pointer or those in the tray. Elsewhere it zooms.
+let acc=0,wheelAt=0;
+function notch(e){ // one turn per wheel click; trackpads send many small steps, so add them up
+  const now=performance.now(),d=e.deltaMode?e.deltaY*34:e.deltaY;if(now-wheelAt>250||d*acc<0)acc=0;wheelAt=now;acc+=d;
+  if(Math.abs(acc)<50)return null;const f=acc>0?right:left;acc=0;return f}
+const turnable=t=>K.kinds[t.k].per>1;
+function aim(p){ // the tile the wheel should turn
+  const q=world(p[0],p[1]),t=loose||tiles.find(t=>K.key(t)===sel);
+  if(t&&(loose||!locked.has(sel))){const m=loose?loose.c:K.mid(t);if(Math.hypot(m[0]-q[0],m[1]-q[1])<K.R*.85)return turnable(t)}
+  if(field)return false;const h=hitTile(p[0],p[1]);if(!h||h!=='loose'&&(locked.has(K.key(h))||!turnable(h)))return false;
+  if(h!=='loose'){loose=null;sel=K.key(h);home=K.mid(h)}return true}
+let zoomAt=-1e9; // a zoom under way does not suddenly turn a tile
+addEventListener('wheel',e=>{if(document.querySelector('dialog[open]')||e.ctrlKey&&e.target!==cv)return;
+  if(drag?.piece){e.preventDefault();const f=notch(e);if(f)turnHeld(f);return}
+  if(e.target.closest?.('.piece')){e.preventDefault();const f=notch(e);if(f){hand.r=f({k:0,r:hand.r}).r;trays();save()}return}
+  if(e.target!==cv||drag)return;e.preventDefault();const p=local(e);
+  if(!e.ctrlKey&&performance.now()>zoomAt+300&&aim(p)){const f=notch(e);if(f)change(f);else draw();return}
+  zoomAt=performance.now();const d=(e.deltaMode?e.deltaY*34:e.deltaY)*(e.ctrlKey?3:1);zoom(Math.exp(-Math.max(-60,Math.min(60,d))*.004),p[0],p[1])},{passive:false});
+function turnHeld(f){Object.assign(loose,f(loose));hover()}
+
+/* ---------- Keyboard and buttons ---------- */
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&!e.altKey){if(k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(k==='y'){e.preventDefault();redo()}return}
+  const go=k==='r'?(e.shiftKey?left:right):k==='f'&&K.mirror?flip:null;
+  if(go){drag?.piece?turnHeld(go):change(go);return}
+  if(k==='delete'||k==='backspace'){if((sel||loose)&&!drag){e.preventDefault();remove()}return}
+  if(k==='escape'){calm();hideToast();refresh();return}
+  const v={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];
+  if(v&&document.activeElement===cv&&!drag){e.preventDefault();
+    if(!sel&&!loose){cam.x+=v[0]*3;cam.y+=v[1]*3;settled();draw();return}
+    if(!loose){const t=lift(sel);loose={k:t.k,r:t.r,c:K.mid(t)}}
+    loose.c=[loose.c[0]+v[0]*3.4,loose.c[1]+v[1]*3.4];drop(2.1)}});
+const on={left:()=>change(left),right:()=>change(right),flip:()=>change(flip),del:remove,hint,finish,fresh,undo,redo,clear:clearAll,zin:()=>zoom(1.3),zout:()=>zoom(1/1.3),fit,pick:gallery,
+  color:()=>{pal=(pal+1)%PALS.length;draw();trays();save()},lang:()=>{L=L==='de'?'en':'de';hideToast();words();save()},help:()=>{$('dlg').showModal();$('dlg').scrollTop=0}};
+for(const k in on)$(k).addEventListener('click',on[k]);
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.close,#close'))d.close()});
+function words(){const t=w();document.documentElement.lang=L;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t[e.dataset.t==='ownp'&&!K.turns?'ownq':e.dataset.t];
+  for(const e of document.querySelectorAll('[data-l]'))e.ariaLabel=e.title=t[e.dataset.l];cv.setAttribute('aria-label',t.board);
+  $('kname').textContent=K.text[L].name;$('pick').title=t.pick;$('pick').setAttribute('aria-label',K.text[L].name+'. '+t.pick);
+  [...$('tray').children].forEach((b,k)=>b.ariaLabel=b.title=b.lastChild.textContent=K.names[L][k]);for(const b of $('views').children)b.textContent=K.views[b.dataset.v][L][0];
+  $('dtext').innerHTML=`<h2>${K.text[L].name}</h2>${K.text[L].about}${K.papers.length?`<h3>${t.papers}</h3><ul>${K.papers.map(p=>`<li><a href="${p[2]}" target="_blank" rel="noopener">${p[0]}</a> (${p[1]})</li>`).join('')}</ul>`:''}${t.how}`;
+  $('lang').textContent=L==='de'?'English':'Deutsch';$('lang').lang=L==='de'?'en':'de';refresh()}
+
+/* ==================== 11. Start ==================== */
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;VW=r.width;VH=r.height;cv.width=VW*d;cv.height=VH*d;shown=null;settled();if(raf){cancelAnimationFrame(raf);raf=0}paint(performance.now());trays()}
+function old(){ // boards saved before there was more than the hat
+  const s=JSON.parse(localStorage.getItem('einsteinkachel-1'));if(!s?.b)return null;const o=JSON.parse(s.b),c=a=>{const p=eu([a[2],a[3]]);return[a[0],a[0]?mod(a[1]+1,6):a[1],p[0],p[1]]};
+  return{id:'hat',L:s.L,pal:s.pal,store:{hat:{b:JSON.stringify({t:o.f?[]:o.t.map(c),f:o.f&&c(o.f)}),cam:s.cam,view:s.view||(s.tree?'tree':''),r:s.r}}}}
+const named=()=>{const h=location.hash.slice(1);return h in KITS?h:null};
+function start(d){
+  let s=d?.store?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))||old()}catch{}
+  const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;
+  if(s){L=s.L==='en'?'en':s.L==='de'?'de':L;pal=(s.pal|0)%PALS.length;store=s.store||{}}
+  setKit(d?.store&&d.id in KITS?d.id:named()||(s?.id in KITS?s.id:'hat'),true);if(d?.past){past=d.past;refresh()}
+  addEventListener('hashchange',()=>{const h=named();if(h)setKit(h)});
+  new ResizeObserver(size).observe(cv)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forms of continuity</title>
+<meta name="claude:search" content="Interactive maths page in eight languages (English, German, Spanish, French, Italian, Turkish, Ukrainian, Chinese) that shows continuity, uniform continuity and Lipschitz continuity of a real function. The reader picks a suggested function or types one with its domain, sets epsilon and a point, and sees the largest possible delta in up to three linked plots on squared paper. Also: Stetigkeit, gleichmäßige Stetigkeit, Lipschitz-Stetigkeit, epsilon-delta visualizer.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141f);--ink:light-dark(#14162a,#eceefa);--mut:light-dark(#565a72,#a5a9c4);--rule:light-dark(#c9cee6,#363b56);--grid:light-dark(#e4e8f8,#22263a);--band:light-dark(#1c2fa8,#1a2468);
+--pt:light-dark(#2440d8,#7088ff);--un:light-dark(#c8231f,#e5484d);--li:light-dark(#12a58a,#22b592)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.m{font-family:"STIX Two Text","Cambria",Georgia,"Times New Roman",serif}
+h1{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:600}
+h2{margin:0;font-size:20px;line-height:1.25;font-weight:600}
+p{margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--li);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding-block:20px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#lang{flex:none;height:44px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#14162a;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 16px}
+.chips button{min-height:44px;padding:4px 14px;border:1px solid #ffffff70;border-radius:6px;background:none;color:#fff;font-size:17px;white-space:nowrap}
+.chips small{font-size:14px;opacity:.85;margin-left:6px}
+.chips [aria-pressed=true]{background:#fff;color:#1c2fa8;border-color:#fff}
+form{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+form label,form fieldset{display:block;border:0;margin:0;padding:0;font-size:14px}
+form legend{padding:0}
+form .f{flex:1 1 260px}
+form input,form select,form button{height:44px;border:0;border-radius:6px;background:#fff;color:#14162a;padding:0 12px;font-family:"STIX Two Text","Cambria",Georgia,"Times New Roman",serif;font-size:18px}
+form input{width:100%}
+.dom{display:flex;gap:4px;align-items:center}
+.dom input{width:84px}.dom select{width:52px;padding:0 6px}
+form button{font-family:inherit;font-size:16px;font-weight:600;padding:0 20px}
+.hint{font-size:14px;margin-top:10px;max-width:90ch;color:#dfe4ff}
+#err{font-weight:600;color:#fff;background:#a81b18;border-radius:6px;padding:8px 12px;margin-top:10px}
+#err:empty{display:none}
+header :focus-visible{outline-color:#fff}
+</style>
+<header><div class="w">
+<div class="top"><h1 data-i="title">Forms of continuity</h1>
+<select id="lang" aria-label="Language"></select></div>
+<div class="chips" id="chips" role="group"></div>
+<form id="form" autocomplete="off">
+<label class="f"><span data-i="fx">Function f(x)</span><input id="fx" spellcheck="false" autocapitalize="off"></label>
+<fieldset><legend data-i="dom">Domain</legend><div class="dom">
+<select id="la" aria-label="["><option value="1">[</option><option value="0">(</option></select><input id="a"><span>;</span><input id="b"><select id="lb" aria-label="]"><option value="1">]</option><option value="0">)</option></select></div></fieldset>
+<button data-i="show">Show</button>
+</form>
+<p class="hint" data-i="hint"></p>
+<p id="err" role="alert"></p>
+</div></header>
+<style>
+.ctl{border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:2}
+.ctl .w{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding-block:8px}
+.ctl label{display:flex;align-items:center;gap:10px;min-height:44px}
+.sl{flex:1 1 230px}.sl input{flex:1;height:30px;accent-color:var(--pt)}
+.sl b{font:600 18px "STIX Two Text","Cambria",Georgia,"Times New Roman",serif;min-width:92px;font-variant-numeric:tabular-nums}
+.ctl button{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600}
+.tg input{width:20px;height:20px;margin:0;accent-color:var(--un)}.tg+.tg input{accent-color:var(--li)}
+@media(max-width:700px),(max-height:700px){.ctl{position:static}}
+</style>
+<div class="ctl"><div class="w">
+<label class="sl"><b id="ev"></b><input id="eps" type="range" min="1" max="200" aria-label="ε"></label>
+<label class="sl"><b id="xv"></b><input id="x0" type="range" min="0" max="1000" aria-label="x₀"></label>
+<button id="play" type="button"></button>
+<label class="tg"><input type="checkbox" id="sx" checked><span data-i="tx">δ at every point</span></label>
+<label class="tg"><input type="checkbox" id="se" checked><span data-i="te">δ depending on ε</span></label>
+</div></div>
+<style>
+main{padding-block:22px 30px}
+.g{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 36px;align-items:start}
+.g.one{grid-template-columns:minmax(0,1fr)}
+figure{margin:0}
+figure+figure{margin-top:22px}
+figcaption p{font-size:16px;min-height:3em;max-width:72ch}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.zoom{display:flex;gap:6px;flex:none}
+.zoom button{width:44px;height:44px;border:1px solid var(--rule);border-radius:6px;background:none;font-size:20px;line-height:1}
+svg{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+#pf{height:clamp(290px,46vh,400px);cursor:ew-resize}#px{height:190px;cursor:ew-resize}#pe{height:clamp(290px,46vh,400px);cursor:ew-resize}
+[hidden]{display:none!important}
+svg .gr{stroke:var(--grid);stroke-width:1}svg .ax{stroke:var(--mut);stroke-width:1.25}
+svg .tk{fill:var(--mut);font-size:13px}
+svg .cv{fill:none;stroke:var(--ink);stroke-width:2.25;stroke-linejoin:round}
+svg .hl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;font-weight:600}
+@media(max-width:860px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="w">
+<div class="g" id="g">
+<div>
+<figure id="ff"><div class="fh"><h2 id="hf"></h2><div class="zoom"><button type="button" id="zo">−</button><button type="button" id="zi">+</button><button type="button" id="zr">↺</button></div></div>
+<svg id="pf" role="img" aria-labelledby="hf cf"><g></g><g></g><g></g></svg><figcaption><p id="cf"></p></figcaption></figure>
+<figure id="fgx"><div class="fh"><h2 id="hx" data-i="hx"></h2></div><svg id="px" role="img" aria-labelledby="hx cx"></svg><figcaption><p id="cx"></p></figcaption></figure>
+</div>
+<div id="r"><figure id="fge"><div class="fh"><h2 id="he" data-i="he"></h2></div><svg id="pe" role="img" aria-labelledby="he ce"></svg><figcaption><p id="ce"></p></figcaption></figure></div>
+</div>
+</main>
+<style>
+.v{border-top:1px solid var(--rule);padding-block:26px 44px}
+#vd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+#vd h3{margin:0;font-size:16px;font-weight:600;display:flex;gap:9px;align-items:center}
+#vd i{width:14px;height:14px;border-radius:3px;flex:none}
+#vd strong{display:block;font:600 27px/1.15 "STIX Two Text","Cambria",Georgia,"Times New Roman",serif;margin-block:6px 10px}
+#vd .m{font-size:18px;line-height:1.45;margin-bottom:10px}
+#vd .m u{text-decoration-thickness:2px;text-underline-offset:4px}
+#vd+#why{margin-top:22px}#why{font-size:18px;max-width:85ch}
+#r #vd{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:22px}
+#r #vd>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;border-top:1px solid var(--rule);padding-top:12px}
+#r #vd strong{font-size:20px;margin:0;text-align:end}#r #vd .m{grid-column:1/-1;font-size:17px;margin:0}
+@media(max-width:800px){.v #vd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="v"><div class="w"><div id="vd"></div><p id="why"></p></div></section>
+<script>
+//ENGINE
+// Formula parser: text -> function of x. Throws on bad input.
+const FN={sin:Math.sin,sen:Math.sin,tg:Math.tan,arcsen:Math.asin,arctg:Math.atan,cos:Math.cos,tan:Math.tan,arcsin:Math.asin,asin:Math.asin,arccos:Math.acos,acos:Math.acos,arctan:Math.atan,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,ln:Math.log,log:Math.log,lg:Math.log10,sqrt:Math.sqrt,wurzel:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,betrag:Math.abs,sgn:Math.sign,sign:Math.sign,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,if:0,wenn:0};
+const NARG={min:2,max:2,if:3,wenn:3};
+function parse(src){
+  const s=src.replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,' sqrt ').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/∞/g,' inf ').replace(/\*\*/g,'^').toLowerCase();
+  const T=[],st=[];let i=0,last='';
+  while(i<s.length){
+    if(/\s/.test(s[i])){i++;continue}
+    const multi=st.some(q=>q in NARG);
+    let m=s.slice(i).match(multi?/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/:/^(\d+([.,]\d+)?\.?|\.\d+)(e[+-]?\d+)?/);
+    if(m){T.push({t:'n',v:parseFloat(m[0].replace(',','.'))});i+=m[0].length;last='';continue}
+    m=s.slice(i).match(/^[a-zπ]+/);
+    if(m){
+      let w=m[0];i+=w.length;
+      while(w){ // split runs such as "xsin"
+        const k=[...Object.keys(FN),'inf','infinity','pi','π','x','e'].filter(k=>w.startsWith(k)).sort((a,b)=>b.length-a.length)[0];
+        if(!k)throw w;
+        T.push(k in FN?{t:'f',v:k}:{t:'v',v:k});last=k;w=w.slice(k.length);
+      }continue}
+    m=s.slice(i).match(/^(<=|>=|==|[-+*\/^()<>=|,;])/);if(!m)throw s[i];
+    const o=m[0];i+=o.length;if(o=='(')st.push(last);if(o==')')st.pop();
+    T.push({t:'o',v:o==';'?',':o=='=='?'=':o});last='';
+  }
+  let p=0,bars=0;const is=v=>T[p]&&T[p].t=='o'&&T[p].v==v,eat=v=>is(v)&&++p,need=v=>{if(!eat(v))throw T[p]?T[p].v:v+' ?'};
+  const cmp=()=>{let l=sum();const o=T[p]&&T[p].t=='o'&&/^[<>=]/.test(T[p].v)&&T[p++].v;if(!o)return l;const r=sum();
+    return{'<':x=>+(l(x)<r(x)),'>':x=>+(l(x)>r(x)),'<=':x=>+(l(x)<=r(x)),'>=':x=>+(l(x)>=r(x)),'=':x=>+(l(x)==r(x))}[o]};
+  const sum=()=>{let l=mul();for(;;){if(eat('+')){const a=l,b=mul();l=x=>a(x)+b(x)}else if(eat('-')){const a=l,b=mul();l=x=>a(x)-b(x)}else return l}};
+  const starts=()=>T[p]&&(T[p].t!='o'||is('(')||(is('|')&&!bars));
+  const mul=()=>{let l=un();for(;;){if(eat('*')){const a=l,b=un();l=x=>a(x)*b(x)}else if(eat('/')){const a=l,b=un();l=x=>a(x)/b(x)}else if(starts()){const a=l,b=pow();l=x=>a(x)*b(x)}else return l}};
+  const un=()=>{if(eat('-')){const a=un();return x=>-a(x)}if(eat('+'))return un();return pow()};
+  const pow=()=>{const a=atom();if(eat('^')){const b=un();return x=>Math.pow(a(x),b(x))}return a};
+  const atom=()=>{const k=T[p++];if(!k)throw '…';
+    if(k.t=='n')return()=>k.v;
+    if(k.t=='v')return k.v=='x'?x=>x:(v=>()=>v)(k.v=='e'?Math.E:k.v[0]=='i'?Infinity:Math.PI);
+    if(k.t=='f'){
+      let e=null;if(!(k.v in NARG)&&is('^')){p++;e=atom()} // sin^2 x
+      let g;
+      if(eat('(')){const sv=bars;bars=0;const A=[cmp()];while(eat(','))A.push(cmp());need(')');bars=sv;
+        if(A.length!=(NARG[k.v]||1))throw k.v;
+        if(FN[k.v]===0)g=x=>A[0](x)?A[1](x):A[2](x);else if(A.length==2)g=x=>FN[k.v](A[0](x),A[1](x));else g=x=>FN[k.v](A[0](x));
+      }else{if(k.v in NARG)throw k.v;const a=pow();g=x=>FN[k.v](a(x))}
+      return e?x=>Math.pow(g(x),e(x)):g}
+    if(k.v=='('){const sv=bars;bars=0;const a=cmp();need(')');bars=sv;return a}
+    if(k.v=='|'){bars++;const a=sum();bars--;need('|');return x=>Math.abs(a(x))}
+    throw k.v};
+  if(!T.length)throw '…';
+  const r=cmp();if(p<T.length)throw T[p].v;return r;
+}
+// Largest δ at x0 is the distance from x0 to the nearest x with |f(x)-f(x0)| >= ε.
+class Model{
+  constructor(o){ // {f,a,b,la,lb,view}
+    Object.assign(this,o);const g=o.f;
+    this.f=x=>{if(x<this.a||x>this.b||(x==this.a&&!this.la)||(x==this.b&&!this.lb))return NaN;const y=g(x);return isFinite(y)?y:NaN};
+    this.pts=[0];this.gaps=[];this.jumps=[];
+    this.build();this.features();this.build();
+  }
+  build(v){
+    const{a,b,f,view}=this,S=new Set,add=x=>{if(x>=a&&x<=b)S.add(x)};
+    const dense=(l,r,n)=>{for(let i=0;i<=n;i++)add(l+(r-l)*i/n)};
+    const W=view[1]-view[0];
+    dense(Math.max(a,view[0]-(isFinite(a)?0:W)),Math.min(b,view[1]+(isFinite(b)?0:W)),2600);
+    if(v)dense(v[0],v[1],1500);
+    for(let i=Math.ceil(view[0]);i<=view[1]&&W<400;i++)add(i);
+    for(const s of[-1,1])if(!isFinite(s<0?a:b))for(let x=W;x<=1e5;x*=1.09)add(s*x);
+    for(const c of[a,b,...this.pts])if(isFinite(c)){add(c);const m=c?Math.max(1e-10,Math.abs(c)*1e-10):1e-12;for(let t=W/20;t>m;t/=1.7){add(c+t);add(c-t)}}
+    for(const j of this.jumps){add(j.l);add(j.r);add(j.x)}
+    const X=[...S].sort((p,q)=>p-q);this.xs=[];this.ys=[];
+    for(const x of X){const y=f(x);if(y===y){this.xs.push(x);this.ys.push(y)}}
+    this.all=X;
+  }
+  features(){
+    const{f,all,view}=this,W=view[1]-view[0];let lo=Infinity,hi=-Infinity;
+    const iv=this.ys.filter((y,i)=>this.xs[i]>=view[0]&&this.xs[i]<=view[1]).sort((p,q)=>p-q);
+    if(iv.length<20)return;
+    const q=t=>iv[Math.floor(t*(iv.length-1))];lo=q(0);hi=q(1);
+    if(hi-lo>5*(q(.95)-q(.05))&&q(.95)>q(.05)){lo=Math.max(lo,q(.05)-(q(.95)-q(.05))*.4);hi=Math.min(hi,q(.95)+(q(.95)-q(.05))*.4)}
+    if(hi-lo<1e-12){lo-=1;hi+=1;this.flat=1}
+    this.lo=lo;this.hi=hi;const S=this.S=hi-lo;
+    const nice=x=>{const r=Math.round(x*1e9)/1e9;return Math.abs(r-x)<1e-10?r:x};
+    let best=0,bx=0;
+    for(let i=1;i<all.length;i++){
+      let l=all[i-1],r=all[i],yl=f(l),yr=f(r);
+      if(l<view[0]-W||r>view[1]+W)continue;
+      if(yl!==yl&&yr!==yr)continue;
+      if(yl!==yl||yr!==yr){ // edge of the natural domain
+        const ok=yl===yl;for(let k=0;k<80;k++){const m=(l+r)/2;if(m==l||m==r)break;if((f(m)===f(m))==ok)l=m;else r=m}
+        const e=nice((l+r)/2);if(!this.gaps.includes(e))this.gaps.push(e);this.pts.push(e);continue}
+      const s=Math.abs(yr-yl)/(r-l);if(s>best&&r-l>W/1e4){best=s;bx=(l+r)/2}
+      if(Math.abs(yr-yl)<S*1e-3)continue;
+      let gap=null;
+      for(let k=0;k<90;k++){const m=(l+r)/2;if(m<=l||m>=r)break;const y=f(m);if(y!==y){gap=m;break}
+        if(Math.abs(y-yl)>Math.abs(yr-y)){r=m;yr=y}else{l=m;yl=y}
+        if(Math.abs(yr-yl)<S*1e-4)break}
+      if(gap===null&&Math.abs(yr-yl)<S*1e-3)continue;
+      const x=gap??nice((l+r)/2),y=f(x);
+      if(gap!==null||y!==y||Math.max(Math.abs(yl),Math.abs(yr))>1e7*(S+1)){if(!this.gaps.includes(x))this.gaps.push(x);this.pts.push(x)}
+      else if(!this.jumps.some(j=>Math.abs(j.x-x)<1e-9)){this.jumps.push({x,l,r,y,yl,yr});this.pts.push(x)}
+    }
+    this.pts.push(bx);
+  }
+  idx(x){let l=0,r=this.xs.length;while(l<r){const m=(l+r)>>1;if(this.xs[m]<x)l=m+1;else r=m}return l}
+  // δ for an ascending list of ε. cap: prune with known upper bounds.
+  prof(x0,E,cap){
+    const f=this.f,y0=f(x0),D=new Float64Array(E.length).fill(Infinity);if(y0!==y0)return D;
+    const{xs,ys}=this,n=xs.length,tm=x0?Math.max(Math.abs(x0)*2e-15,1e-27):1e-16;
+    for(const s of[-1,1]){
+      let i=this.idx(x0);if(s<0)i--;else if(xs[i]===x0)i++;
+      let k=0,prev=x0,t=tm;
+      for(;k<E.length;){
+        const gx=i>=0&&i<n?xs[i]:s*Infinity;let x,y;
+        const h=n>1?Math.abs(gx-x0):0;
+        if(t<h&&t<1e4){x=x0+s*t;t*=1.7;if(x===x0)continue;y=f(x);if(y!==y){continue}}
+        else{if(!isFinite(gx))break;x=gx;y=ys[i];i+=s}
+        const d=Math.abs(y-y0);
+        while(k<E.length&&d>=E[k]){
+          if(!(cap&&Math.abs(prev-x0)>=cap[k])&&Math.abs(prev-x0)<D[k]){
+            let l=prev,r=x;for(let q=0;q<60;q++){const m=(l+r)/2;if(m===l||m===r||Math.abs(r-l)<1e-9*Math.abs(r-x0))break;if(Math.abs(f(m)-y0)>=E[k])r=m;else l=m}
+            D[k]=Math.min(D[k],Math.abs(r-x0))}
+          k++}
+        prev=x;
+        if(E.length==1&&Math.abs(prev-x0)>D[0])break;
+      }
+    }
+    return D;
+  }
+  delta(x,e){return this.prof(x,[e])[0]}
+  analyse(epsMax,exact){
+    const{xs,view}=this,W=view[1]-view[0];
+    const plot=[];for(let i=1;i<=100;i++)plot.push(epsMax*i/100);
+    const logs=[];for(let i=0;i<=16;i++)logs.push(epsMax*Math.pow(10,-5+i*.25));
+    const E=[...new Set([...plot,...logs])].sort((p,q)=>p-q);
+    const cs=[this.a,this.b,...this.gaps].filter(isFinite);
+    const X0=[],X1=[];let last=-Infinity;
+    xs.forEach((x,i)=>{
+      const far=Math.abs(x)>1e3&&(x>view[1]+W||x<view[0]-W)||cs.some(c=>{const d=Math.abs(x-c);return d>0&&d<1e-7*Math.min(1,W)});
+      if(far)X1.push(x);
+      else if(x-last>=W/420||x>view[1]&&x<=view[1]+W&&0||this.pts.some(p=>Math.abs(p-x)<W/200&&(Math.abs(p-x)<W/2000||x-last>W/3000))||Math.abs(x)>W){X0.push(x);last=x}
+    });
+    for(const j of this.jumps)X0.push(j.x,j.l,j.r);
+    const run=(X,B)=>{for(const x of X){const d=this.prof(x,E,B);for(let k=0;k<B.length;k++)if(d[k]<B[k])B[k]=d[k]}return B};
+    const B0=run(X0,new Float64Array(E.length).fill(Infinity)),B1=run(X1,B0.slice());
+    const zero=E.map((e,k)=>B1[k]<1e-11&&e>=epsMax*1e-3||(e>=epsMax*.1&&B1[k]<.8*B0[k]));
+    // a violation for one ε is one for every smaller ε
+    let z=-1;zero.forEach((v,k)=>{if(v)z=k});
+    const w=E.map((e,k)=>k<=z?0:B1[k]);
+    const unif=z<0;let L=0,lip=unif;
+    if(unif){
+      const at=e=>w[E.indexOf(e)]/e;let r1=at(logs[2]),r2=at(logs[8]),r3=at(logs[5]);
+      E.forEach((e,k)=>{if(w[k]<Infinity&&e/w[k]>L)L=e/w[k]});
+      if(isFinite(r1)&&r1<.85*(isFinite(r2)?r2:r3))lip=false;
+    }
+    this.E=E;this.w=w;this.epsMax=epsMax;
+    this.v={c:!this.jumps.length,u:unif,l:lip};this.L=lip?L:Infinity;
+    if(exact){this.v={c:exact.v[0],u:exact.v[1],l:exact.v[2]};if(this.v.l)this.L=exact.L;this.W=exact.w}
+    // fixed vertical scale of the δ(ε) plot
+    let top=0;for(let i=0;i<=24;i++){const x=xs[this.idx(Math.max(this.a,view[0])+(Math.min(this.b,view[1])-Math.max(this.a,view[0]))*i/24)];if(x===undefined)continue;for(const d of this.prof(x,plot))if(isFinite(d)&&d>top)top=d}
+    for(const e of plot){const d=this.worst(e);if(isFinite(d)&&d>top)top=d}
+    this.top=Math.min(top*1.08||1,W/2);this.plot=plot;
+  }
+  worst(e){
+    if(this.W)return this.W(e);
+    const{E,w}=this;let k=E.findIndex(q=>q>=e-1e-12);if(k<0)k=E.length-1;
+    if(k==0||E[k]<=e+1e-12||!isFinite(w[k])||w[k-1]==0)return w[k];
+    return w[k-1]+(w[k]-w[k-1])*(e-E[k-1])/(E[k]-E[k-1]);
+  }
+}
+const I=Infinity;
+const P=[
+ {id:'sin',n:'sin x',f:'sin(x)',a:-I,b:I,V:[-7,7],y:[-1.6,1.6],e:2.4,e0:.5,x:.8,v:[1,1,1],L:1,w:e=>e<=2?2*Math.asin(e/2):I,
+  en:'|sin x − sin y| ≤ |x − y|, because the slope cos x never exceeds 1 in size. So δ = ε always works, everywhere.',
+  de:'|sin x − sin y| ≤ |x − y|, denn die Steigung cos x ist betragsmäßig nie größer als 1. Also funktioniert δ = ε immer und überall.'},
+ {id:'sqrt',n:'√x',f:'sqrt(x)',a:0,b:1,V:[-.05,1.05],y:[-.12,1.2],e:1.1,e0:.25,x:.3,v:[1,1,0],w:e=>e<=1?e*e:I,
+  en:'|√x − √y| ≤ √|x − y|, so δ = ε² works at every point. But the graph becomes vertical at 0, so no L is large enough.',
+  de:'|√x − √y| ≤ √|x − y|, also funktioniert δ = ε² in jedem Punkt. Bei 0 wird der Graph aber senkrecht, deshalb ist kein L groß genug.'},
+ {id:'sqR',n:'x²',f:'x^2',a:-I,b:I,V:[-4,4],y:[-2,14],e:4,e0:1.5,x:1.5,v:[1,0,0],w:()=>0,
+  en:'δ(x₀) = √(x₀² + ε) − |x₀|, which is positive at every point but tends to 0 as |x₀| grows. No single δ works for all of ℝ.',
+  de:'δ(x₀) = √(x₀² + ε) − |x₀|. Das ist in jedem Punkt positiv, geht aber für |x₀| → ∞ gegen 0. Kein einzelnes δ funktioniert auf ganz ℝ.'},
+ {id:'sq2',n:'x²',f:'x^2',a:0,b:2,V:[-.1,2.1],y:[-.5,4.6],e:4.4,e0:.8,x:1,v:[1,1,1],L:4,w:e=>e<=4?2-Math.sqrt(4-e):I,
+  en:'On [0, 2] the slope 2x is at most 4, so |x² − y²| ≤ 4|x − y|. The same formula fails on ℝ: the domain decides.',
+  de:'Auf [0, 2] ist die Steigung 2x höchstens 4, also |x² − y²| ≤ 4|x − y|. Auf ganz ℝ scheitert dieselbe Formel: Der Definitionsbereich entscheidet.'},
+ {id:'inv',n:'1/x',f:'1/x',a:0,b:1,la:0,V:[-.05,1.05],y:[-.8,12],e:4,e0:1.5,x:.4,v:[1,0,0],w:()=>0,
+  en:'Towards 0 the graph gets steeper without limit, so δ(x₀) shrinks to 0 there. Each point has its δ, but no δ serves them all.',
+  de:'Gegen 0 wird der Graph unbegrenzt steiler, deshalb schrumpft δ(x₀) dort auf 0. Jeder Punkt hat sein δ, aber kein δ passt für alle.'},
+ {id:'abs',n:'|x|',f:'|x|',a:-I,b:I,V:[-4,4],y:[-1,4.6],e:3,e0:1,x:-1.2,v:[1,1,1],L:1,w:e=>e,
+  en:'The reverse triangle inequality gives ||x| − |y|| ≤ |x − y|. A kink does no harm: Lipschitz does not require a derivative.',
+  de:'Die umgekehrte Dreiecksungleichung liefert ||x| − |y|| ≤ |x − y|. Der Knick stört nicht: Lipschitz-Stetigkeit verlangt keine Ableitung.'},
+ {id:'xs',n:'x·sin(1/x)',f:'if(x=0, 0, x*sin(1/x))',a:-1,b:1,V:[-1.05,1.05],y:[-.4,1],e:.9,e0:.2,x:.3,v:[1,1,0],
+  en:'Continuous on a closed bounded interval, hence uniformly continuous (Heine–Cantor). The oscillations near 0 get arbitrarily steep, so there is no L.',
+  de:'Stetig auf einem abgeschlossenen, beschränkten Intervall, also gleichmäßig stetig (Satz von Heine). Die Schwingungen nahe 0 werden beliebig steil, daher gibt es kein L.'},
+ {id:'ssq',n:'sin(x²)',f:'sin(x^2)',a:-I,b:I,V:[-6,6],y:[-1.6,1.6],e:2.4,e0:.6,x:1,v:[1,0,0],w:e=>e<=2?0:I,
+  en:'Bounded, yet the waves get ever narrower as |x| grows, so δ(x₀) tends to 0. Being bounded does not make a function uniformly continuous.',
+  de:'Beschränkt, aber die Wellen werden für wachsendes |x| immer enger, daher geht δ(x₀) gegen 0. Beschränktheit allein macht eine Funktion nicht gleichmäßig stetig.'},
+ {id:'step',f:'if(x<0, 0, 1)',a:-I,b:I,V:[-3,3],y:[-.8,1.8],e:1.4,e0:.5,x:-1,v:[0,0,0],w:e=>e<=1?0:I,
+  en:'At x₀ = 0 the function jumps by 1. For every ε ≤ 1, no δ > 0 works there. All three properties fail because of one point.',
+  de:'Bei x₀ = 0 springt die Funktion um 1. Für jedes ε ≤ 1 funktioniert dort kein δ > 0. Alle drei Eigenschaften scheitern an einem einzigen Punkt.'}
+];
+P.forEach(p=>{p.la??=isFinite(p.a)?1:0;p.lb??=isFinite(p.b)?1:0});
+//END
+{
+const $=i=>document.getElementById(i);
+const TX={
+en:{title:'Forms of continuity',step:'step',lang:'Language',fx:'Function f(x)',dom:'Domain',show:'Show',tx:'δ at every point',te:'δ depending on ε',hx:'δ at every point, for this ε',he:'δ depending on ε',
+hint:'Write your own function, for example x^3, exp(-x^2), ln(x), |x-1| or if(x<0, 0, x). Use inf for an unbounded domain.',
+play:'Play',pause:'Pause',hf:'The function and the ε-δ box',zi:'Zoom in',zo:'Zoom out',zr:'Reset zoom',chips:'Suggested functions',
+from:'Left end of domain',to:'Right end of domain',
+cf:(x,e,d)=>`At x₀ = ${x} the largest possible δ is <b>${d}</b>. Within that distance the graph stays inside the band f(x₀) ± ${e}.`,
+cf0:x=>`At x₀ = ${x} no δ > 0 works for this ε: the graph jumps out of the band immediately. f is not continuous here.`,
+cfi:(x,e)=>`At x₀ = ${x} every δ works (δ = ∞): the graph never leaves the band f(x₀) ± ${e}.`,
+cone:L=>` Teal cone: a Lipschitz function with L = ${L} never enters it, wherever you move x₀.`,
+coneX:L=>` Teal cone: this ε alone already needs L ≥ ${L}, and a smaller ε needs even more.`,
+cx:d=>`The lowest value is <b>${d}</b>. This one δ works at every point, shown as the red box above.`,
+cx0:'The curve comes arbitrarily close to 0, so for this ε no single δ works at every point.',
+cxi:'For this ε every δ works at every point.',
+ce:L=>`The worst case (red) stays above the line δ = ε/L with L = <b>${L}</b>. That is exactly Lipschitz continuity.`,
+ceN:'Worst case (red) positive, but it drops below every line δ = ε/L as ε → 0. So f is uniformly continuous but not Lipschitz.',
+ce0:'The worst case (red) is 0 for small ε, so it lies below every line δ = ε/L. No Lipschitz constant exists.',
+at:'at x₀',all:'worst case',c:'Continuous',u:'Uniformly continuous',l:'Lipschitz continuous',yes:'Yes',no:'No',yq:'No violation found',nq:'Appears to fail',
+dc:'For every x₀ and every ε > 0 there is a δ > 0. <u>δ may depend on x₀.</u>',du:'For every ε > 0 there is a δ > 0 that works for all x₀. <u>One δ for every point.</u>',dl:'There is an L with |f(x) − f(y)| ≤ L·|x − y|. <u>δ = ε/L works for every ε.</u>',
+Lb:L=>`Yes, L = ${L}`,Lq:L=>`No violation found, L ≈ ${L}`,
+own:'This is a numerical check of many sample points for your own function. It can reveal violations but cannot prove that there are none.',
+j:x=>` Jump found at x = ${x}.`,
+bad:t=>`I can’t read this formula near “${t}”.`,badD:'The left end of the domain must be a number smaller than the right end.',badE:'The function has no values on this domain.'},
+de:{title:'Formen der Stetigkeit',step:'Stufe',lang:'Sprache',fx:'Funktion f(x)',dom:'Definitionsbereich',show:'Anzeigen',tx:'δ in jedem Punkt',te:'δ in Abhängigkeit von ε',hx:'δ in jedem Punkt, für dieses ε',he:'δ in Abhängigkeit von ε',
+hint:'Eigene Funktion eingeben, zum Beispiel x^3, exp(-x^2), ln(x), |x-1| oder wenn(x<0; 0; x). Für einen unbeschränkten Bereich inf schreiben.',
+play:'Abspielen',pause:'Pause',hf:'Die Funktion und die ε-δ-Box',zi:'Vergrößern',zo:'Verkleinern',zr:'Zoom zurücksetzen',chips:'Vorgeschlagene Funktionen',
+from:'Linkes Ende des Definitionsbereichs',to:'Rechtes Ende des Definitionsbereichs',
+cf:(x,e,d)=>`Bei x₀ = ${x} ist das größtmögliche δ gleich <b>${d}</b>. In diesem Abstand bleibt der Graph im Streifen f(x₀) ± ${e}.`,
+cf0:x=>`Bei x₀ = ${x} funktioniert für dieses ε kein δ > 0: Der Graph springt sofort aus dem Streifen. f ist hier nicht stetig.`,
+cfi:(x,e)=>`Bei x₀ = ${x} funktioniert jedes δ (δ = ∞): Der Graph verlässt den Streifen f(x₀) ± ${e} nie.`,
+cone:L=>` Türkiser Kegel: Eine Lipschitz-stetige Funktion mit L = ${L} betritt ihn nie, egal wohin man x₀ schiebt.`,
+coneX:L=>` Türkiser Kegel: Schon dieses ε verlangt L ≥ ${L}, ein kleineres ε verlangt noch mehr.`,
+cx:d=>`Der kleinste Wert ist <b>${d}</b>. Dieses eine δ funktioniert in jedem Punkt, oben als rote Box gezeigt.`,
+cx0:'Die Kurve kommt der 0 beliebig nahe. Für dieses ε gibt es also kein δ, das in jedem Punkt funktioniert.',
+cxi:'Für dieses ε funktioniert jedes δ in jedem Punkt.',
+ce:L=>`Der schlechteste Fall (rot) bleibt über der Geraden δ = ε/L mit L = <b>${L}</b>. Genau das ist Lipschitz-Stetigkeit.`,
+ceN:'Der schlechteste Fall (rot) ist positiv, fällt aber für ε → 0 unter jede Gerade δ = ε/L. Also ist f gleichmäßig stetig, aber nicht Lipschitz-stetig.',
+ce0:'Der schlechteste Fall (rot) ist 0 für kleine ε und liegt damit unter jeder Geraden δ = ε/L. Es gibt keine Lipschitz-Konstante.',
+at:'bei x₀',all:'schlechtester Fall',c:'Stetig',u:'Gleichmäßig stetig',l:'Lipschitz-stetig',yes:'Ja',no:'Nein',yq:'Kein Verstoß gefunden',nq:'Scheint verletzt',
+dc:'Zu jedem x₀ und jedem ε > 0 gibt es ein δ > 0. <u>δ darf von x₀ abhängen.</u>',du:'Zu jedem ε > 0 gibt es ein δ > 0, das für alle x₀ funktioniert. <u>Ein δ für jeden Punkt.</u>',dl:'Es gibt ein L mit |f(x) − f(y)| ≤ L·|x − y|. <u>δ = ε/L funktioniert für jedes ε.</u>',
+Lb:L=>`Ja, L = ${L}`,Lq:L=>`Kein Verstoß gefunden, L ≈ ${L}`,
+own:'Für eigene Funktionen prüft die Seite numerisch viele Stichproben. Das kann Verstöße aufdecken, aber nicht beweisen, dass es keine gibt.',
+j:x=>` Sprung gefunden bei x = ${x}.`,
+bad:t=>`Diese Formel ist bei „${t}“ nicht lesbar.`,badD:'Das linke Ende des Definitionsbereichs muss eine Zahl sein, die kleiner ist als das rechte Ende.',badE:'Die Funktion hat auf diesem Bereich keine Werte.'}};
+// Further languages. To add one: copy a block, translate it, and add its name to NAMES.
+Object.assign(TX,{
+fr:{title:'Formes de continuité',fx:'Fonction f(x)',dom:'Domaine de définition',show:'Afficher',tx:'δ en chaque point',te:'δ en fonction de ε',hx:'δ en chaque point, pour cet ε',he:'δ en fonction de ε',
+hint:'Saisissez votre propre fonction, par exemple x^3, exp(-x^2), ln(x), |x-1| ou if(x<0; 0; x). Écrivez inf pour un domaine non borné.',
+play:'Lecture',pause:'Pause',hf:'La fonction et la boîte ε-δ',zi:'Zoom avant',zo:'Zoom arrière',zr:'Réinitialiser le zoom',chips:'Fonctions proposées',step:'échelon',lang:'Langue',
+from:'Borne gauche du domaine',to:'Borne droite du domaine',
+cf:(x,e,d)=>`En x₀ = ${x}, le plus grand δ possible est <b>${d}</b>. Jusqu’à cette distance, le graphe reste dans la bande f(x₀) ± ${e}.`,
+cf0:x=>`En x₀ = ${x}, aucun δ > 0 ne convient pour cet ε : le graphe sort immédiatement de la bande. f n’est pas continue en ce point.`,
+cfi:(x,e)=>`En x₀ = ${x}, tout δ convient (δ = ∞) : le graphe ne quitte jamais la bande f(x₀) ± ${e}.`,
+cone:L=>` Cône turquoise : une fonction lipschitzienne avec L = ${L} n’y entre jamais, où que l’on place x₀.`,
+coneX:L=>` Cône turquoise : cet ε exige déjà L ≥ ${L}, et un ε plus petit exige encore davantage.`,
+cx:d=>`La plus petite valeur est <b>${d}</b>. Ce même δ convient en chaque point ; c’est la boîte rouge ci-dessus.`,
+cx0:'La courbe s’approche arbitrairement près de 0 : pour cet ε, aucun δ ne convient en tous les points à la fois.',
+cxi:'Pour cet ε, tout δ convient en chaque point.',
+ce:L=>`Le pire cas (rouge) reste au-dessus de la droite δ = ε/L avec L = <b>${L}</b>. C’est exactement la condition de Lipschitz.`,
+ceN:'Le pire cas (rouge) est positif, mais passe sous toute droite δ = ε/L quand ε → 0. f est donc uniformément continue, mais pas lipschitzienne.',
+ce0:'Le pire cas (rouge) vaut 0 pour les petits ε : il est sous toute droite δ = ε/L. Il n’existe pas de constante de Lipschitz.',
+at:'en x₀',all:'pire cas',c:'Continue',u:'Uniformément continue',l:'Lipschitzienne',yes:'Oui',no:'Non',yq:'Aucune violation trouvée',nq:'Semble violée',
+dc:'Pour tout x₀ et tout ε > 0, il existe un δ > 0. <u>δ peut dépendre de x₀.</u>',du:'Pour tout ε > 0, il existe un δ > 0 qui convient pour tous les x₀. <u>Un seul δ pour tous les points.</u>',dl:'Il existe L tel que |f(x) − f(y)| ≤ L·|x − y|. <u>δ = ε/L convient pour tout ε.</u>',
+Lb:L=>`Oui, L = ${L}`,Lq:L=>`Aucune violation trouvée, L ≈ ${L}`,
+own:'Pour vos propres fonctions, la page teste numériquement de nombreux points. Cela peut révéler des violations, mais pas prouver qu’il n’y en a pas.',
+j:x=>` Saut trouvé en x = ${x}.`,
+bad:t=>`Formule illisible près de « ${t} ».`,badD:'La borne gauche du domaine doit être un nombre inférieur à la borne droite.',badE:'La fonction n’a aucune valeur sur ce domaine.',
+w:['|sin x − sin y| ≤ |x − y|, car la pente cos x ne dépasse jamais 1 en valeur absolue. Donc δ = ε convient toujours et partout.',
+'|√x − √y| ≤ √|x − y|, donc δ = ε² convient en chaque point. Mais le graphe devient vertical en 0 : aucun L n’est assez grand.',
+'δ(x₀) = √(x₀² + ε) − |x₀| : positif en chaque point, mais tend vers 0 quand |x₀| → ∞. Aucun δ unique ne convient sur ℝ tout entier.',
+'Sur [0, 2], la pente 2x vaut au plus 4, donc |x² − y²| ≤ 4|x − y|. La même formule échoue sur ℝ : c’est le domaine qui décide.',
+'Près de 0, la pente du graphe augmente sans limite, donc δ(x₀) y tend vers 0. Chaque point a son δ, mais aucun δ ne convient à tous.',
+'La seconde inégalité triangulaire donne ||x| − |y|| ≤ |x − y|. Le point anguleux ne gêne pas : la condition de Lipschitz n’exige pas de dérivée.',
+'Continue sur un intervalle fermé borné, donc uniformément continue (théorème de Heine). Les oscillations près de 0 deviennent arbitrairement raides : il n’existe pas de L.',
+'Bornée, mais les ondes se resserrent sans cesse quand |x| croît, donc δ(x₀) tend vers 0. Être bornée ne suffit pas pour être uniformément continue.',
+'En x₀ = 0, la fonction fait un saut de 1. Pour tout ε ≤ 1, aucun δ > 0 n’y convient. Les trois propriétés échouent à cause d’un seul point.']},
+es:{title:'Formas de continuidad',fx:'Función f(x)',dom:'Dominio',show:'Mostrar',tx:'δ en cada punto',te:'δ en función de ε',hx:'δ en cada punto, para este ε',he:'δ en función de ε',
+hint:'Escribe tu propia función, por ejemplo x^3, exp(-x^2), ln(x), |x-1| o if(x<0; 0; x). Usa inf para un dominio no acotado.',
+play:'Reproducir',pause:'Pausa',hf:'La función y la caja ε-δ',zi:'Acercar',zo:'Alejar',zr:'Restablecer zoom',chips:'Funciones sugeridas',step:'escalón',lang:'Idioma',
+from:'Extremo izquierdo del dominio',to:'Extremo derecho del dominio',
+cf:(x,e,d)=>`En x₀ = ${x}, el mayor δ posible es <b>${d}</b>. Hasta esa distancia la gráfica permanece en la banda f(x₀) ± ${e}.`,
+cf0:x=>`En x₀ = ${x} ningún δ > 0 sirve para este ε: la gráfica sale de la banda de inmediato. f no es continua aquí.`,
+cfi:(x,e)=>`En x₀ = ${x} sirve cualquier δ (δ = ∞): la gráfica nunca sale de la banda f(x₀) ± ${e}.`,
+cone:L=>` Cono turquesa: una función lipschitziana con L = ${L} nunca entra en él, sea cual sea x₀.`,
+coneX:L=>` Cono turquesa: este ε ya exige L ≥ ${L}, y un ε menor exige aún más.`,
+cx:d=>`El valor mínimo es <b>${d}</b>. Este único δ sirve en todos los puntos; es la caja roja de arriba.`,
+cx0:'La curva se acerca a 0 tanto como se quiera: para este ε ningún δ único sirve en todos los puntos.',
+cxi:'Para este ε cualquier δ sirve en todos los puntos.',
+ce:L=>`El peor caso (rojo) queda por encima de la recta δ = ε/L con L = <b>${L}</b>. Eso es exactamente la condición de Lipschitz.`,
+ceN:'El peor caso (rojo) es positivo, pero cae por debajo de toda recta δ = ε/L cuando ε → 0. Así, f es uniformemente continua, pero no lipschitziana.',
+ce0:'El peor caso (rojo) es 0 para ε pequeños, así que está por debajo de toda recta δ = ε/L. No existe constante de Lipschitz.',
+at:'en x₀',all:'peor caso',c:'Continua',u:'Uniformemente continua',l:'Lipschitziana',yes:'Sí',no:'No',yq:'Ningún incumplimiento hallado',nq:'Parece no cumplirse',
+dc:'Para todo x₀ y todo ε > 0 existe un δ > 0. <u>δ puede depender de x₀.</u>',du:'Para todo ε > 0 existe un δ > 0 que sirve para todos los x₀. <u>Un solo δ para todos los puntos.</u>',dl:'Existe L con |f(x) − f(y)| ≤ L·|x − y|. <u>δ = ε/L sirve para todo ε.</u>',
+Lb:L=>`Sí, L = ${L}`,Lq:L=>`Ningún incumplimiento hallado, L ≈ ${L}`,
+own:'Para tus propias funciones, la página comprueba numéricamente muchos puntos. Puede revelar incumplimientos, pero no demostrar que no los hay.',
+j:x=>` Salto encontrado en x = ${x}.`,
+bad:t=>`No se puede leer la fórmula cerca de «${t}».`,badD:'El extremo izquierdo del dominio debe ser un número menor que el derecho.',badE:'La función no tiene valores en este dominio.',
+w:['|sin x − sin y| ≤ |x − y|, porque la pendiente cos x nunca supera 1 en valor absoluto. Por eso δ = ε sirve siempre y en todas partes.',
+'|√x − √y| ≤ √|x − y|, así que δ = ε² sirve en cada punto. Pero la gráfica se vuelve vertical en 0 y ningún L es suficientemente grande.',
+'δ(x₀) = √(x₀² + ε) − |x₀|: es positivo en cada punto, pero tiende a 0 cuando |x₀| → ∞. Ningún δ único sirve en todo ℝ.',
+'En [0, 2] la pendiente 2x es como máximo 4, así que |x² − y²| ≤ 4|x − y|. La misma fórmula falla en ℝ: el dominio decide.',
+'Hacia 0 la pendiente de la gráfica crece sin límite, por lo que δ(x₀) tiende allí a 0. Cada punto tiene su δ, pero ningún δ sirve para todos.',
+'La desigualdad triangular inversa da ||x| − |y|| ≤ |x − y|. El pico no molesta: la condición de Lipschitz no exige derivada.',
+'Continua en un intervalo cerrado y acotado, luego uniformemente continua (teorema de Heine-Cantor). Las oscilaciones cerca de 0 son arbitrariamente empinadas, así que no existe L.',
+'Acotada, pero las ondas se estrechan cada vez más al crecer |x|, así que δ(x₀) tiende a 0. Estar acotada no basta para ser uniformemente continua.',
+'En x₀ = 0 la función salta 1. Para todo ε ≤ 1 ningún δ > 0 sirve allí. Las tres propiedades fallan por un solo punto.']},
+it:{title:'Forme di continuità',fx:'Funzione f(x)',dom:'Dominio',show:'Mostra',tx:'δ in ogni punto',te:'δ in funzione di ε',hx:'δ in ogni punto, per questo ε',he:'δ in funzione di ε',
+hint:'Scrivi una tua funzione, per esempio x^3, exp(-x^2), ln(x), |x-1| oppure if(x<0; 0; x). Usa inf per un dominio illimitato.',
+play:'Avvia',pause:'Pausa',hf:'La funzione e il riquadro ε-δ',zi:'Ingrandisci',zo:'Riduci',zr:'Reimposta zoom',chips:'Funzioni suggerite',step:'gradino',lang:'Lingua',
+from:'Estremo sinistro del dominio',to:'Estremo destro del dominio',
+cf:(x,e,d)=>`In x₀ = ${x} il massimo δ possibile è <b>${d}</b>. Entro questa distanza il grafico resta nella striscia f(x₀) ± ${e}.`,
+cf0:x=>`In x₀ = ${x} nessun δ > 0 va bene per questo ε: il grafico esce subito dalla striscia. Qui f non è continua.`,
+cfi:(x,e)=>`In x₀ = ${x} va bene ogni δ (δ = ∞): il grafico non esce mai dalla striscia f(x₀) ± ${e}.`,
+cone:L=>` Cono turchese: una funzione lipschitziana con L = ${L} non vi entra mai, ovunque si sposti x₀.`,
+coneX:L=>` Cono turchese: già questo ε richiede L ≥ ${L}, e un ε più piccolo richiede ancora di più.`,
+cx:d=>`Il valore minimo è <b>${d}</b>. Questo unico δ va bene in ogni punto: è il riquadro rosso qui sopra.`,
+cx0:'La curva si avvicina a 0 quanto si vuole: per questo ε nessun singolo δ va bene in tutti i punti.',
+cxi:'Per questo ε ogni δ va bene in ogni punto.',
+ce:L=>`Il caso peggiore (rosso) resta sopra la retta δ = ε/L con L = <b>${L}</b>. È esattamente la condizione di Lipschitz.`,
+ceN:'Il caso peggiore (rosso) è positivo, ma scende sotto ogni retta δ = ε/L per ε → 0. Quindi f è uniformemente continua, ma non lipschitziana.',
+ce0:'Il caso peggiore (rosso) è 0 per ε piccoli, quindi sta sotto ogni retta δ = ε/L. Non esiste una costante di Lipschitz.',
+at:'in x₀',all:'caso peggiore',c:'Continua',u:'Uniformemente continua',l:'Lipschitziana',yes:'Sì',no:'No',yq:'Nessuna violazione trovata',nq:'Sembra violata',
+dc:'Per ogni x₀ e ogni ε > 0 esiste un δ > 0. <u>δ può dipendere da x₀.</u>',du:'Per ogni ε > 0 esiste un δ > 0 che va bene per tutti gli x₀. <u>Un solo δ per tutti i punti.</u>',dl:'Esiste L con |f(x) − f(y)| ≤ L·|x − y|. <u>δ = ε/L va bene per ogni ε.</u>',
+Lb:L=>`Sì, L = ${L}`,Lq:L=>`Nessuna violazione trovata, L ≈ ${L}`,
+own:'Per le tue funzioni la pagina controlla numericamente molti punti. Può rivelare violazioni, ma non dimostrare che non ce ne siano.',
+j:x=>` Salto trovato in x = ${x}.`,
+bad:t=>`Formula non leggibile vicino a «${t}».`,badD:'L’estremo sinistro del dominio deve essere un numero minore dell’estremo destro.',badE:'La funzione non ha valori in questo dominio.',
+w:['|sin x − sin y| ≤ |x − y|, perché la pendenza cos x non supera mai 1 in valore assoluto. Quindi δ = ε va bene sempre e ovunque.',
+'|√x − √y| ≤ √|x − y|, quindi δ = ε² va bene in ogni punto. Ma in 0 il grafico diventa verticale e nessun L è abbastanza grande.',
+'δ(x₀) = √(x₀² + ε) − |x₀|: è positivo in ogni punto, ma tende a 0 per |x₀| → ∞. Nessun singolo δ va bene su tutto ℝ.',
+'Su [0, 2] la pendenza 2x è al massimo 4, quindi |x² − y²| ≤ 4|x − y|. La stessa formula fallisce su ℝ: decide il dominio.',
+'Verso 0 la pendenza del grafico cresce senza limite, perciò lì δ(x₀) tende a 0. Ogni punto ha il suo δ, ma nessun δ va bene per tutti.',
+'La disuguaglianza triangolare inversa dà ||x| − |y|| ≤ |x − y|. Il punto angoloso non disturba: la condizione di Lipschitz non richiede la derivata.',
+'Continua su un intervallo chiuso e limitato, quindi uniformemente continua (teorema di Heine-Cantor). Le oscillazioni vicino a 0 diventano arbitrariamente ripide, perciò non esiste L.',
+'Limitata, ma le onde si stringono sempre di più al crescere di |x|, quindi δ(x₀) tende a 0. Essere limitata non basta per essere uniformemente continua.',
+'In x₀ = 0 la funzione fa un salto di 1. Per ogni ε ≤ 1 lì nessun δ > 0 va bene. Tutte e tre le proprietà falliscono per un solo punto.']},
+tr:{title:'Süreklilik türleri',fx:'Fonksiyon f(x)',dom:'Tanım kümesi',show:'Göster',tx:'Her noktada δ',te:'ε’ye bağlı δ',hx:'Bu ε için her noktada δ',he:'ε’ye bağlı δ',
+hint:'Kendi fonksiyonunuzu yazın, örneğin x^3, exp(-x^2), ln(x), |x-1| veya if(x<0; 0; x). Sınırsız tanım kümesi için inf yazın.',
+play:'Oynat',pause:'Duraklat',hf:'Fonksiyon ve ε-δ kutusu',zi:'Yakınlaştır',zo:'Uzaklaştır',zr:'Yakınlaştırmayı sıfırla',chips:'Önerilen fonksiyonlar',step:'basamak',lang:'Dil',
+from:'Tanım kümesinin sol ucu',to:'Tanım kümesinin sağ ucu',
+cf:(x,e,d)=>`x₀ = ${x} noktasında mümkün olan en büyük δ: <b>${d}</b>. Bu uzaklık içinde grafik f(x₀) ± ${e} bandında kalır.`,
+cf0:x=>`x₀ = ${x} noktasında bu ε için hiçbir δ > 0 işe yaramaz: grafik banttan hemen çıkar. f burada sürekli değildir.`,
+cfi:(x,e)=>`x₀ = ${x} noktasında her δ işe yarar (δ = ∞): grafik f(x₀) ± ${e} bandından hiç çıkmaz.`,
+cone:L=>` Turkuaz koni: L = ${L} ile Lipschitz sürekli bir fonksiyon, x₀ nerede olursa olsun buraya hiç girmez.`,
+coneX:L=>` Turkuaz koni: bu ε bile L ≥ ${L} gerektirir; daha küçük bir ε daha da fazlasını gerektirir.`,
+cx:d=>`En küçük değer: <b>${d}</b>. Bu tek δ her noktada işe yarar; yukarıda kırmızı kutu olarak gösterilir.`,
+cx0:'Eğri 0’a istenildiği kadar yaklaşır; bu ε için her noktada işe yarayan tek bir δ yoktur.',
+cxi:'Bu ε için her δ her noktada işe yarar.',
+ce:L=>`En kötü durum (kırmızı), L = <b>${L}</b> ile δ = ε/L doğrusunun altına inmez. Bu tam olarak Lipschitz sürekliliğidir.`,
+ceN:'En kötü durum (kırmızı) pozitiftir, ama ε → 0 iken her δ = ε/L doğrusunun altına düşer. Yani f düzgün süreklidir, ancak Lipschitz sürekli değildir.',
+ce0:'En kötü durum (kırmızı) küçük ε için 0’dır, yani her δ = ε/L doğrusunun altındadır. Lipschitz sabiti yoktur.',
+at:'x₀ noktasında',all:'en kötü durum',c:'Sürekli',u:'Düzgün sürekli',l:'Lipschitz sürekli',yes:'Evet',no:'Hayır',yq:'İhlal bulunmadı',nq:'Sağlanmıyor gibi',
+dc:'Her x₀ ve her ε > 0 için bir δ > 0 vardır. <u>δ, x₀’a bağlı olabilir.</u>',du:'Her ε > 0 için, tüm x₀ noktalarında işe yarayan bir δ > 0 vardır. <u>Bütün noktalar için tek δ.</u>',dl:'|f(x) − f(y)| ≤ L·|x − y| olacak şekilde bir L vardır. <u>δ = ε/L her ε için işe yarar.</u>',
+Lb:L=>`Evet, L = ${L}`,Lq:L=>`İhlal bulunmadı, L ≈ ${L}`,
+own:'Kendi fonksiyonlarınız için sayfa çok sayıda noktayı sayısal olarak denetler. Bu, ihlalleri ortaya çıkarabilir ama hiç ihlal olmadığını kanıtlayamaz.',
+j:x=>` x = ${x} noktasında sıçrama bulundu.`,
+bad:t=>`Formül “${t}” yakınında okunamıyor.`,badD:'Tanım kümesinin sol ucu, sağ uçtan küçük bir sayı olmalıdır.',badE:'Fonksiyonun bu tanım kümesinde değeri yok.',
+w:['|sin x − sin y| ≤ |x − y|, çünkü cos x eğimi mutlak değerce hiçbir zaman 1’i aşmaz. Bu yüzden δ = ε her zaman ve her yerde işe yarar.',
+'|√x − √y| ≤ √|x − y|, yani δ = ε² her noktada işe yarar. Ama grafik 0’da dikleşir; hiçbir L yeterince büyük değildir.',
+'δ(x₀) = √(x₀² + ε) − |x₀|: her noktada pozitiftir, ama |x₀| → ∞ iken 0’a gider. ℝ’nin tamamında işe yarayan tek bir δ yoktur.',
+'[0, 2] üzerinde 2x eğimi en fazla 4’tür, dolayısıyla |x² − y²| ≤ 4|x − y|. Aynı formül ℝ üzerinde başarısız olur: belirleyici olan tanım kümesidir.',
+'0’a yaklaştıkça grafik sınırsızca dikleşir, bu yüzden δ(x₀) orada 0’a gider. Her noktanın kendi δ’sı vardır, ama hepsine uyan bir δ yoktur.',
+'Ters üçgen eşitsizliği ||x| − |y|| ≤ |x − y| verir. Köşe noktası sorun değildir: Lipschitz sürekliliği türev gerektirmez.',
+'Kapalı ve sınırlı bir aralıkta süreklidir, dolayısıyla düzgün süreklidir (Heine–Cantor teoremi). 0 yakınındaki salınımlar istenildiği kadar dikleşir, bu yüzden L yoktur.',
+'Sınırlıdır, ama |x| büyüdükçe dalgalar giderek daralır ve δ(x₀) 0’a gider. Sınırlı olmak, düzgün sürekli olmak için yeterli değildir.',
+'x₀ = 0 noktasında fonksiyon 1 birim sıçrar. Her ε ≤ 1 için orada hiçbir δ > 0 işe yaramaz. Üç özellik de tek bir nokta yüzünden bozulur.']},
+uk:{title:'Види неперервності',fx:'Функція f(x)',dom:'Область визначення',show:'Показати',tx:'δ у кожній точці',te:'δ залежно від ε',hx:'δ у кожній точці для цього ε',he:'δ залежно від ε',
+hint:'Введіть власну функцію, наприклад x^3, exp(-x^2), ln(x), |x-1| або if(x<0; 0; x). Для необмеженої області пишіть inf.',
+play:'Відтворити',pause:'Пауза',hf:'Функція та ε-δ-прямокутник',zi:'Збільшити',zo:'Зменшити',zr:'Скинути масштаб',chips:'Запропоновані функції',step:'сходинка',lang:'Мова',
+from:'Лівий кінець області визначення',to:'Правий кінець області визначення',
+cf:(x,e,d)=>`У точці x₀ = ${x} найбільше можливе δ дорівнює <b>${d}</b>. На цій відстані графік лишається у смузі f(x₀) ± ${e}.`,
+cf0:x=>`У точці x₀ = ${x} для цього ε не підходить жодне δ > 0: графік одразу виходить зі смуги. Тут f не є неперервною.`,
+cfi:(x,e)=>`У точці x₀ = ${x} підходить будь-яке δ (δ = ∞): графік ніколи не виходить зі смуги f(x₀) ± ${e}.`,
+cone:L=>` Бірюзовий конус: ліпшицева функція з L = ${L} ніколи до нього не входить, хоч би де була x₀.`,
+coneX:L=>` Бірюзовий конус: уже це ε вимагає L ≥ ${L}, а менше ε вимагає ще більшого.`,
+cx:d=>`Найменше значення: <b>${d}</b>. Це одне δ підходить у кожній точці; вище воно показане червоним прямокутником.`,
+cx0:'Крива підходить як завгодно близько до 0, тож для цього ε немає одного δ, що підходило б у всіх точках.',
+cxi:'Для цього ε будь-яке δ підходить у кожній точці.',
+ce:L=>`Найгірший випадок (червоний) не опускається нижче прямої δ = ε/L з L = <b>${L}</b>. Саме це і є умова Ліпшиця.`,
+ceN:'Найгірший випадок (червоний) додатний, але при ε → 0 опускається нижче кожної прямої δ = ε/L. Отже, f рівномірно неперервна, але не ліпшицева.',
+ce0:'Найгірший випадок (червоний) дорівнює 0 для малих ε, тобто лежить нижче кожної прямої δ = ε/L. Сталої Ліпшиця не існує.',
+at:'у точці x₀',all:'найгірший випадок',c:'Неперервна',u:'Рівномірно неперервна',l:'Ліпшицева',yes:'Так',no:'Ні',yq:'Порушень не знайдено',nq:'Схоже, порушено',
+dc:'Для кожного x₀ і кожного ε > 0 існує δ > 0. <u>δ може залежати від x₀.</u>',du:'Для кожного ε > 0 існує δ > 0, що підходить для всіх x₀. <u>Одне δ для всіх точок.</u>',dl:'Існує L, для якого |f(x) − f(y)| ≤ L·|x − y|. <u>δ = ε/L підходить для кожного ε.</u>',
+Lb:L=>`Так, L = ${L}`,Lq:L=>`Порушень не знайдено, L ≈ ${L}`,
+own:'Для власних функцій сторінка чисельно перевіряє багато точок. Це може виявити порушення, але не доводить, що їх немає.',
+j:x=>` Знайдено стрибок у точці x = ${x}.`,
+bad:t=>`Не вдається прочитати формулу біля «${t}».`,badD:'Лівий кінець області визначення має бути числом, меншим за правий.',badE:'Функція не має значень на цій області.',
+w:['|sin x − sin y| ≤ |x − y|, бо нахил cos x за модулем ніколи не перевищує 1. Тому δ = ε підходить завжди і всюди.',
+'|√x − √y| ≤ √|x − y|, тому δ = ε² підходить у кожній точці. Але в 0 графік стає вертикальним, і жодне L не є достатньо великим.',
+'δ(x₀) = √(x₀² + ε) − |x₀|: додатне в кожній точці, але прямує до 0 при |x₀| → ∞. Одного δ для всієї ℝ не існує.',
+'На [0, 2] нахил 2x не перевищує 4, тому |x² − y²| ≤ 4|x − y|. На ℝ та сама формула не має цієї властивості: вирішує область визначення.',
+'Біля 0 графік стає необмежено крутим, тому δ(x₀) прямує там до 0. Кожна точка має своє δ, але жодне δ не підходить для всіх.',
+'Обернена нерівність трикутника дає ||x| − |y|| ≤ |x − y|. Злам не заважає: умова Ліпшиця не вимагає похідної.',
+'Неперервна на замкненому обмеженому відрізку, отже рівномірно неперервна (теорема Кантора). Коливання біля 0 стають як завгодно крутими, тому L не існує.',
+'Обмежена, але зі зростанням |x| хвилі дедалі вужчають, тому δ(x₀) прямує до 0. Обмеженості недостатньо для рівномірної неперервності.',
+'У точці x₀ = 0 функція має стрибок 1. Для кожного ε ≤ 1 там не підходить жодне δ > 0. Усі три властивості порушує одна-єдина точка.']},
+zh:{title:'连续性的几种形式',fx:'函数 f(x)',dom:'定义域',show:'显示',tx:'每一点的 δ',te:'δ 随 ε 的变化',hx:'对于当前 ε，每一点的 δ',he:'δ 随 ε 的变化',
+hint:'输入自己的函数，例如 x^3、exp(-x^2)、ln(x)、|x-1| 或 if(x<0, 0, x)。无界的定义域请写 inf。',
+play:'播放',pause:'暂停',hf:'函数与 ε-δ 方框',zi:'放大',zo:'缩小',zr:'重置缩放',chips:'推荐函数',step:'阶跃',lang:'语言',
+from:'定义域左端点',to:'定义域右端点',
+cf:(x,e,d)=>`在 x₀ = ${x} 处，最大的可用 δ 为 <b>${d}</b>。在此距离内，图像始终位于 f(x₀) ± ${e} 的带状区域中。`,
+cf0:x=>`在 x₀ = ${x} 处，对当前 ε 不存在可用的 δ > 0：图像立即跳出带状区域。f 在此处不连续。`,
+cfi:(x,e)=>`在 x₀ = ${x} 处，任何 δ 都可用（δ = ∞）：图像从不离开 f(x₀) ± ${e} 的带状区域。`,
+cone:L=>`青色锥形：无论 x₀ 移到哪里，以 L = ${L} 为常数的利普希茨函数都不会进入其中。`,
+coneX:L=>`青色锥形：仅当前 ε 就需要 L ≥ ${L}，更小的 ε 需要更大的 L。`,
+cx:d=>`最小值为 <b>${d}</b>。这一个 δ 在每一点都可用，即上图中的红色方框。`,
+cx0:'曲线可以任意接近 0，因此对当前 ε，不存在在每一点都可用的同一个 δ。',
+cxi:'对当前 ε，任何 δ 在每一点都可用。',
+ce:L=>`最坏情况（红色）始终不低于直线 δ = ε/L，其中 L = <b>${L}</b>。这正是利普希茨连续。`,
+ceN:'最坏情况（红色）为正，但当 ε → 0 时会低于任何直线 δ = ε/L。因此 f 一致连续，但不是利普希茨连续。',
+ce0:'当 ε 较小时，最坏情况（红色）为 0，低于任何直线 δ = ε/L。因此不存在利普希茨常数。',
+at:'在 x₀ 处',all:'最坏情况',c:'连续',u:'一致连续',l:'利普希茨连续',yes:'是',no:'否',yq:'未发现反例',nq:'似乎不成立',
+dc:'对每个 x₀ 和每个 ε > 0，都存在 δ > 0。<u>δ 可以依赖于 x₀。</u>',du:'对每个 ε > 0，都存在对所有 x₀ 都可用的 δ > 0。<u>所有点共用一个 δ。</u>',dl:'存在 L，使得 |f(x) − f(y)| ≤ L·|x − y|。<u>δ = ε/L 对每个 ε 都可用。</u>',
+Lb:L=>`是，L = ${L}`,Lq:L=>`未发现反例，L ≈ ${L}`,
+own:'对于自己输入的函数，本页对大量采样点进行数值检验。这可以发现反例，但不能证明反例不存在。',
+j:x=>`在 x = ${x} 处发现跳跃。`,
+bad:t=>`无法识别“${t}”附近的公式。`,badD:'定义域的左端点必须是小于右端点的数。',badE:'函数在此定义域上没有值。',
+w:['|sin x − sin y| ≤ |x − y|，因为斜率 cos x 的绝对值不超过 1。所以 δ = ε 在任何地方都可用。',
+'|√x − √y| ≤ √|x − y|，所以 δ = ε² 在每一点都可用。但图像在 0 处变为竖直，因此没有足够大的 L。',
+'δ(x₀) = √(x₀² + ε) − |x₀|：在每一点都为正，但当 |x₀| → ∞ 时趋于 0。没有一个 δ 能适用于整个 ℝ。',
+'在 [0, 2] 上，斜率 2x 不超过 4，所以 |x² − y²| ≤ 4|x − y|。同一公式在 ℝ 上不成立：关键在于定义域。',
+'越靠近 0，图像越陡，且没有上限，因此 δ(x₀) 在那里趋于 0。每一点都有自己的 δ，但没有一个 δ 适用于所有点。',
+'由反向三角不等式得 ||x| − |y|| ≤ |x − y|。尖点没有影响：利普希茨连续不要求可导。',
+'在有界闭区间上连续，因此一致连续（康托尔定理）。0 附近的振荡可以任意陡，所以不存在 L。',
+'函数有界，但随着 |x| 增大，波形越来越窄，因此 δ(x₀) 趋于 0。有界并不能保证一致连续。',
+'函数在 x₀ = 0 处跳跃 1。对每个 ε ≤ 1，那里都没有可用的 δ > 0。仅仅一个点就使三个性质全部不成立。']}
+});
+const NAMES={de:'Deutsch',en:'English',es:'Español',fr:'Français',it:'Italiano',tr:'Türkçe',uk:'Українська',zh:'中文'};
+// Language order: address (#fr), saved choice, browser language, English.
+const fromHash=()=>{const h=location.hash.slice(1);return NAMES[h]?h:null};
+let lang=(navigator.language||'').slice(0,2).toLowerCase();if(!NAMES[lang])lang='en';try{const l=localStorage.getItem('lang');if(NAMES[l])lang=l}catch(e){}
+lang=fromHash()||lang;const comma=()=>lang!='en'&&lang!='zh';
+let S={id:'sqrt',eps:.25,x0:.3,sx:true,se:true},M,view,yr,playing=0,dc,trace=null;
+const t=k=>TX[lang][k];
+const num=(v,d=3)=>{if(v===I)return'∞';if(v===-I)return'−∞';if(Math.abs(v)<1e-9)return'0';
+  const a=Math.abs(v);let s;if(a>=1e5||a<1e-3)s=v.toExponential(1).replace(/e\+?(-?\d+)/,(m,e)=>'·10'+[...e].map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''));
+  else s=String(+v.toPrecision(Math.max(d,Math.floor(Math.log10(a))+1)));
+  return(comma()?s.replace('.',','):s).replace('-','−')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const domTxt=p=>p.a===-I&&p.b===I?'ℝ':(p.la?'[':'(')+num(p.a)+(comma()?'; ':', ')+num(p.b)+(p.lb?']':')');
+const preset=()=>P.find(p=>p.id==S.id);
+
+function load(o,keep){ // preset or own function
+  const p=o.id?P.find(q=>q.id==o.id):null,c=p||o;
+  let f,A=c.a,B=c.b;
+  try{f=parse(c.f)}catch(e){if(typeof e!='string')throw e;$('err').textContent=t('bad')(e);return false}
+  if(!(A<B)){$('err').textContent=t('badD');return false}
+  const V=p?p.V:isFinite(A)&&isFinite(B)?[A-(B-A)*.05,B+(B-A)*.05]:isFinite(A)?[A-.5,A+10]:isFinite(B)?[B-10,B+.5]:[-6,6];
+  const m=new Model({f,a:A,b:B,la:+c.la,lb:+c.lb,view:V});
+  if(!(m.S>0)){$('err').textContent=t('badE');return false}
+  m.analyse(p?p.e:m.flat?1:m.S*1.1,p?{v:p.v,L:p.L,w:p.w}:null);
+  $('err').textContent='';M=m;view=V.slice();dc=null;stop();
+  const inner=m.xs.filter(x=>x>=V[0]&&x<=V[1]);
+  S={...S,id:p?p.id:null,f:c.f,a:A,b:B,la:+c.la,lb:+c.lb,eps:keep?.eps??(p?p.e0:m.epsMax*.2),x0:keep?.x0??(p?p.x:inner[Math.floor(inner.length*.6)])};
+  $('fx').value=c.f;$('a').value=isFinite(A)?String(A):'-inf';$('b').value=isFinite(B)?String(B):'inf';$('la').value=S.la;$('lb').value=S.lb;
+  setY();return true;
+}
+function setY(){
+  const p=preset();if(p&&view[0]==p.V[0]&&view[1]==p.V[1]){yr=p.y;return}
+  const ys=[];for(let i=0;i<=600;i++){const y=M.f(view[0]+(view[1]-view[0])*i/600);if(y===y)ys.push(y)}
+  if(!ys.length){return}ys.sort((a,b)=>a-b);
+  const q=u=>ys[Math.floor(u*(ys.length-1))];let lo=q(0),hi=q(1);const s=q(.95)-q(.05);
+  if(hi-lo>5*s&&s>0){lo=Math.max(lo,q(.05)-s*.4);hi=Math.min(hi,q(.95)+s*.4)}
+  if(hi-lo<1e-9){lo-=1;hi+=1}const g=(hi-lo)*.14;yr=[lo-g,hi+g];
+}
+const step=(r,n)=>{const s=r/n,p=Math.pow(10,Math.floor(Math.log10(s))),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+const L0=48,R0=12;
+function axes(w,h,X,Y,bot,top,xl,yl){
+  const sx=x=>L0+(x-X[0])/(X[1]-X[0])*(w-L0-R0),sy=y=>h-bot-(y-Y[0])/(Y[1]-Y[0])*(h-bot-top);let s='';
+  const dx=step(X[1]-X[0],w/85),dy=step(Y[1]-Y[0],h/52);
+  for(let i=Math.ceil(X[0]/dx/.5-1e-9);i*dx*.5<=X[1];i++){const x=i*dx*.5,p=sx(x);s+=`<path class="gr" d="M${p} ${top}V${h-bot}"/>`;if(i%2==0&&p<w-R0-14)s+=`<text class="tk" x="${p}" y="${h-bot+17}" text-anchor="middle">${num(+x.toPrecision(6))}</text>`}
+  for(let i=Math.ceil(Y[0]/dy/.5-1e-9);i*dy*.5<=Y[1];i++){const y=i*dy*.5,p=sy(y);s+=`<path class="gr" d="M${L0} ${p}H${w-R0}"/>`;if(i%2==0&&p>top+16)s+=`<text class="tk" x="${L0-7}" y="${p+4.5}" text-anchor="end">${num(+y.toPrecision(6))}</text>`}
+  const ax=Math.min(h-bot,Math.max(top,sy(0))),ay=Math.min(w-R0,Math.max(L0,sx(0)));
+  s+=`<path class="ax" d="M${L0} ${ax}H${w-R0}M${ay} ${top}V${h-bot}"/><text x="${w-R0+2}" y="${h-bot+17}" text-anchor="end" class="m" font-style="italic">${xl}</text><text x="${L0-7}" y="${top+10}" text-anchor="end" class="m" font-style="italic">${yl}</text>`;
+  return{s,sx,sy};
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let F={};
+function drawStatic(){
+  const el=$('pf'),w=el.clientWidth,h=el.clientHeight,A=axes(w,h,view,yr,26,8,'x','y');
+  const n=Math.round((w-L0-R0)*5),br=[...M.gaps,...M.jumps.map(j=>j.x)];let d='',pen=0,px=null,pts=[];
+  const lim=y=>clamp(A.sy(y),-h,2*h);
+  const xs=[];for(let i=0;i<=n;i++)xs.push(view[0]+(view[1]-view[0])*i/n);
+  for(const j of M.jumps)xs.push(j.l,j.r);for(const c of[M.a,M.b,...M.gaps])if(isFinite(c))xs.push(c);xs.sort((a,b)=>a-b);
+  for(const x of xs){const y=M.f(x);if(y!==y||x<view[0]||x>view[1]){pen=0;px=x;continue}
+    if(M.jumps.some(j=>x===j.x&&x!==j.l&&x!==j.r))continue;
+    if(px!==null&&(br.some(b=>b>px&&b<x)||M.jumps.some(j=>px<=j.l&&x>=j.r)))pen=0;
+    const X=A.sx(x),Y=lim(y);d+=(pen?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);pts.push([x,y,X,Y,pen]);pen=1;px=x}
+  F={...A,w,h,d,pts};
+  el.children[0].innerHTML=A.s;
+  let g=`<path class="cv" d="${d}"/>`;const dot=(x,y,o)=>`<circle cx="${A.sx(x)}" cy="${A.sy(y)}" r="4.5" fill="${o?'var(--bg)':'var(--ink)'}" stroke="var(--ink)" stroke-width="2"/>`;
+  for(const j of M.jumps)if(j.x>view[0]&&j.x<view[1]){const e=S_=>Math.abs(S_-j.y)>M.S*1e-3;if(e(j.yl))g+=dot(j.x,j.yl,1);if(e(j.yr))g+=dot(j.x,j.yr,1);g+=dot(j.x,j.y)}
+  for(const[c,cl]of[[M.a,M.la],[M.b,M.lb]])if(isFinite(c)&&c>=view[0]&&c<=view[1]){const y=M.f(cl?c:c+(c==M.a?1:-1)*(view[1]-view[0])*1e-7);if(y===y&&y>yr[0]&&y<yr[1])g+=dot(c,y,!cl)}
+  el.children[1].innerHTML=`<clipPath id="cp"><rect x="${L0}" y="8" width="${w-L0-R0}" height="${h-34}"/></clipPath><g clip-path="url(#cp)">${g}</g>`;
+}
+function lab(x,y,s,a,w){return`<text class="hl m" x="${x}" y="${y}" text-anchor="${a||'middle'}">${s}</text>`}
+function draw(){
+  const e=S.eps,wd=M.worst(e),x0=S.x0,y0=M.f(x0);let d=M.delta(x0,e);if(d<1e-9)d=0;
+  const{sx,sy,w,h}=F,X=v=>clamp(sx(v),L0,w-R0),Y=v=>clamp(sy(v),8,h-26);
+  // main plot
+  const cx=sx(x0),cy=sy(y0),yt=Y(y0+e),yb=Y(y0-e);let u='',o='';
+  u+=`<rect x="${L0}" y="${yt}" width="${w-L0-R0}" height="${yb-yt}" fill="var(--pt)" opacity=".07"/>`;
+  let Ln=M.L,ok=M.v.l;if(!ok)Ln=wd>0&&isFinite(wd)?e/wd:I;
+  if(S.se&&Ln&&Ln!==I){
+    const T=8,B=h-26,kx=Yp=>Ln===I?1.2:Math.abs(F.sy(0)-F.sy(1))?Math.abs(Yp-cy)/Math.abs(sy(0)-sy(1))/Ln*Math.abs(sx(1)-sx(0)):0;
+    const tri=Yp=>`M${cx} ${cy}L${cx-kx(Yp)} ${Yp}H${cx+kx(Yp)}Z`;
+    u+=`<path d="${tri(T)}${tri(B)}" fill="var(--li)" opacity=".2"/><path d="M${cx-kx(T)} ${T}L${cx+kx(B)} ${B}M${cx+kx(T)} ${T}L${cx-kx(B)} ${B}" stroke="var(--li)" stroke-width="2"/>`;
+  }
+  const box=(q,c,ex)=>`<rect x="${X(x0-q)}" y="${yt}" width="${X(x0+q)-X(x0-q)}" height="${yb-yt}" ${ex} stroke="var(--${c})"/>`;
+  if(d>0)u+=box(d,'pt','fill="var(--pt)" fill-opacity=".16" stroke-width="2"');
+  if(S.sx&&wd>0&&wd!==I)u+=box(wd,'un','fill="none" stroke-width="2" stroke-dasharray="6 4"');
+  let bd='',p1=0;if(d>0)for(const[a,b,c,q,pen]of F.pts){if(Math.abs(a-x0)<d){bd+=(p1&&pen?'L':'M')+c.toFixed(1)+' '+q.toFixed(1);p1=1}else p1=0}
+  o+=`<g clip-path="url(#cp)"><path d="${bd}" fill="none" stroke="var(--pt)" stroke-width="4" stroke-linejoin="round"/></g>`;
+  o+=`<path d="M${cx} ${h-26}V${cy}" stroke="var(--pt)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  if(d>0&&d!==I){const yy=yb+20<h-32?yb+18:yt-9,r=X(x0+d);if(r-cx>4)o+=`<path d="M${cx} ${yy-5}H${r}" stroke="var(--pt)" stroke-width="2"/>`+lab((cx+r)/2,yy+(yy>yb?12:-9),'δ')}
+  if(cy>8&&cy<h-26){o+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--pt)" stroke="var(--bg)" stroke-width="2"/>`;
+    if(cy-yt>18)o+=lab(L0+10,(cy+yt)/2+5,'ε','start');if(yb-cy>18)o+=lab(L0+10,(cy+yb)/2+5,'ε','start')}
+  const k=$('pf').children;k[2].innerHTML=o;
+  let ug=$('pf').querySelector('.un');if(!ug){ug=document.createElementNS('http://www.w3.org/2000/svg','g');ug.setAttribute('class','un');k[0].append(ug)}
+  ug.innerHTML=u;
+  const nx=num(x0),ne=num(e);
+  $('cf').innerHTML=(d==0?t('cf0')(nx):d===I?t('cfi')(nx,ne):t('cf')(nx,ne,num(d)))+(S.se&&Ln?ok?t("cone")(num(Ln)):Ln!==I?t('coneX')(num(Ln)):'':'');
+  $('ev').textContent='ε = '+ne;$('xv').textContent='x₀ = '+nx;
+  $('eps').value=Math.round(e/M.epsMax*200);$('eps').setAttribute('aria-valuetext',ne);
+  $('x0').value=Math.round((x0-view[0])/(view[1]-view[0])*1000);$('x0').setAttribute('aria-valuetext',nx);
+  if(S.sx)drawX(d,wd);if(S.se)drawE(d,wd);
+}
+function drawX(d,wd){
+  const el=$('px'),w=el.clientWidth,h=el.clientHeight;
+  const key=[S.eps,view,w].join();
+  if(!dc||dc.key!=key){
+    const X=new Set;for(let i=0;i<=360;i++)X.add(view[0]+(view[1]-view[0])*i/360);
+    for(const j of M.jumps){X.add(j.x);X.add(j.l);X.add(j.r)}for(const c of[M.a,M.b])if(isFinite(c)&&c>=view[0]&&c<=view[1])for(const s of[0,1e-6,1e-3])X.add(c+(c==M.a?s:-s)*(view[1]-view[0]));
+    const P=[...X].sort((a,b)=>a-b).filter(x=>{const y=M.f(x);return y===y}).map(x=>[x,M.delta(x,S.eps)]);
+    let m=0;for(const q of P)if(q[1]!==I)m=Math.max(m,q[1]);
+    dc={key,P,top:Math.min(m*1.15||1,view[1]-view[0])};
+  }
+  const A=axes(w,h,view,[0,dc.top],26,22,'x₀','δ');let c='',pen=0,inf='',px=0;
+  for(const[x,q]of dc.P){const X=A.sx(x);if(q===I){pen=0;inf+=(X-px<w/150?'L':'M')+X.toFixed(1)+' 14';px=X;continue}
+    const br=pen&&M.gaps.some(g=>g>pen&&g<x);c+=(pen&&!br?'L':'M')+X.toFixed(1)+' '+Math.max(15,A.sy(q)).toFixed(1);pen=x||1e-300}
+  const X=A.sx(S.x0),D=d===I?14:Math.max(15,A.sy(d));let s=A.s;
+  s+=`<path d="${c}" fill="none" stroke="var(--pt)" stroke-width="2.25" stroke-linejoin="round"/>`;
+  if(inf)s+=`<path d="${inf}" fill="none" stroke="var(--pt)" stroke-width="2.25" stroke-dasharray="2 5" stroke-linecap="round"/>`+lab(L0-7,18,'∞','end');
+  if(wd!==I)s+=`<path d="M${L0} ${A.sy(wd)}H${w-R0}" stroke="var(--un)" stroke-width="2.5" stroke-dasharray="6 4"/>`+(A.sy(wd)>40?lab(w-R0-4,A.sy(wd)-7,wd?'min δ = '+num(wd):'inf δ = 0','end'):lab(w-R0-4,A.sy(wd)+17,'min δ = '+num(wd),'end'));
+  s+=`<path d="M${X} ${h-26}V${D}" stroke="var(--pt)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${X}" cy="${D}" r="6" fill="var(--pt)" stroke="var(--bg)" stroke-width="2"/>`;
+  el.innerHTML=s;$('cx').innerHTML=wd===I?t('cxi'):wd?t('cx')(num(wd)):t('cx0');
+}
+let G={};
+function drawE(d,wd){
+  const el=$('pe'),w=el.clientWidth,h=el.clientHeight,em=M.epsMax,A=G=axes(w,h,[0,em],[0,M.top],26,8,'ε','δ');G.w=w;
+  const Yc=v=>clamp(A.sy(v),-50,h-26);let s=A.s+`<clipPath id="ce1"><rect x="${L0}" y="6" width="${w-L0-R0}" height="${h-30}"/></clipPath>`,q='';
+  // region where every δ works
+  let lo=0,hi=em;if(M.worst(em)===I){for(let i=0;i<40;i++){const m=(lo+hi)/2;if(M.worst(m)===I)hi=m;else lo=m}
+    q+=`<rect x="${A.sx(hi)}" y="8" width="${w-R0-A.sx(hi)}" height="${h-34}" fill="var(--un)" opacity=".1"/>`;}
+  const wf=M.worst(em)===I?lo:em;
+  const L=M.v.l?M.L:wd>0&&wd!==I?S.eps/wd:null;
+  if(L)q+=`<path d="M${A.sx(0)} ${A.sy(0)}L${A.sx(em)} ${A.sy(em/L)}" stroke="var(--li)" stroke-width="2.25" ${M.v.l?'':'stroke-dasharray="6 4"'}/>`;
+  const E=[em*1e-4,...M.plot],D=M.prof(S.x0,E);let c='',pn=0;E.forEach((e,i)=>{if(D[i]!==I){c+=(pn?'L':'M')+A.sx(e).toFixed(1)+' '+Yc(D[i]).toFixed(1);pn=1}});
+  q+=`<path d="${c}" fill="none" stroke="var(--pt)" stroke-width="1.75"/>`;
+  c='';for(let i=0;i<=200;i++){const e=wf*Math.max(i/200,1e-6),y=M.worst(e);if(y!==I)c+=(c?'L':'M')+A.sx(e).toFixed(1)+' '+Yc(y).toFixed(1)}
+  q+=`<path d="${c}" fill="none" stroke="var(--un)" stroke-width="4" stroke-linejoin="round"/>`;
+  const X=A.sx(S.eps);
+  q+=`<path d="M${X} 8V${h-26}" stroke="var(--mut)" stroke-width="1.25" stroke-dasharray="3 3"/>`;
+  s+=`<g clip-path="url(#ce1)">${q}</g>`;
+  const dot=(v,c)=>v===I||A.sy(v)<6?'':`<circle cx="${X}" cy="${A.sy(v)}" r="6" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`;
+  s+=dot(d,'pt')+dot(wd,'un');
+  if(M.worst(em)===I&&w-R0-A.sx(hi)>34)s+=lab((A.sx(hi)+w-R0)/2,h/2,w-R0-A.sx(hi)>56?'δ = ∞':'∞');
+  // key
+  const K=[['pt',t('at')],['un',t('all')]];if(L)K.push(['li','ε/L, L '+(M.v.l&&preset()?'= ':'≈ ')+num(L)]);
+  const kw=Math.max(...K.map(k=>[...k[1]].reduce((n,c)=>n+(c>'\u2e80'?14.5:7.8),0)))+34;
+  s+=`<rect x="${L0+10}" y="12" width="${kw}" height="${K.length*20+8}" rx="4" fill="var(--bg)" opacity=".92"/>`+K.map((k,i)=>`<path d="M${L0+17} ${27+i*20-1}h16" stroke="var(--${k[0]})" stroke-width="${k[0]=='un'?4:2.25}"/><text x="${L0+39}" y="${31+i*20}">${k[1]}</text>`).join('');
+  el.innerHTML=s;$("ce").innerHTML=M.L===0?t("cxi"):M.v.l?t('ce')(num(M.L)):M.v.u?t('ceN'):t('ce0');
+}
+function texts(){
+  document.documentElement.lang=lang=='zh'?'zh-Hans':lang;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('lang').innerHTML=Object.keys(NAMES).map(l=>`<option value="${l}" lang="${l}">${NAMES[l]}</option>`).join('');$('lang').value=lang;$('lang').setAttribute('aria-label',t('lang'));
+  $('chips').setAttribute('aria-label',t('chips'));$('a').setAttribute('aria-label',t('from'));$('b').setAttribute('aria-label',t('to'));
+  for(const z of['zi','zo','zr']){$(z).title=t(z);$(z).setAttribute('aria-label',t(z))}
+  $('hf').textContent=t('hf');$('play').textContent=t(playing?'pause':'play');
+  $('chips').innerHTML=P.map(p=>`<button type="button" class="m" data-p="${p.id}" aria-pressed="${p.id==S.id}">${p.n||t('step')}<small>${domTxt(p)}</small></button>`).join('');
+  const p=preset(),v=M.v,row=(k,c,ok,def)=>`<div><h3><i style="background:var(--${c})"></i>${t(k)}</h3><strong>${p?ok?k=='l'?t('Lb')(num(M.L)):t('yes'):t('no'):ok?k=='l'?t('Lq')(num(M.L,2)):t('yq'):t('nq')}</strong><p class="m">${def}</p></div>`;
+  $('vd').innerHTML=row('c','pt',v.c,t('dc'))+row('u','un',v.u,t('du'))+row('l','li',v.l,t('dl'));
+  $('why').textContent=p?p[lang]||t('w')[P.indexOf(p)]:t('own')+(M.jumps.length?t('j')(num(M.jumps[0].x)):'');
+}
+function layout(){const wide=S.se&&innerWidth>860;if(wide)$('r').append($('vd'));else $('why').before($('vd'));$('fgx').hidden=!S.sx;$('fge').hidden=!S.se;$('r').hidden=!S.se;$('g').classList.toggle('one',!S.se);$('sx').checked=S.sx;$('se').checked=S.se}
+function all(){layout();texts();drawStatic();draw()}
+function setX(x){
+  const W=view[1]-view[0];x=clamp(x,Math.max(view[0],M.a),Math.min(view[1],M.b));
+  const j=M.jumps.find(j=>Math.abs(j.x-x)<W*.008);if(j)x=j.x;
+  else if(x==M.a&&!M.la)x+=W*.002;else if(x==M.b&&!M.lb)x-=W*.002;
+  else if(!playing)x=+x.toPrecision(Math.abs(x)<1?3:4);
+  let y=M.f(x);if(y!==y){const i=clamp(M.idx(x),0,M.xs.length-1),a=M.xs[Math.max(0,i-1)],b=M.xs[i];x=Math.abs(a-x)<Math.abs(b-x)?a:b;if(x<view[0]||x>view[1])return}
+  S.x0=x;draw();
+}
+function setE(e){S.eps=clamp(e,M.epsMax/200,M.epsMax);draw()}
+function stop(){if(playing){cancelAnimationFrame(playing);playing=0}if($('play'))$('play').textContent=t('play')}
+function play(){
+  if(playing)return stop();
+  const a=Math.max(view[0],M.a),b=Math.min(view[1],M.b);let u=(S.x0-a)/(b-a);if(u>.985)u=0;let last=0,dir=1;
+  const tick=n=>{const dt=last?Math.min(60,n-last):0;last=n;u+=dir*dt/9000;if(u>=1){u=1;dir=-1}if(u<=0){u=0;dir=1}playing=requestAnimationFrame(tick);setX(a+(b-a)*u)};
+  playing=requestAnimationFrame(tick);$('play').textContent=t('pause');
+}
+function zoom(k){
+  stop();const p=preset(),W=view[1]-view[0],V=M.view;
+  if(!k)view=V.slice();
+  else{const W2=clamp(W*k,(V[1]-V[0])/64,(V[1]-V[0])*(isFinite(M.a)&&isFinite(M.b)?1:6));const r=(S.x0-view[0])/W;let l=S.x0-r*W2;
+    view=[l,l+W2];const pad=W2*.05;if(isFinite(M.a)&&view[0]<M.a-pad)view=[M.a-pad,M.a-pad+W2];if(isFinite(M.b)&&view[1]>M.b+pad&&isFinite(M.a))view=[M.b+pad-W2,M.b+pad];
+    if(k>1&&Math.abs(W2-(V[1]-V[0]))<1e-9)view=V.slice()}
+  M.build(view);dc=null;setY();
+  if(S.x0<view[0]||S.x0>view[1])S.x0=clamp(S.x0,view[0],view[1]);drawStatic();setX(S.x0);
+}
+const save=()=>{try{localStorage.setItem('lang',lang)}catch(e){}};
+const setLang=l=>{lang=l;save();$('err').textContent='';all()};
+$('lang').onchange=e=>{const l=e.target.value;if(fromHash())try{history.replaceState(null,'','#'+l)}catch(q){}setLang(l)};
+addEventListener('hashchange',()=>{const l=fromHash();if(l&&l!=lang)setLang(l)});
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b&&load({id:b.dataset.p})){all();$('chips').querySelector(`[data-p=${S.id}]`).focus()}};
+const bound=s=>{try{const v=parse(s)(NaN);return v}catch(e){return NaN}};
+$('form').onsubmit=e=>{e.preventDefault();
+  const f=$('fx').value.trim(),a=bound($('a').value),b=bound($('b').value),la=isFinite(a)?+$('la').value:0,lb=isFinite(b)?+$('lb').value:0;
+  const p=P.find(p=>p.f.replace(/\s/g,'')==f.replace(/\s/g,'')&&p.a==a&&p.b==b&&p.la==la&&p.lb==lb);
+  if(load(p?{id:p.id}:{f,a,b,la,lb}))all()};
+$('eps').oninput=e=>setE(M.epsMax*e.target.value/200);
+$('x0').oninput=e=>{stop();setX(view[0]+(view[1]-view[0])*e.target.value/1000)};
+$('play').onclick=play;
+$('zi').onclick=()=>zoom(.5);$('zo').onclick=()=>zoom(2);$('zr').onclick=()=>zoom(0);
+$('sx').onchange=e=>{S.sx=e.target.checked;all()};$('se').onchange=e=>{S.se=e.target.checked;all()};
+const drag=(el,fn)=>{const go=e=>{const r=el.getBoundingClientRect();fn((e.clientX-r.left-L0)/(r.width-L0-R0))};let on=0;
+  el.addEventListener('pointerdown',e=>{on=1;try{el.setPointerCapture(e.pointerId)}catch(q){}go(e)});el.addEventListener('pointermove',e=>on&&go(e));for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>on=0)};
+for(const i of['pf','px'])drag($(i),u=>{stop();setX(view[0]+(view[1]-view[0])*u)});
+drag($('pe'),u=>setE(M.epsMax*u));
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({lang,S:{...S,a:String(S.a),b:String(S.b)},form:[$('fx').value,$('a').value,$('b').value,$('la').value,$('lb').value]}));
+const start=d=>{
+  let ok=false;try{if(d&&d.S){lang=fromHash()||d.lang||lang;const s=d.S;S.sx=s.sx;S.se=s.se;ok=load(s.id?{id:s.id}:{f:s.f,a:+s.a,b:+s.b,la:s.la,lb:s.lb},s);
+    if(ok&&d.form)['fx','a','b','la','lb'].forEach((k,i)=>$(k).value=d.form[i])}}catch(e){}
+  if(!ok)load({id:'sqrt'});all();
+  const ro=new ResizeObserver(()=>{layout();drawStatic();draw()});ro.observe($('pf'));
+};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
