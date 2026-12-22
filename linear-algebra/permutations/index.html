@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permutation cycles</title>
+<meta name="claude:search" content="An interactive explainer that turns a permutation from two-row notation into cycle notation (Zyklenschreibweise). Create a random permutation or type one, then play, step or scrub an animation from two rows to arrows to the cycle graph to the written cycles. Drawn like a metro map with one colour per cycle. Also shows the order, sign and inverse.">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0e1116,#f4f6f8);--mute:light-dark(#59616b,#a3adb8);--line:light-dark(#d9dde2,#343b45);
+--c0:light-dark(#e6261f,#ff5a50);--c1:light-dark(#0a5cff,#5a95ff);--c2:light-dark(#f2a900,#ffc02e);--c3:light-dark(#008a4e,#2fc583);--c4:light-dark(#9b2fc9,#cf7df2);--c5:light-dark(#59616b,#a3adb8);--on:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:19px}
+p{margin:0;max-width:66ch}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:none;font-weight:700;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main>
+<style>
+.top{padding-bottom:0}.top p{margin-top:10px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.bar label{display:flex;align-items:center;gap:8px;font-weight:700}
+select,input[type=text]{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+#own{display:flex;gap:8px;flex:1 1 280px}#own input{flex:1;width:100%}
+#err{color:var(--c0);font-size:15px;margin-top:6px}#err:empty{display:none}
+#stage{display:block;width:100%;height:clamp(320px,46vh,430px);margin-top:8px}
+#stage text{font-family:Figtree,system-ui,sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
+#cap{min-height:5.2em;margin-top:14px}@media(max-width:600px){#cap{min-height:9.5em}}#cap b{font-size:21px;font-weight:800;display:block}
+.track{margin:6px 0 14px}
+#scrub{appearance:none;display:block;width:80%;margin:0 10%;height:44px;background:none;cursor:pointer}
+#scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c1) var(--f,0%),var(--line) var(--f,0%))}
+#scrub::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c1) var(--f,0%),var(--line) var(--f,0%))}
+#scrub::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+#scrub::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+#stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:-8px}
+#stops button{border:0;padding:0 2px;font-size:clamp(13px,2vw,16px);line-height:1.15;color:var(--mute);border-radius:8px;font-weight:500}
+#stops [aria-current]{color:var(--ink);font-weight:800}
+.play{justify-content:center;margin:0 0 6px}
+</style>
+<section class="band top"><div class="in">
+<h1>Permutations as cycles</h1>
+<p>A permutation σ shuffles the numbers 1 to n: every number gets exactly one image, and no image is used twice. Watch the two-row form turn into cycle notation, in German <i lang="de">Zyklenschreibweise</i>.</p>
+<div class="bar">
+<button class="main" id="rnd">Random permutation</button>
+<label>n = <select id="n"></select></label>
+<form id="own"><input type="text" id="txt" aria-label="Your own permutation: bottom row or cycles" placeholder="Your own: 3 1 2 or (1 3)(2 4)" autocomplete="off"><button>Use</button></form>
+</div><div id="err" role="alert"></div>
+<svg id="stage" role="img" aria-label="Animated permutation"></svg>
+<div class="track"><input type="range" id="scrub" min="0" max="4" step="0.01" value="0" aria-label="Position in the animation"><div id="stops"></div></div>
+<div class="bar play"><button id="prev">Back</button><button class="main" id="play">Play</button><button id="next">Next step</button></div>
+<div id="cap"></div>
+</div></section>
+
+<style>
+.blue{background:#0a48d1;color:#fff}.blue p{margin-top:8px}
+#trace{list-style:none;margin:22px 0 0;padding:0}
+#trace li{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;border-top:2px solid #ffffff59;padding:14px 0}
+#trace span{flex:1 1 220px}#trace b{font-size:22px;font-weight:800;flex:1 1 200px}#trace strong{font-size:26px;font-weight:800}
+#res{font-size:clamp(26px,4.4vw,42px);font-weight:800;line-height:1.2;border-top:6px solid #fff;padding-top:14px}
+</style>
+<section class="band blue"><div class="in">
+<h2>Doing it by hand</h2>
+<p>You don't need the picture. Take the smallest number you haven't used, follow its images until you are back at the start, close the bracket, and repeat. For the permutation above:</p>
+<ol id="trace"></ol><div id="res"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px 40px;margin-top:24px}
+.two p{margin-top:6px}.big{font-size:26px;font-weight:800;margin-top:6px;overflow-wrap:break-word;line-height:1.25}
+.gap{margin-top:56px}#ex{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+</style>
+<section class="band"><div class="in">
+<h2>One permutation, several spellings</h2>
+<div class="two">
+<div><h3>Any starting point works</h3><div class="big">(1 3 5) = (3 5 1) = (5 1 3)</div><p>A cycle has no beginning. Starting with the smallest number is only a convention. But (1 5 3) is different: it runs the other way.</p></div>
+<div><h3>Separate cycles can swap places</h3><div class="big">(1 3)(2 4) = (2 4)(1 3)</div><p>They share no numbers, so neither affects the other.</p></div>
+<div><h3>Fixed points are often left out</h3><div class="big">(1 3)(2) = (1 3)</div><p>A number that maps to itself is a cycle of length 1. If you drop it, say what n is. The identity is then written id or ().</p></div>
+</div>
+<h2 class="gap">What the cycles tell you</h2>
+<div class="two" id="facts"></div>
+<h2 class="gap">Try a special one</h2>
+<div id="ex"></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),svg=$('stage'),NS=['Two rows','Arrows','Sorted','Graph','Cycles'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let p=[4,7,2,6,3,1,5,8],t=0,playing=false,goal=4,hold=0,last=0,cyc=[],L=null; // p[i-1] = image of i
+
+const cycles=q=>{const seen=new Set,out=[];for(let i=1;i<=q.length;i++)if(!seen.has(i)){const c=[];for(let x=i;!seen.has(x);x=q[x-1]){seen.add(x);c.push(x)}out.push(c)}return out};
+const str=c=>c.map(a=>'('+a.join('\u00a0')+')').join('\u200b');
+const lerp=(a,b,u)=>a+(b-a)*u,mix=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u)],clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=u=>u<.5?4*u*u*u:1-Math.pow(2-2*u,3)/2;
+
+// Place boxes in centred rows. Returns centres and the size used.
+function flow(items,gap,rowGap,W,H){
+  const rows=[];let r=null;
+  for(const it of items){if(!r||r.w+gap+it.w>W){r={w:it.w,h:it.h,a:[it]};rows.push(r)}else{r.w+=gap+it.w;r.h=Math.max(r.h,it.h);r.a.push(it)}}
+  const h=rows.reduce((s,r)=>s+r.h,0)+rowGap*(rows.length-1);let y=(H-h)/2;const at=[];
+  for(const r of rows){let x=(W-r.w)/2;for(const it of r.a){at.push([x+it.w/2,y+r.h/2]);x+=it.w+gap}y+=r.h+rowGap}
+  return{at,h,w:Math.max(...rows.map(r=>r.w)),rows:rows.length};
+}
+
+// Keyframes: positions of the top copy A, bottom copy B, and curve handles for each arrow.
+function layout(){
+  const W=svg.clientWidth,H=svg.clientHeight,n=p.length;if(!W)return;
+  const R=clamp(W/n*.32,11,23),g=Math.min(W*.84/n,86),X=i=>W/2+(i-(n+1)/2)*g,ids=p.map((_,i)=>i+1);
+  const row=y=>ids.map(i=>[X(i),y]),y0=R*1.5,y1=Math.min(H*.31,130),loop=[[R*2.6,R*3.4],[-R*2.6,R*3.4]];
+  const straight=(A,B)=>ids.map((i,k)=>{const a=A[k],b=B[p[k]-1],d=[(b[0]-a[0])/3,(b[1]-a[1])/3];return[d,[-d[0],-d[1]]]});
+  const K=[];const key=(t,A,B,O)=>K.push({t,A,B,O:O||straight(A,B)});
+  // B is indexed by the number shown, so number x starts under its preimage.
+  const under=y=>ids.map(x=>[X(p.indexOf(x)+1),y]);
+  key(0,row(H/2-y0),under(H/2+y0));key(1,row(H/2-y1),under(H/2+y1));key(2,row(H/2-y1),row(H/2+y1));
+  const mid=row(H/2);
+  key(2.45,mid,mid,ids.map((i,k)=>{const d=(p[k]-i)*g;if(!d)return loop;const h=-Math.sign(d)*Math.min(Math.abs(d)*.6+R,H*.58);return[[d*.12,h],[-d*.12,h]]}));
+  // graph
+  let f,k,rad;for(k=2;k>.5;k-=.05){rad=c=>c.length<2?0:Math.max(R*2,R*3.1/(2*Math.sin(Math.PI/c.length)))*k;
+    f=flow(cyc.map(c=>{const s=2*rad(c)+2*R+8;return{w:s,h:c.length<2?s+R*3:s}}),R*1.6,R,W-8,H-8);if(f.h<=H-8&&f.w<=W-8)break}
+  const G=[],GO=[];cyc.forEach((c,j)=>{const r=rad(c),m=c.length,th=2*Math.PI/m,q=4/3*Math.tan(th/4)*r;
+    c.forEach((x,i)=>{const a=Math.PI/2+(i+.5)*th,b=a+th;if(m<2){G[x-1]=f.at[j];GO[x-1]=loop;return}
+      G[x-1]=[f.at[j][0]+4+r*Math.cos(a)-4,f.at[j][1]+r*Math.sin(a)];
+      GO[x-1]=[[-Math.sin(a)*q,Math.cos(a)*q],[Math.sin(b)*q,-Math.cos(b)*q]]})});
+  key(3,G,G,GO);
+  // written cycles
+  let S,F;for(S=2.1;S>=.95;S-=.05){const z=R*S;F=flow(cyc.map(c=>({w:c.length*1.75*z+1.3*z,h:3.6*z})),z*.25,0,W-4,H-4);if(F.h<=H-4&&F.w<=W-4&&F.rows<2)break}
+  if(F.rows>1||F.w>W-4)for(S=1.6;S>=.8;S-=.05){const z=R*S;F=flow(cyc.map(c=>({w:c.length*1.75*z+1.3*z,h:3.6*z})),z*.25,0,W-4,H-4);if(F.h<=H-4&&F.w<=W-4&&F.rows<=2)break}
+  const z=R*S,N=[],NO=[],par=[];cyc.forEach((c,j)=>{const[cx,cy]=F.at[j],m=c.length,y=cy-z*.4;
+    c.forEach((x,i)=>N[x-1]=[cx+(i-(m-1)/2)*1.75*z,y]);const o=m*1.75*z/2+z*.12;par.push([cx-o,cx+o,y]);
+    c.forEach((x,i)=>{const back=i===m-1,h=z*Math.min(1.5+m*.18,2.6);NO[x-1]=back?(m<2?[[z*1.5,z*2.6],[-z*1.5,z*2.6]]:[[-z*.3,h],[z*.3,h]]):[[z*.5,0],[-z*.5,0]]})});
+  key(4,N,N,NO);
+  L={W,H,R,z,g,X,K,par,n};
+}
+
+const last_=new Set,col=[];
+function draw(){
+  if(!L)return;const{W,H,R,z,K,par,n}=L;
+  let s=0;while(s<K.length-2&&t>=K[s+1].t)s++;
+  const a=K[s],b=K[s+1],raw=clamp((t-a.t)/(b.t-a.t)),u=ease(raw),fin=t>3?u:0;
+  const A=a.A.map((q,i)=>mix(q,b.A[i],u)),B=a.B.map((q,i)=>{const m=mix(q,b.B[i],u);if(s===1)m[1]+=Math.sin(Math.PI*u)*Math.min(Math.abs(q[0]-b.B[i][0])*.12,R*1.8);return m});
+  const disc=t<1?0:t<2?clamp((t-1)*2):t<3?1:1-clamp((t-3)*1.8),tint=clamp((t-2.45)/.5),r=lerp(R,z*.8,fin),fs=lerp(R*1.2,z*1.35,fin);
+  const paint=i=>`color-mix(in srgb,var(--c${col[i]}) ${(tint*100).toFixed(1)}%,var(--ink))`;
+  let h='';
+  // arrows
+  for(let i=0;i<n;i++){
+    const f=t<1?clamp((t*1.6-i/n*.6)):1;if(f<=0)continue;
+    const P=A[i],Q=B[p[i]-1],o=a.O[i].map((q,j)=>mix(q,b.O[i][j],u)),c1=[P[0]+o[0][0],P[1]+o[0][1]],c2=[Q[0]+o[1][0],Q[1]+o[1][1]];
+    const pts=[];for(let k=0;k<=70;k++){const v=k/70,w=1-v,e=[w*w*w,3*w*w*v,3*w*v*v,v*v*v];pts.push([0,1].map(d=>e[0]*P[d]+e[1]*c1[d]+e[2]*c2[d]+e[3]*Q[d]))}
+    const D=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1]);let k0=0,k1=70;
+    while(k0<70&&D(pts[k0],P)<r+2)k0++;while(k1>0&&D(pts[k1],Q)<r+3)k1--;
+    k1=Math.round(k0+(k1-k0)*f);if(k1-k0<3)continue;
+    const T=pts[k1],hd=clamp(R*.62,8,13);let kb=k1;while(kb>k0&&D(pts[kb],T)<hd)kb--;
+    const M=pts[kb],dx=T[0]-M[0],dy=T[1]-M[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*hd*.58,ny=dx/l*hd*.58;
+    const op=last_.has(i+1)?lerp(1,.45,fin):1-clamp((t-3)*1.7);if(op<=0)continue;
+    const w=lerp(3,clamp(R*.24,3.5,5.5),tint)*(1-fin*.35);
+    h+=`<g style="stroke:${paint(i)};fill:${paint(i)}" opacity="${op.toFixed(2)}"><path fill="none" stroke-width="${w.toFixed(1)}" d="M${pts.slice(k0,kb+1).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}"/><path stroke="none" d="M${T[0].toFixed(1)} ${T[1].toFixed(1)}L${(M[0]+nx).toFixed(1)} ${(M[1]+ny).toFixed(1)}L${(M[0]-nx).toFixed(1)} ${(M[1]-ny).toFixed(1)}Z"/></g>`;
+  }
+  // brackets of the two-row form
+  const bo=1-clamp((t-1)*3);
+  if(bo>0){const y1=A[0][1]-R*1.2,y2=H-y1,xl=L.X(1)-R*1.3,xr=L.X(n)+R*1.3,q=Math.min(R*1.1,18);
+    h+=`<g opacity="${bo.toFixed(2)}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><path d="M${xl} ${y1}Q${xl-q*1.6} ${H/2} ${xl} ${y2}"/><path d="M${xr} ${y1}Q${xr+q*1.6} ${H/2} ${xr} ${y2}"/></g>`;
+    if(xl>95)h+=`<text x="${xl-q-34}" y="${H/2}" font-size="${R*1.3}" fill="var(--ink)" opacity="${bo.toFixed(2)}">σ =</text>`}
+  // brackets of the cycles
+  const po=clamp((t-3.55)/.4);
+  if(po>0)par.forEach(([x1,x2,y],j)=>{const e=z*.85,q=z*.42;h+=`<g opacity="${po.toFixed(2)}" fill="none" stroke="var(--c${col[cyc[j][0]-1]})" stroke-width="${clamp(z*.17,3,6)}" stroke-linecap="round"><path d="M${x1} ${y-e}Q${x1-q*1.5} ${y} ${x1} ${y+e}"/><path d="M${x2} ${y-e}Q${x2+q*1.5} ${y} ${x2} ${y+e}"/></g>`});
+  // numbers
+  const node=(q,i)=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${R}" style="fill:${paint(i)}" opacity="${disc.toFixed(2)}"/><text x="${q[0].toFixed(1)}" y="${(q[1]+fs*.03).toFixed(1)}" font-size="${fs.toFixed(1)}" style="fill:color-mix(in srgb,var(--on) ${(disc*100).toFixed(0)}%,var(--ink))">${i+1}</text>`;
+  if(t<2.45)B.forEach((q,i)=>h+=node(q,i));A.forEach((q,i)=>h+=node(q,i));
+  svg.innerHTML=h;ui();
+}
+
+let shown='';
+function ui(){
+  const s=clamp(Math.ceil(t-.03),0,4);$('scrub').value=t;$('scrub').style.setProperty('--f',t*25+'%');
+  $('play').textContent=playing?'Pause':t>=4?'Replay':'Play';$('prev').disabled=t<=0;$('next').disabled=t>=4;
+  const id=s+p.join();if(id===shown)return;shown=id;
+  [...$('stops').children].forEach((b,i)=>i===s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  $('scrub').setAttribute('aria-valuetext',NS[s]);
+  const m=cyc.length,big=cyc.find(c=>c.length>1),fx=cyc.filter(c=>c.length<2).length;
+  $('cap').innerHTML=[
+   ['Each number stands above its image',`The top row lists 1 to ${p.length}. Below each number is where σ sends it, so here σ(1) = ${p[0]} and σ(2) = ${p[1]}.`],
+   ['Draw an arrow from every number to its image','The arrows carry all the information. From here on, the order of the bottom row no longer matters.'],
+   ['Sort the bottom row and keep the arrows attached','Every number now stands above its own copy. One arrow leaves it at the top, and one arrives at the bottom.'],
+   ['Merge the two copies and the arrows close into loops',`With one arrow in and one out at every number, each path must return to its start. This permutation has ${m} ${m>1?'cycles':'cycle'}${fx?`, ${fx===m?'all':fx} of them just ${fx>1?'numbers that map to themselves':'a number that maps to itself'}`:''}.`],
+   ['Cut each loop open and write it in a line',big?`Read left to right: ${str([big])} means ${[...big,big[0]].join(' → ')}. The closing bracket stands for the arrow back to the start.`:'Every number maps to itself, so every cycle has length 1. This is the identity.']
+  ][s].map((x,i)=>i?`<p>${x}</p>`:`<b>${x}</b>`).join('');
+}
+
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function set(q,at=0){
+  p=q;cyc=cycles(p);last_.clear();let j=0;cyc.forEach(c=>{last_.add(c[c.length-1]);const k=c.length<2?5:j++%5;c.forEach(x=>col[x-1]=k)});
+  t=at;$('n').value=p.length;$('err').textContent='';svg.setAttribute('aria-label',`Permutation with bottom row ${p.join(' ')}, in cycles ${str(cyc)}`);
+  $('trace').innerHTML=cyc.map((c,i)=>`<li><span>${i?`Smallest unused number: ${c[0]}`:'Start with 1'}${c.length<2?', which stays put':''}</span><b>${[...c,c[0]].join(' → ')}</b><strong>(${c.join(' ')})</strong></li>`).join('');
+  $('res').textContent='σ = '+str(cyc);
+  const ls=cyc.map(c=>c.length),ord=ls.reduce((a,b)=>a*b/gcd(a,b),1),sw=p.length-cyc.length;
+  const inv=cyc.map(c=>[c[0],...c.slice(1).reverse()]);
+  $('facts').innerHTML=[
+   ['Order',ord,`Applying σ ${ord} ${ord>1?'times':'time'} brings every number home for the first time. It is the least common multiple of the cycle lengths ${[...ls].sort((a,b)=>b-a).join(', ')}.`],
+   ['Sign',sw%2?'−1 (odd)':'+1 (even)',`A cycle of length k is a product of k − 1 swaps. Here that is n minus the number of cycles: ${p.length} − ${cyc.length} = ${sw}.`],
+   ['Inverse','σ⁻¹ = '+str(inv),'Turn every arrow around, which means reading each cycle backwards.']
+  ].map(f=>`<div><h3>${f[0]}</h3><div class="big">${f[1]}</div><p>${f[2]}</p></div>`).join('');
+  layout();draw();
+}
+
+// playback: goal is the stop to run to, with a short rest at each stop on the way
+function tick(now){
+  if(!playing)return;const dt=Math.min(now-last,60);last=now;
+  if(hold>0){hold-=dt}else{
+    const s=Math.floor(t+1e-6),dur=[1700,2000,3800,2400][s]||2000,e=Math.min(t+dt/dur,s+1);
+    if(calm.matches){t=s+1}else t=e;
+    if(t>=s+1-1e-6){t=s+1;hold=calm.matches?2600:1500}
+    if(t>=goal){t=goal;playing=false}
+    draw();
+  }
+  if(playing)requestAnimationFrame(tick);else ui();
+}
+function run(to,wait=0){goal=to;hold=wait;if(!playing){playing=true;last=performance.now();requestAnimationFrame(tick)}ui()}
+function stop(){playing=false;ui()}
+function show(q){stop();set(q);requestAnimationFrame(()=>run(4,1300))}
+
+function random(n){let q;do{q=Array.from({length:n},(_,i)=>i+1);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}}while(n>2&&(q.join()===p.join()||q.every((x,i)=>x===i+1)));return q}
+function parse(s){
+  s=s.trim();const bad=m=>{throw Error(m)},nums=x=>{x=x.trim();return(/[\s,;]/.test(x)?x.split(/[\s,;]+/).filter(Boolean):[...x]).map(v=>/^\d+$/.test(v)?+v:bad('Use only numbers, spaces and brackets.'))};
+  if(!s)bad('Type a bottom row like 3 1 2, or cycles like (1 3)(2 4).');
+  if(s.includes('(')){
+    if(s.replace(/\([^()]*\)/g,'').trim())bad('Check the brackets: cycles look like (1 3)(2 4).');
+    const cs=[...s.matchAll(/\(([^()]*)\)/g)].map(m=>/^\s*\d+\s*$/.test(m[1])&&+m[1]<=10?[+m[1]]:nums(m[1])),all=cs.flat(),n=Math.max(2,+$('n').value,...all);
+    if(n>10||all.includes(0))bad('Use the numbers 1 to 10.');if(new Set(all).size<all.length)bad('Each number may appear only once across all cycles.');
+    const q=Array.from({length:n},(_,i)=>i+1);cs.forEach(c=>c.forEach((x,i)=>q[x-1]=c[(i+1)%c.length]));return q}
+  const q=nums(s),n=q.length;if(n<2||n>10)bad('Use between 2 and 10 numbers.');
+  for(let i=1;i<=n;i++)if(!q.includes(i))bad(`The bottom row needs each number from 1 to ${n} exactly once. ${i} is missing.`);return q}
+
+$('n').innerHTML=Array.from({length:9},(_,i)=>`<option>${i+2}</option>`).join('');
+$('stops').innerHTML=NS.map(x=>`<button>${x}</button>`).join('');
+$('rnd').onclick=()=>show(random(+$('n').value));$('n').onchange=()=>show(random(+$('n').value));
+$('own').onsubmit=e=>{e.preventDefault();try{show(parse($('txt').value))}catch(x){$('err').textContent=x.message}};
+$('scrub').oninput=e=>{const v=+e.target.value;playing=false;t=Math.abs(v-Math.round(v))<.04?Math.round(v):v;draw()};
+[...$('stops').children].forEach((b,i)=>b.onclick=()=>{if(i>t&&i-t<=1)return run(i);playing=false;t=i;draw()});
+$('prev').onclick=()=>{playing=false;t=Math.max(0,Math.ceil(t-1e-6)-1);draw()};
+$('next').onclick=()=>run(playing&&hold<=0?Math.min(4,Math.floor(t)+1):Math.min(4,Math.floor(t+1e-6)+1));
+$('play').onclick=()=>{if(playing)return stop();if(t>=4){t=0;draw()}run(4,t?0:500)};
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i+1)),EX=[['Identity',n=>seq(n,i=>i)],['Swap 1 and 2',n=>seq(n,i=>i<3?3-i:i)],['One big cycle',n=>seq(n,i=>i%n+1)],['Reverse the order',n=>seq(n,i=>n+1-i)]];
+$('ex').innerHTML=EX.map(e=>`<button>${e[0]}</button>`).join('');
+[...$('ex').children].forEach((b,i)=>b.onclick=()=>{show(EX[i][1](+$('n').value));svg.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})});
+const ro=new ResizeObserver(()=>{layout();draw()});ro.observe(svg);
+const start=d=>{if(Array.isArray(d?.p)){set(d.p,d.t);$('txt').value=d.x||''}else show(p)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({p,t,x:$('txt').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

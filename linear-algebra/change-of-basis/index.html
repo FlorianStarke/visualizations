@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change of basis diagrams</title>
+<meta name="claude:search" content="Interactive maths page in English and German with commutative diagrams for representation matrices: one linear map, change of basis, the transition formula, endomorphisms and diagonalisation, composition, and the derivative of polynomials. Vector spaces stand in the top row, coordinates in the bottom row. The reader moves or clicks through the spaces to choose a path, reads off the product and sees how it simplifies. Also: kommutative Diagramme, Basiswechsel, Darstellungsmatrix, Transformationsformel.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141f);--ink:light-dark(#14162a,#eceefa);--mut:light-dark(#565a72,#a5a9c4);--rule:light-dark(#c9cee6,#363b56);--grid:light-dark(#e4e8f8,#22263a);--band:light-dark(#1c2fa8,#1a2468);
+--b0:light-dark(#2440d8,#7088ff);--b1:light-dark(#c8231f,#f0625f);--b2:light-dark(#8a3fb0,#c58ae6);--p0:light-dark(#12a58a,#22b592);--p1:light-dark(#e09a10,#c98f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.m{font-family:"STIX Two Text",Cambria,Georgia,"Times New Roman",serif}
+h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:600}
+h2{margin:0;font-size:20px;line-height:1.25;font-weight:600}
+p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--p0);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+.b{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:none;font-weight:600}
+.b:hover:enabled{border-color:var(--ink)}.b:disabled{opacity:.45;cursor:default}
+.x{font-size:.68em;font-weight:600;vertical-align:-.35em;line-height:0}.x0{color:var(--b0)}.x1{color:var(--b1)}.x2{color:var(--b2)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding-block:20px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#lang{flex:none;height:44px;padding:0 10px;border:0;border-radius:6px;background:#fff;color:#14162a;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{min-height:44px;padding:4px 14px;border:1px solid #ffffff70;border-radius:6px;background:none;color:#fff}
+.chips [aria-pressed=true]{background:#fff;color:#1c2fa8;border-color:#fff;font-weight:600}
+#why{margin-top:14px;max-width:85ch;color:#e6eaff;font-size:17px}
+header :focus-visible{outline-color:#fff}
+</style>
+<header><div class="w">
+<div class="top"><h1 data-i="title">Change of basis diagrams</h1><select id="lang" aria-label="Language / Sprache"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select></div>
+<div class="chips" id="chips"></div><p id="why"></p>
+</div></header>
+<style>
+main{padding-block:20px 28px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px 36px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.bar label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.bar input{width:20px;height:20px;margin:0;accent-color:var(--p0)}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin-block:12px 16px}.add div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.add .b{padding:0 11px;font-size:15px}
+#dg{overflow-x:auto}
+#d{display:block;margin:auto;user-select:none;-webkit-user-select:none;font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+#d .m{font-size:18px}#d .big{font-size:27px}#d .hl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+#d [data-n]{cursor:pointer;touch-action:none}#d .dr{cursor:grab}
+#d :focus{outline:none}
+#d .fr{fill:transparent}#d [data-n]:hover .fr{fill:var(--grid)}#d [data-n]:focus-visible .fr{stroke:var(--p0);stroke-width:4}
+#cap{color:var(--mut);min-height:3em;margin-top:4px;text-align:center}#cap b{color:var(--ink)}
+#pn h2{margin-top:22px}#pn h2:first-child{margin-top:8px}
+.path{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--p1);border-radius:8px;padding:8px 8px 8px 14px;margin-top:8px;min-height:60px}
+.path .m,.s .m{font-size:22px;line-height:1.6}.path small{font-size:16px;color:var(--mut)}
+.path .b{width:44px;padding:0;flex:none;font-size:18px}
+.s{display:flex;width:100%;gap:10px;align-items:center;text-align:start;border:2px dashed var(--rule);border-radius:8px;background:none;padding:6px 14px;margin-top:8px;min-height:52px}
+.s:hover{border-color:var(--mut)}.s[aria-pressed=true]{border-color:var(--p0)}
+.eqr{display:flex;flex-wrap:wrap;gap:8px 7px;align-items:center;margin-top:8px;font-size:18px}
+#pn .n{margin-top:8px;font-size:20px;line-height:1.6}
+.mat{display:inline-grid;gap:0 11px;padding:1px 7px;border:solid var(--ink);border-width:0 1.6px;border-radius:9px;text-align:center;line-height:1.35;font-variant-numeric:tabular-nums}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="w">
+<section>
+<div class="bar"><button class="b" id="play"></button><label><input type="checkbox" id="onum"><span data-i="onum"></span></label><label><input type="checkbox" id="opic"><span data-i="opic"></span></label></div>
+<div class="add"><div><span data-i="left"></span><button class="b" id="tb" data-i="basis2"></button><button class="b" id="tx" data-i="rem"></button></div><div><span data-i="right"></span><button class="b" id="bb" data-i="basis2"></button><button class="b" id="bm" data-i="map2"></button><button class="b" id="bx" data-i="rem"></button></div></div>
+<div id="dg"><svg id="d" role="group"></svg></div>
+<p id="cap" aria-live="polite"></p>
+</section>
+<section id="pn" aria-live="polite"></section>
+</main>
+<style>
+.ed{border-top:1px solid var(--rule);padding-block:20px 40px}
+.ed .hd{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+#ed{display:flex;flex-wrap:wrap;gap:22px 40px;margin-top:14px;align-items:start}
+#ed h3{margin:0 0 6px;font-size:18px;font-weight:600}
+#ed .g{display:inline-grid;gap:5px;align-items:center;justify-items:center}
+#ed .g span{font-size:16px;color:var(--mut)}
+#ed input,#ed select{width:58px;height:44px;text-align:center;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:17px}
+#ed input[aria-invalid=true]{border:2px solid var(--b1)}
+#err{color:var(--b1);font-weight:600;min-height:1.5em;margin-top:12px}
+</style>
+<section class="ed"><div class="w"><div class="hd"><div><h2 data-i="vals"></h2><p data-i="valp" style="color:var(--mut)"></p></div><button class="b" id="rs" data-i="reset"></button></div><div id="ed"></div><p id="err" role="alert"></p></div></section>
+<script>
+{
+/* ---------- Words ---------- */
+const TX={
+en:{title:'Change of basis diagrams',play:'Play',stop:'Stop',onum:'Vectors and matrices',opic:'Pictures',basis2:'+ Change of basis',map2:'+ Another map',rem:'Remove',left:'Left:',right:'Right:',reset:'Reset example',vals:'Change the values',
+valp:'Fractions such as 1/2 are allowed. Vectors and maps are given in the standard basis.',valq:'Fractions such as 1/2 are allowed. Each column lists the coefficients of 1, x and x².',
+path:'Your path',simp:'Simplified',eq:'The same map, along another path',undo:'Remove last step',empty:'now choose the next space',showp:'Show in the diagram',idd:'The path returns to its start, so it is the identity.',
+hint:'Hold a space and move along the path you want, or click the spaces one after the other.',num:'In numbers',vec:'With the vector',end:'The path ends at',noinv:'This map is not invertible, so you cannot go against its arrow.',
+basis:'Basis',map:'Map',vector:'Vector',dim:'Dimension',dep:n=>`The vectors of ${n} are linearly dependent, so they are not a basis.`,bad:'Please enter a number, for example 2, −1 or 1/2.',
+node:n=>`${n}. Add to the path.`,
+ex:{map:['One linear map','Apply f first and then take coordinates, or take coordinates first and then multiply by the matrix. The result is the same.'],
+change:['Change of basis','The vector stays the same, so the arrow in the top row is the identity. In the bottom row, its matrix turns old coordinates into new ones.'],
+transition:['Transition formula','From B′ to B, then apply f, then from C to C′. In the top row only f remains, so in the bottom row the three matrices combine into one.'],
+endo:['Same space, V = W','For f: V → V, start and end with the same new basis B′. Here B′ consists of eigenvectors of f, so the simplified matrix is diagonal.'],
+compose:['Composition','The matrix of g∘f is the product of the two matrices. The basis in the middle has to match.'],
+poly:['Derivative','Here the vectors are polynomials and f is the derivative. Coordinates turn a polynomial into a column and the derivative into a matrix.']}},
+de:{title:'Diagramme zum Basiswechsel',play:'Abspielen',stop:'Stopp',onum:'Vektoren und Matrizen',opic:'Bilder',basis2:'+ Basiswechsel',map2:'+ Weitere Abbildung',rem:'Entfernen',left:'Links:',right:'Rechts:',reset:'Beispiel zurücksetzen',vals:'Werte ändern',
+valp:'Brüche wie 1/2 sind erlaubt. Vektoren und Abbildungen sind in der Standardbasis angegeben.',valq:'Brüche wie 1/2 sind erlaubt. Jede Spalte enthält die Koeffizienten von 1, x und x².',
+path:'Der gewählte Weg',simp:'Vereinfacht',eq:'Dieselbe Abbildung auf einem anderen Weg',undo:'Letzten Schritt entfernen',empty:'jetzt den nächsten Raum wählen',showp:'Im Diagramm zeigen',idd:'Der Weg führt zum Start zurück, ist also die Identität.',
+hint:'Einen Raum gedrückt halten und den gewünschten Weg entlangziehen, oder die Räume nacheinander anklicken.',num:'In Zahlen',vec:'Mit dem Vektor',end:'Der Weg endet bei',noinv:'Diese Abbildung ist nicht invertierbar. Gegen ihren Pfeil kann man nicht gehen.',
+basis:'Basis',map:'Abbildung',vector:'Vektor',dim:'Dimension',dep:n=>`Die Vektoren von ${n} sind linear abhängig, also keine Basis.`,bad:'Bitte eine Zahl eingeben, zum Beispiel 2, −1 oder 1/2.',
+node:n=>`${n}. Zum Weg hinzufügen.`,
+ex:{map:['Eine lineare Abbildung','Erst f anwenden und dann Koordinaten bilden, oder erst Koordinaten bilden und dann mit der Matrix multiplizieren. Das Ergebnis ist dasselbe.'],
+change:['Basiswechsel','Der Vektor bleibt gleich, deshalb steht oben die Identität. Unten macht ihre Matrix aus den alten Koordinaten die neuen.'],
+transition:['Transformationsformel','Von B′ nach B wechseln, f anwenden, von C nach C′ wechseln. Oben bleibt nur f übrig, also werden unten die drei Matrizen zu einer.'],
+endo:['Gleicher Raum, V = W','Bei f: V → V beginnt und endet man mit derselben neuen Basis B′. Hier besteht B′ aus Eigenvektoren von f, deshalb ist die vereinfachte Matrix diagonal.'],
+compose:['Verkettung','Die Matrix von g∘f ist das Produkt der beiden Matrizen. Die Basis in der Mitte muss dabei übereinstimmen.'],
+poly:['Ableitung','Hier sind die Vektoren Polynome, und f ist die Ableitung. Koordinaten machen aus einem Polynom eine Spalte und aus der Ableitung eine Matrix.']}}};
+/* ---------- Matrices (lists of rows) ---------- */
+const mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s+a*B[k][j],0)));
+const app=(A,x)=>A.map(r=>r.reduce((s,a,k)=>s+a*x[k],0));
+const eye=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(i==j)));
+function inv(A){const n=A.length;if(n!=A[0].length)return null;const M=A.map((r,i)=>[...r,...eye(n)[i]]),big=Math.max(...A.flat().map(Math.abs));
+  for(let c=0;c<n;c++){let p=c;for(let r=c;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<=1e-9*big)return null;[M[c],M[p]]=[M[p],M[c]];
+    const d=M[c][c];M[c]=M[c].map(v=>v/d);for(let r=0;r<n;r++)if(r!=c){const f=M[r][c];M[r]=M[r].map((v,k)=>v-f*M[c][k])}}
+  return M.map(r=>r.slice(n))}
+
+/* ---------- Examples ----------
+   sp: spaces, each a list of bases (columns are the basis vectors). F: maps.
+   rows: [space, basis] from left to right (one column of the diagram each). links: what leads to the next one, a map number or 'id'. p: path of nodes, a = space, k = coordinates. */
+const D=d=>Array.from({length:d-1},(_,i)=>Array.from({length:d},(_,j)=>j==i+1?j:0)); // derivative on polynomials
+const EX={
+map:{o:1,v:[3,2],sp:[[[[2,1],[1,1]]],[[[1,0],[1,1]]]],F:[[[1,-1],[1,1]]],rows:[[0,0],[1,0]],links:[0],p:['a0','k0','k1']},
+change:{o:1,v:[2,4],sp:[[[[2,0],[1,1]],[[1,-1],[1,1]]]],F:[],rows:[[0,0],[0,1]],links:['id'],p:['a0','k0','k1']},
+transition:{o:1,v:[2,1,1],sp:[[[[1,1,0],[0,1,0],[0,0,1]],[[1,0,0],[1,1,0],[0,1,1]]],[[[1,1],[0,1]],[[1,0],[1,1]]]],F:[[[1,0,1],[0,1,1]]],rows:[[0,1],[0,0],[1,0],[1,1]],links:['id',0,'id'],p:['k0','k1','k2','k3']},
+endo:{o:1,v:[3,1],sp:[[[[1,0],[0,1]],[[1,-1],[1,1]]]],F:[[[2,1],[1,2]]],rows:[[0,1],[0,0],[0,0],[0,1]],links:['id',0,'id'],p:['k0','k1','k2','k3']},
+compose:{o:0,v:[2,1],sp:[[[[1,1],[0,1]]],[[[1,-1],[1,0]]],[[[1,1],[0,1]]]],F:[[[1,-1],[1,1]],[[1,1],[0,1]]],rows:[[0,0],[1,0],[2,0]],links:[0,1],p:['k0','k1','k2']},
+poly:{o:1,v:[1,-2,1],poly:1,pic:1,sp:[[eye(3)],[eye(2)]],F:[D(3)],rows:[[0,0],[1,0]],links:[0],p:['a0','k0','k1']}};
+const MORE={1:[[[1]],[[2]],[[-1]]],2:[[[1,1],[0,1]],[[1,-1],[1,1]],[[2,1],[1,1]],[[0,-1],[1,0]]],3:[[[1,-1,1],[0,1,-2],[0,0,1]],[[1,0,0],[1,1,0],[0,1,1]],[[1,1,0],[0,1,0],[0,0,1]],[[1,0,1],[0,1,0],[0,0,1]]]};
+const $=i=>document.getElementById(i),same=(a,b)=>JSON.stringify(a)==JSON.stringify(b),copy=o=>JSON.parse(JSON.stringify(o));
+let lang=(navigator.language||'').startsWith('de')?'de':'en';try{const l=localStorage.getItem('lang');if(l)lang=l=='de'?'de':'en'}catch(e){}
+const t=k=>TX[lang][k];
+let S,X,LY,note='',run=null,frozen=null,shownW=0;
+/* ---------- Names ---------- */
+const spName=s=>'UVWXYZ'[S.o+s],baName=(s,b)=>'ABCDEF'[S.o+s]+'′'.repeat(b),maName=m=>'fghk'[m];
+const row=k=>+k.slice(1),isK=k=>k[0]=='k',basis=i=>S.sp[S.rows[i][0]][S.rows[i][1]],dim=i=>basis(i).length;
+const ix=i=>({x:baName(...S.rows[i]),c:S.rows[i][1]}); // coloured index
+const vecName=i=>{let s='uv'[S.o];for(let k=0;k<i;k++)if(S.links[k]!='id')s=maName(S.links[k])+'('+s+')';return s};
+const SUP='⁰¹²³';
+/* ---------- Steps between nodes. A step may jump over several columns. ---------- */
+const link=q=>S.links[q]=='id'?eye(dim(q)):S.F[S.links[q]];
+function stepMat(u,v){const i=row(u),k=row(v);
+  if(i==k)return isK(v)?inv(basis(i)):basis(i);
+  let F=eye(dim(Math.min(i,k)));for(let q=Math.min(i,k);q<Math.max(i,k);q++)F=mul(link(q),F);
+  if(i>k)F=inv(F);if(!F)return null;return isK(u)?mul(inv(basis(k)),mul(F,basis(i))):F}
+function stepWord(u,v){const i=row(u),k=row(v);
+  if(i==k)return['Φ',ix(i),isK(v)?'':'⁻¹'];
+  const q=S.links.slice(Math.min(i,k),Math.max(i,k)).filter(l=>l!='id').map(maName).reverse(),n=q.length?i<k?q.join('∘'):(q.length>1?`(${q.join('∘')})`:q[0])+'⁻¹':'id';
+  return isK(u)?[ix(k),`[${n}]`,ix(i)]:[n]}
+const matStep=(u,v)=>isK(u)&&isK(v);
+const steps=p=>p.slice(1).map((v,q)=>[p[q],v]);
+const value=k=>isK(k)?[ix(row(k)),`[${vecName(row(k))}]`]:[vecName(row(k))];
+const nums=k=>isK(k)?app(inv(basis(row(k))),X[row(k)]):X[row(k)];
+function compute(){X=[S.v];S.links.forEach((_,q)=>X.push(app(link(q),X[q])))}
+// The same map along the shortest ways: through the spaces, or through the coordinates
+function simpler(p){const s=p[0],e=p.at(-1),i=row(s),k=row(e);if(p.length<2||s==e)return[];
+  const way=c=>[s,c+i,c+k,e].filter((n,q,a)=>!q||n!=a[q-1]),out=[];
+  for(const w of[way('k'),way('a')])if(!same(w,p)&&!out.some(o=>same(o,w)))out.push(w);
+  return out.sort((a,b)=>a.length-b.length)}
+const html=W=>W.map(p=>typeof p=='string'?p.replace(/[a-z]+/g,s=>s=='id'?s:`<i>${s}</i>`):`<span class="x x${p.c}">${p.x}</span>`).join('');
+const svgT=W=>{let dn=0;return W.filter(p=>p).map(p=>{const s=typeof p=='string',dy=s?-dn:4.5;dn=s?0:4.5;return`<tspan dy="${dy}" ${s?'':`font-size="13" font-weight="600" fill="var(--b${p.c})"`}>${s?p:p.x}</tspan>`}).join('')};
+const plain=W=>W.map(p=>typeof p=='string'?p:p.x).join('');
+function num(v){if(Math.abs(v)<1e-9)return'0';for(let q=1;q<=60;q++){const p=Math.round(v*q);if(Math.abs(p/q-v)<1e-9*Math.max(1,Math.abs(v)))return(p<0?'−':'')+Math.abs(p)+(q>1?'/'+q:'')}
+  const s=v.toFixed(2);return(lang=='de'?s.replace('.',','):s).replace('-','−')}
+const matH=M=>`<span class="mat m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(v=>`<span>${num(v)}</span>`).join('')}</span>`;
+const colv=x=>x.map(v=>[v]);
+function polyT(c){let s='';c.forEach((a,k)=>{if(Math.abs(a)<1e-9)return;const m=num(Math.abs(a)),b=k?'x'+(k>1?SUP[k]:''):'';s+=(s?a<0?' − ':' + ':a<0?'−':'')+(m=='1'&&k?'':m.includes('/')&&k?'('+m+')':m)+b});return s||'0'}
+
+function expr(p,own){let q=steps(p).filter(([u,v])=>own||isK(u)||isK(v)||plain(stepWord(u,v))!='id');if(!q.length)q=steps(p).slice(0,1);q.reverse();
+  return q.map(([u,v],n)=>(n?matStep(u,v)&&matStep(...q[n-1])?' · ':' ∘ ':'')+`<span style="white-space:nowrap">${html(stepWord(u,v))}</span>`).join('')}
+const total=p=>steps(p).reduce((M,s)=>mul(stepMat(...s),M),eye(dim(row(p[0]))));
+/* ---------- Drawing ---------- */
+const NICE=[2,3,4,5,6,8,10,12,16,20,30,50,80,120,200,500,1000,5000,1e5];
+const range=vs=>{const m=1.18*Math.max(...vs.flat().map(Math.abs));return NICE.find(r=>r>=m)||m};
+const c2=(M,j)=>[M[0][j],M[1][j]];
+
+function arrow(x,y,c,w,R){const l=Math.hypot(x,y);if(l<1e-6)return`<circle r="${R*.035}" fill="${c}"/>`;const h=Math.min(l*.5,R*.17),u=x/l,v=y/l,q=h*.42;
+  return`<path d="M0 0L${x-u*h*.8} ${-(y-v*h*.8)}" stroke="${c}" stroke-width="${w}"/><path d="M${x} ${-y}L${x-u*h-v*q} ${-(y-v*h+u*q)}L${x-u*h+v*q} ${-(y-v*h-u*q)}Z" fill="${c}"/>`}
+function lines(B,c,R,px){const a=c2(B,0),b=c2(B,1),A=Math.abs(a[0]*b[1]-a[1]*b[0]);let s='';
+  for(const[u,v]of[[a,b],[b,a]]){const l=Math.hypot(...u),n=Math.ceil(1.5*R*l/A),k=3*R/l;if(n>26)continue;for(let i=-n;i<=n;i++)s+=`M${v[0]*i-u[0]*k} ${-(v[1]*i-u[1]*k)}L${v[0]*i+u[0]*k} ${-(v[1]*i+u[1]*k)}`}
+  return`<path d="${s}" stroke="${c}" stroke-width="${px}" opacity=".3"/>`}
+// picture: grid B in colour c, basis arrows, vector x
+function plot(R,s,gB,gc,arrows,x,dim){const px=2*R/s;
+  return`<path d="M${-R} 0H${R}M0 ${-R}V${R}" stroke="var(--mut)" stroke-width="${px*.8}" opacity=".7"/>`+lines(gB,gc,R,px)+arrows.map(([v,c,k])=>arrow(...v,c,px*k,R)).join('')+`<g ${dim?'opacity=".12"':''}>${arrow(...x,'var(--ink)',px*2.8,R)}</g>`}
+function matS(M,cx,cy){const r=M.length,cw=M[0].map((_,j)=>Math.max(...M.map(q=>num(q[j]).length))*8.2+10),w=cw.reduce((a,b)=>a+b,0),h=r*19;let s='',x=cx-w/2;
+  M[0].forEach((_,j)=>{M.forEach((q,i)=>s+=`<text class="hl" x="${x+cw[j]/2}" y="${cy-h/2+i*19+15}" text-anchor="middle">${num(q[j])}</text>`);x+=cw[j]});
+  const b=(X,q)=>`M${X+q*4} ${cy-h/2}Q${X-q*4} ${cy} ${X+q*4} ${cy+h/2}`;
+  return{w:w+8,h,s:`<g>${s}<path d="${b(cx-w/2-2,1)}${b(cx+w/2+2,-1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/></g>`}}
+
+const pen=document.createElement('canvas').getContext('2d');
+const wide=W=>W.reduce((a,p)=>{const z=typeof p=='string';pen.font=(z?'18px':'600 13px')+' "STIX Two Text",Cambria,Georgia,"Times New Roman",serif';return a+pen.measureText(z?p:p.x).width},0);
+
+const spaceT=k=>{const s=S.rows[row(k)][0];if(!isK(k))return spName(s);if(!S.num)return'ℝ<tspan dy="-8" font-size="17" font-style="italic">'+'nmkl'[s]+'</tspan>';const d=dim(row(k));return'ℝ'+(d>1?SUP[d]:'')};
+// is there a picture for this node?
+const pict=k=>S.pic&&(S.poly&&!isK(k)?'poly':'flat');
+// How a space of dimension 1, 2 or 3 is drawn on the page: columns are the images of the axes (3: seen at an angle)
+const PROJ=[,[[1],[0]],[[1,0],[0,1]],[[1,.52,0],[0,.38,1]]];
+const see=x=>app(PROJ[x.length],x);
+// Basis vectors, vector x and, in space, the way to x along the basis vectors
+function scene(R,s,B,c,x,hide){const d=x.length,px=2*R/s,P=mul(PROJ[d],B),A=x.map((_,j)=>[c2(P,j),c,2.4]),v=see(x);
+  if(d==2)return plot(R,s,B,c,A,x,hide);
+  const X=x.map((_,j)=>c2(PROJ[d],j).map(q=>q*3*R)),ax=X.map(q=>`M${-q[0]} ${q[1]}L${q[0]} ${-q[1]}`).join('');let g='';
+  if(d==1){const b=Math.abs(B[0][0]),n=Math.floor(R/b);if(n<27)for(let i=-n;i<=n;i++)g+=`M${i*b} ${-R*.07}V${R*.07}`}
+  else if(!hide){const k=app(inv(B),x);let p=[0,0];g='M0 0';k.forEach((q,j)=>{p=[p[0]+q*P[0][j],p[1]+q*P[1][j]];g+=`L${p[0]} ${-p[1]}`})}
+  return`<path d="${ax}" stroke="var(--mut)" stroke-width="${px*.8}" opacity=".7"/><path d="${g}" fill="none" stroke="${c}" stroke-width="${px*1.5}" ${d>2?`stroke-dasharray="${px*4} ${px*3}"`:''} opacity=".65"/>`+A.map(([q,e,k])=>arrow(...q,e,px*k,R)).join('')+`<g ${hide?'opacity=".12"':''}>${arrow(...v,'var(--ink)',px*2.8,R)}</g>`}
+function layout(){ // vector spaces in the top row, coordinates in the bottom row
+  const W=$('dg').clientWidth,n=S.rows.length,sh=steps(simpler(S.p)[S.show]||[]),arc=c=>sh.some(([u,v])=>u[0]==c&&v[0]==c&&Math.abs(row(u)-row(v))>1);
+  for(const[full,s]of[...S.pic?[[1,124],[1,100],[0,100],[0,76]]:[[1,0],[0,0]],[0,S.pic?60:0]]){
+    const N={},H=S.num?{a:18,k:18}:{a:0,k:0};let need=0,vw=0,mw=0,nw=0;
+    S.rows.forEach((_,i)=>{for(const c of'ak'){const k=c+i,pc=pict(k),h=pc?s/2:null,W_=value(k),pl=S.poly&&c=='a'&&S.num&&full;
+      const m=S.num&&full&&!pl?matS(colv(nums(k)),0,0):null,w=!S.num?0:(wide(W_)+(m?m.w+24:pl?wide([' = '+polyT(nums(k))]):0))*(full?1:.89);
+      N[k]={pc,hx:h||24,hy:h||20,w,m,poly:pl};vw=Math.max(vw,w);if(m)H[c]=Math.max(H[c],m.h)}
+      if(i)for(const c of'ak'){const u=c+(i-1),v=c+i;nw=Math.max(nw,wide(stepWord(u,v)));if(S.num&&full&&c=='k')mw=Math.max(mw,matS(stepMat(u,v),0,0).w)}});
+    const big=S.pic?s/2:24;need=Math.max(vw+18,S.pic?2*big+Math.max(mw,nw)+18:full?Math.max(nw+2*big+34,mw+56):nw+16);
+    const side=Math.max(vw/2,big)+8,fit=(W-2*side)/(n-1);
+    if(need>fit&&!lastTry(s,full,S.pic))continue;
+    const p=Math.max(need,Math.min(fit,full?need+40:need+34)),D=S.pic?Math.max(2*big+62,150):S.num&&full?74+H.k+48:112,
+      mt=big*(S.pic?1:.85)+H.a+16+(arc('a')?56:0),mb=big*(S.pic?1:.85)+H.k+16+(arc('k')?60:0);
+    S.rows.forEach((_,i)=>{for(const c of'ak'){const q=N[c+i];q.x=side+i*p;q.y=c=='a'?mt:mt+D}});
+    return{N,H,full,w:2*side+(n-1)*p,h:mt+D+mb}}}
+const lastTry=(s,full,pic)=>!full&&s==(pic?60:0);
+// Curve and label place of a step, always in the direction of the arrow
+function geo(u,v){const a=LY.N[u],b=LY.N[v],i=row(u),k=row(v),z=isK(u)?1:-1,lft=!LY.full&&i==S.rows.length-1;
+  if(i==k)return{d:`M${a.x} ${a.y+a.hy+3}V${b.y-b.hy-6}`,x:a.x+(lft?-10:10),y:(a.y+a.hy+b.y-b.hy)/2+(LY.full&&S.num&&!S.pic?-22:5),a:lft?'end':'start'};
+  if(k==i+1)return{d:`M${a.x+a.hx+3} ${a.y}H${b.x-b.hx-6}`,x:(a.x+a.hx+b.x-b.hx)/2,y:a.y-(LY.full||S.pic?10:24),a:'middle',h:1};
+  // an arc on the outside, past the numbers
+  const y=a.y+z*((S.pic?Math.max(...Object.values(LY.N).map(q=>q.hy)):20)+LY.H[u[0]]+14),yy=y+z*42;
+  return{d:`M${a.x} ${y}C${a.x+24} ${yy} ${b.x-24} ${yy} ${b.x} ${y+z*4}`,x:(a.x+b.x)/2,y:z>0?y+50:y-38,a:'middle'}}
+function nodeSvg(k){const q=LY.N[k],{x,y,hx,hy}=q,kk=isK(k),i=row(k),un=run&&!run.seen.has(k),here=run?run.at==k:S.p.at(-1)==k,first=S.p[0]==k&&!run,b=S.rows[i][1];let pic='';
+  if(q.pc=='flat'){const B=kk?eye(dim(i)):basis(i),z=nums(k),P=mul(PROJ[z.length],B),R=q.R=frozen?.[k]||range([see(z),...z.map((_,j)=>c2(P,j))]);
+    pic=`<svg x="${x-hx}" y="${y-hy}" width="${2*hx}" height="${2*hy}" viewBox="${-R} ${-R} ${2*R} ${2*R}">${scene(R,2*hx,B,`var(--b${b})`,z,un)}</svg>`}
+  else if(q.pc){const z=nums(k),R=range([[2],...[-2,-1,0,1,2].map(e=>[z.reduce((a,c,p)=>a+c*e**p,0)])]);let d='';for(let j=0;j<=80;j++){const e=-3+6*j/80,f=z.reduce((a,c,p)=>a+c*e**p,0);d+=(j?'L':'M')+(x-hx+2*hx*j/80).toFixed(1)+' '+(y-Math.max(-3,Math.min(3,f/R))*hy).toFixed(1)}
+    pic=`<svg x="${x-hx}" y="${y-hy}" width="${2*hx}" height="${2*hy}" viewBox="${x-hx} ${y-hy} ${2*hx} ${2*hy}"><path d="M${x-hx} ${y}h${2*hx}M${x} ${y-hy}v${2*hy}" stroke="var(--mut)" stroke-width=".8" opacity=".7"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.6" ${un?'opacity=".12"':''}/></svg>`}
+  const W_=value(k);let val;
+  const vy=y+(kk?1:-1)*(hy+9+LY.H[k[0]]/2),x0=x-q.w/2;
+  if(!S.num)val='';else if(LY.full)val=`<text class="m hl" x="${x0}" y="${vy+6}">${svgT(W_)}${q.m?'<tspan dy="0"> =</tspan>':q.poly?` = ${polyT(nums(k))}`:''}</text>`+(q.m?matS(colv(nums(k)),x0+q.w-q.m.w/2,vy).s:'');
+  else val=`<text class="hl m" style="font-size:16px" x="${x}" y="${vy+5}" text-anchor="middle">${svgT(W_)}</text>`;
+  const tip=i==0&&q.pc=='flat'&&!S.poly&&dim(0)==2&&!run?nums(k):null,next=S.build&&!run&&near(S.p.at(-1),k)&&k!=S.p.at(-2)&&stepMat(S.p.at(-1),k);
+  return`<g data-n="${k}" tabindex="0" role="button" aria-label="${t('node')(kk?'ℝ, '+plain(W_):spName(S.rows[i][0]))}" ><rect class="fr" x="${x-hx}" y="${y-hy}" width="${2*hx}" height="${2*hy}" rx="8" stroke="${here||first?'var(--p1)':q.pc?kk?`var(--b${b})`:'var(--ink)':'none'}" stroke-width="${here?4:first?2.5:1.5}"/>${next?`<rect x="${x-hx-4}" y="${y-hy-4}" width="${2*hx+8}" height="${2*hy+8}" rx="11" fill="none" stroke="var(--p1)" stroke-width="2" stroke-dasharray="3 5"/>`:''}${pic}${tip?`<circle class="dr" cx="${x+tip[0]/q.R*hx}" cy="${y-tip[1]/q.R*hy}" r="16" fill="transparent"/><circle cx="${x+tip[0]/q.R*hx}" cy="${y-tip[1]/q.R*hy}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>`:''}
+  ${q.pc?`<text class="m hl" x="${x-hx+7}" y="${y-hy+20}" font-weight="600">${spaceT(k)}</text>`:`<text class="m big" x="${x}" y="${y+9}" text-anchor="middle">${spaceT(k)}</text>`}</g><g pointer-events="none" ${un?'opacity=".12"':''}>${val}</g>`}
+function edgeSvg(u,v){const c=geo(u,v),W=stepWord(u,v);let l;
+  if(c.h&&LY.full&&S.num&&isK(u)){const M=stepMat(u,v);l=matS(M,c.x,c.y-20-M.length*9.5).s+`<text class="m hl" x="${c.x}" y="${c.y}" text-anchor="middle">${svgT(W)}</text>`}
+  else l=`<text class="m hl" x="${c.x}" y="${c.y}" text-anchor="${c.a}">${svgT(W)}</text>`;
+  const on=p=>p&&steps(p).some(([a,b])=>a==u&&b==v||a==v&&b==u),sh=shown();
+  return`<g>${on(S.p)?`<path d="${c.d}" fill="none" stroke="var(--p1)" stroke-width="9" opacity=".75"/>`:''}
+  <path class="ln" d="${c.d}" id="e-${u}${v}" fill="none" stroke="${on(sh)?'var(--p0)':'var(--ink)'}" stroke-width="${on(sh)?3:1.8}" ${on(sh)?'stroke-dasharray="7 5"':''} marker-end="url(#${on(sh)?'ag':'ah'})"/>${l}</g>`}
+const shown=()=>S.show<0||run?null:simpler(S.p)[S.show]||null;
+function draw(){
+  const f=document.activeElement?.closest?.('#d [data-n]'),fk=f&&`[data-n="${f.dataset.n}"]`;
+  LY=layout();const el=$('d'),n=S.rows.length;el.setAttribute('width',LY.w);el.setAttribute('height',LY.h);el.setAttribute('viewBox',`0 0 ${LY.w} ${LY.h}`);
+  const E=[];for(let i=0;i<n;i++){E.push(['a'+i,'k'+i]);if(i)E.push(['a'+(i-1),'a'+i],['k'+(i-1),'k'+i])}
+  for(const[u,v]of steps(shown()||[]))if(Math.abs(row(u)-row(v))>1)E.push(row(u)<row(v)?[u,v]:[v,u]);
+  const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10L2.500 5Z" fill="var(--${c})"/></marker>`;
+  el.innerHTML=`<defs>${mk('ah','ink')}${mk('ag','p0')}</defs>${E.map(e=>edgeSvg(...e)).join('')}${Object.keys(LY.N).map(nodeSvg).join('')}<g id="tok" pointer-events="none"></g>`;
+  if(fk)el.querySelector(fk)?.focus({preventScroll:true})}
+function panel(){const p=S.p,A=document.activeElement?.id,go=p.length>1;let h=`<h2>${t('path')}</h2><div class="path"><div class="m">${go?expr(p,1):`${isK(p[0])?html(value(p[0])):spName(S.rows[row(p[0])][0])} <small>${t('empty')}</small>`}</div><button class="b" id="un" aria-label="${t('undo')}" title="${t('undo')}" ${go?'':'disabled'}>⌫</button></div>`;
+  if(go){const q=simpler(p);
+    if(p[0]==p.at(-1))h+=`<p class="n">${t('idd')}</p>`;
+    if(q.length)h+=`<h2>${t(q[0].length<p.length?'simp':'eq')}</h2>`+q.map((w,i)=>`<button class="s" id="s${i}" aria-pressed="${S.show==i}" title="${t('showp')}"><span class="m">= ${expr(w)}</span></button>`).join('');
+    if(S.num){const mats=s=>[...s].reverse().map(z=>matH(stepMat(...z))).join('');
+      if(isK(p[0])&&isK(p.at(-1))&&p.length>2)h+=`<h2>${t('num')}</h2><div class="eqr">${steps(p).every(s=>matStep(...s))?mats(steps(p))+'<span>=</span>':''}${matH(total(p))}</div>`;
+      let c=isK(p[0])?p:p.slice(1);
+      if(c.length>1&&c.every(isK)&&row(c[0])==row(p[0]))h+=`<h2>${t('vec')} <i class="m">${vecName(0)}</i></h2><p class="m n">${html(value(c.at(-1)))} = ${steps(c).reverse().map(s=>`<span style="white-space:nowrap">${html(stepWord(...s))}</span>`).join(' · ')} · <span style="white-space:nowrap">${html(value(c[0]))}</span></p><div class="eqr">${matH(colv(nums(c.at(-1))))}<span>=</span>${mats(steps(c))}${matH(colv(nums(c[0])))}</div>`}}
+  $('pn').innerHTML=h;if(A&&/^(un|s\d)$/.test(A))$(A)?.focus({preventScroll:true})}
+function editor(){
+  const inp=(o,r,c,v,l)=>`<input id="i-${o}-${r}-${c}" value="${num(v).replace('−','-')}" autocomplete="off" aria-label="${l}, ${r+1}, ${c+1}">`;
+  const table=(o,M,l,head)=>`<div class="g" style="grid-template-columns:${S.poly?'auto ':''}repeat(${M[0].length},auto)">${head?(S.poly?'<span></span>':'')+head.map(q=>`<span class="m">${q}</span>`).join(''):''}${M.map((r,i)=>(S.poly?`<span class="m">${['1','x','x²'][i]}</span>`:'')+r.map((v,j)=>inp(o,i,j,v,l)).join('')).join('')}</div>`;
+  let h=`<div><h3>${t('vector')} <i class="m">${vecName(0)}</i></h3>${table('v',colv(S.v),t('vector'))}</div>`;
+  if(!S.poly)h+=`<div><h3>${t('dim')}</h3><div class="g" style="grid-template-columns:auto auto">${S.sp.map((b,s)=>`<label for="d-${s}" class="m">${spName(s)}</label><select id="d-${s}">${[1,2,3].map(n=>`<option ${n==b[0].length?'selected':''}>${n}</option>`).join('')}</select>`).join('')}</div></div>`;
+  S.sp.forEach((bs,s)=>{bs.forEach((B,b)=>{const n=baName(s,b);h+=`<div><h3>${t('basis')} <span class="m" style="color:var(--b${b})">${n}</span> <small style="font-weight:400;color:var(--mut)">(${spName(s)})</small></h3>${table(`b${s}${b}`,B,t('basis')+' '+n,B[0].map((_,k)=>`<i>${n[0].toLowerCase()}</i>${'′'.repeat(b)}${'₁₂₃'[k]}`))}</div>`})});
+  if(!S.poly)S.F.forEach((M,m)=>h+=`<div><h3>${t('map')} <i class="m">${maName(m)}</i></h3>${table('f'+m,M,t('map')+' '+maName(m))}</div>`);
+  $('ed').innerHTML=h}
+function words(){document.documentElement.lang=lang;document.title=t('title');$('lang').value=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i=='valp'&&S.poly?'valq':e.dataset.i));
+  $('chips').innerHTML=Object.keys(EX).map(k=>`<button type="button" data-x="${k}" aria-pressed="${k==S.id}">${t('ex')[k][0]}</button>`).join('');$('why').textContent=t('ex')[S.id][1]}
+function all(ed){compute();draw();panel();$('cap').innerHTML=note||t('hint');
+  const n=S.rows.length;$('play').textContent=t(run?'stop':'play');$('play').disabled=S.p.length<2;$('onum').checked=S.num;$('opic').checked=S.pic;
+  $('tb').disabled=$('bb').disabled=n>5;$('bm').disabled=n>5||(S.poly?dim(n-1)<2:S.F.length>3);$('tx').hidden=n<3||S.links[0]!='id';$('bx').hidden=n<3;if(ed)editor()}
+/* ---------- The travelling vector ---------- */
+const ease=u=>u<.5?4*u**3:1-(2-2*u)**3/2,still=matchMedia('(prefers-reduced-motion:reduce)');
+function play(){if(run)return stop();note='';const st=steps(S.p),dur=still.matches?1:st.length*2000;run={seen:new Set([S.p[0]]),at:S.p[0],id:0};let t0=0,key='';all();
+  const tick=now=>{t0||=now;const z=Math.min(1,(now-t0)/dur)*st.length,q=Math.min(st.length-1,Math.floor(z)),f=ease(Math.max(0,Math.min(1,(z-q-.12)/.7))),r=q+(f>=1);
+    for(let a=0;a<=r;a++)run.seen.add(S.p[a]);run.at=f<=0||f>=1?S.p[r]:null;const k=r+'|'+run.at;if(k!=key){key=k;draw()}
+    $('tok').innerHTML=token(st[q],f);
+    if(z<st.length)run.id=requestAnimationFrame(tick);else{const e=S.p.at(-1);note=`${t('end')} <b class="m">${html(value(e))}${S.num?' = '+(S.poly&&!isK(e)?polyT(nums(e)):'('+nums(e).map(num).join(lang=='de'?'; ':', ')+')ᵀ'):''}</b>`;run=null;all()}};
+  run.id=requestAnimationFrame(tick)}
+function token([u,v],f){const rev=row(u)>row(v)||(row(u)==row(v)&&isK(u)),el=$('e-'+(rev?v+u:u+v)),L=el.getTotalLength(),p=el.getPointAtLength((rev?1-f:f)*L);if(f<=0||f>=1)return'';
+  if(pict(u)=='flat'&&pict(v)=='flat'&&!S.poly){ // a small picture that turns from one space into the next
+    const z=LY.full?66:46,n=nums(u).length,M=stepMat(u,v),Q=mul(PROJ[M.length],M),A=PROJ[n].map((r,a)=>r.map((e,b)=>(1-f)*e+f*Q[a][b])),g=mul(A,isK(u)?eye(n):basis(row(u))),x=app(A,nums(u)),c=`var(--b${S.rows[row(u)][1]})`,R=1.25*Math.max(...x.map(Math.abs),...g.flat().map(Math.abs),.2),px=2*R/z,det=n==2?Math.abs(g[0][0]*g[1][1]-g[0][1]*g[1][0]):0;
+    return`<rect x="${p.x-z/2}" y="${p.y-z/2}" width="${z}" height="${z}" rx="7" fill="var(--bg)" stroke="var(--p1)" stroke-width="3.5"/><svg x="${p.x-z/2+2}" y="${p.y-z/2+2}" width="${z-4}" height="${z-4}" viewBox="${-R} ${-R} ${2*R} ${2*R}">${det>.02?lines(g,c,R,px):''}${g[0].map((_,j)=>arrow(...c2(g,j),c,px*2,R)).join('')}${arrow(...x,'var(--ink)',px*2.6,R)}</svg>`}
+  const k=f<.5?u:v,W=value(k),pt=S.num&&S.poly&&!isK(k)?polyT(nums(k)):null,m=S.num&&!pt?matS(colv(nums(k)),0,0):null,a=pt?0:wide(W),w=(pt?wide([pt]):a)+(m?m.w+8:0)+22,h=Math.max(34,(m?m.h:0)+12),x=Math.max(3,Math.min(LY.w-w-3,p.x-w/2));
+  return`<rect x="${x}" y="${p.y-h/2}" width="${w}" height="${h}" rx="9" fill="var(--bg)" stroke="var(--p1)" stroke-width="3"/><text class="m" x="${x+11}" y="${p.y+6}">${pt||svgT(W)}</text>`+(m?matS(colv(nums(k)),x+a+17+m.w/2,p.y).s:'')}
+function stop(){if(run){cancelAnimationFrame(run.id);run=null;all()}}
+/* ---------- Events ---------- */
+function load(id){if(run){cancelAnimationFrame(run.id);run=null}const num=S?.num??false;S={num,pic:false,show:0,...copy(EX[id]),id};S.pic=!!EX[id].pic;note='';$('err').textContent=''}
+const near=(u,v)=>row(u)==row(v)?u!=v:u[0]==v[0]&&Math.abs(row(u)-row(v))==1;
+// Go on to space k. Along a row, spaces in between are filled in. Going back over the last step removes it.
+function goTo(k){const p=S.p;if(!near(p.at(-1),k)&&p.at(-1)[0]!=k[0])return false;note='';S.show=0;
+  while(p.at(-1)!=k){const at=p.at(-1),n=near(at,k)?k:at[0]+(row(at)+Math.sign(row(k)-row(at)));
+    if(p.at(-2)==n)p.pop();else if(stepMat(at,n))p.push(n);else{note=t('noinv');break}}
+  return true}
+const begin=k=>{S.p=[k];S.show=0;S.build=true;note=''};
+function clickNode(k){stop();if(!S.build||S.p.at(-1)==k||!goTo(k))begin(k);all()}
+const edit=f=>()=>{stop();note='';f();S.show=0;S.build=false;words();all(1)};
+const through=()=>{S.p=S.rows.map((_,i)=>'k'+i);if(S.rows.length<3)S.p.unshift('a0')}; // the path along the bottom row
+// Another basis for a space: a new one while there are fewer than three
+function otherBasis(s,b){const B=S.sp[s];if(B.length<3){B.push(copy(MORE[B[0].length].find(c=>!B.some(q=>same(q,c)))));return B.length-1}return(b+1)%3}
+function prune(){S.sp.forEach((B,s)=>{while(B.length>1&&!S.rows.some(r=>r[0]==s&&r[1]>=B.length-1))B.pop()});while(!S.rows.some(r=>r[0]==S.sp.length-1))S.sp.pop();while(S.F.length&&!S.links.includes(S.F.length-1))S.F.pop()}
+$('tb').onclick=edit(()=>{const[s,b]=S.rows[0];S.rows.unshift([s,otherBasis(s,b)]);S.links.unshift('id');through()});
+$('bb').onclick=edit(()=>{const[s,b]=S.rows.at(-1);S.rows.push([s,otherBasis(s,b)]);S.links.push('id');through()});
+$('bm').onclick=edit(()=>{const d=dim(S.rows.length-1),n=S.poly?d-1:d;
+  if(S.id=='endo'){S.rows.push([0,S.rows.at(-1)[1]]);S.links.push(0)}
+  else{S.sp.push([S.poly?eye(n):copy(MORE[n][0])]);S.F.push(S.poly?D(d):d==2?[[0,-1],[1,0]]:d==3?[[0,0,1],[1,0,0],[0,1,0]]:[[2]]);S.rows.push([S.sp.length-1,0]);S.links.push(S.F.length-1)}through()});
+$('tx').onclick=edit(()=>{S.rows.shift();S.links.shift();prune();through()});
+$('bx').onclick=edit(()=>{S.rows.pop();S.links.pop();prune();through()});
+$('onum').onchange=e=>{stop();S.num=e.target.checked;all()};$('opic').onchange=e=>{stop();S.pic=e.target.checked;all()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;load(b.dataset.x);words();all(1);$('chips').querySelector(`[data-x=${S.id}]`).focus({preventScroll:true})};
+$('rs').onclick=()=>{load(S.id);words();all(1)};$('play').onclick=play;
+$('pn').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();note='';if(b.id=='un'){S.p.pop();S.show=0;S.build=true}else{const i=+b.id[1];S.show=S.show==i?-1:i}all()};
+const parse=s=>{const m=s.trim().replace(/[−–]/g,'-').replace(/,/g,'.').match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:\/(\d+\.?\d*))?$/);if(!m)return NaN;const v=m[1]/(m[2]??1);return isFinite(v)&&Math.abs(v)<=1000?v:NaN};
+function resize(s,n){const fit=(M,r,c)=>Array.from({length:r},(_,i)=>Array.from({length:c},(_,j)=>M[i]?.[j]??+(i==j||i>=M.length&&j==0)));
+  S.sp[s]=S.sp[s].map((_,b)=>copy(MORE[n][b+(n==2?1:0)]||MORE[n][b]));if(S.rows[0][0]==s)S.v=Array.from({length:n},(_,i)=>S.v[i]??1);
+  S.links.forEach((l,q)=>{if(l=='id')return;const a=S.sp[S.rows[q][0]][0].length,b=S.sp[S.rows[q+1][0]][0].length;S.F[l]=fit(S.F[l],b,a)});through()}
+$('ed').oninput=e=>{const q=e.target;if(q.tagName=='SELECT')return;stop();const[,o,r,c]=q.id.split('-'),v=parse(q.value);
+  $('err').textContent='';if(v!==v){q.setAttribute('aria-invalid',true);$('err').textContent=q.value.trim()?t('bad'):'';return}
+  if(o=='v')S.v[r]=v;else if(o[0]=='f')S.F[+o.slice(1)][r][c]=v;
+  else{const s=+o[1],b=+o[2],B=copy(S.sp[s][b]);B.forEach((w,a)=>w.forEach((_,j)=>{const z=parse($(`i-${o}-${a}-${j}`).value);if(z===z)B[a][j]=z}));
+    if(!inv(B)){$('err').textContent=t('dep')(baName(s,b));q.setAttribute('aria-invalid',true);return}
+    S.sp[s][b]=B;document.querySelectorAll(`[id^="i-${o}-"]`).forEach(z=>z.removeAttribute('aria-invalid'))}
+  q.removeAttribute('aria-invalid');note='';
+  const bad=steps(S.p).findIndex(z=>!stepMat(...z));if(bad>=0){S.p.length=bad+1;note=t('noinv')}all()};
+$('ed').addEventListener('change',e=>{const q=e.target;if(q.tagName!='SELECT')return;const id=q.id;edit(()=>{$('err').textContent='';resize(+id.slice(2),+q.value)})();$(id).focus({preventScroll:true})});
+// Pointer: hold a space and move to draw a path, or hold the tip of the first vector to change it
+let dr=null;const svg=$('d');
+const place=e=>{const r=svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const under=([x,y])=>Object.keys(LY.N).find(k=>{const q=LY.N[k];return Math.abs(x-q.x)<q.hx+6&&Math.abs(y-q.y)<q.hy+8});
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-n]');if(!g||e.button||dr)return;dr={k:g.dataset.n,x:e.clientX,y:e.clientY,on:0,tip:e.target.classList.contains('dr'),id:e.pointerId};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!dr||e.pointerId!=dr.id)return;const pt=place(e);
+  if(!dr.on){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<6)return;stop();dr.on=1;note='';
+    if(dr.tip)frozen=Object.fromEntries(Object.entries(LY.N).map(([k,q])=>[k,q.R]));else{begin(dr.k);all()}}
+  if(!dr.tip){const k=under(pt);if(k&&k!=S.p.at(-1)&&k!=dr.last){goTo(k);all()}dr.last=k; // one try per visit
+    const q=LY.N[S.p.at(-1)];$('tok').innerHTML=k==S.p.at(-1)?'':`<path d="M${q.x} ${q.y}L${pt[0]} ${pt[1]}" stroke="var(--p1)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>`;return}
+  const q=LY.N[dr.k],R=frozen[dr.k],c=v=>Math.max(-R,Math.min(R,Math.round(v*2)/2)),p=[c((pt[0]-q.x)/q.hx*R),c(-(pt[1]-q.y)/q.hy*R)];S.v=isK(dr.k)?app(basis(0),p):p;
+  S.v.forEach((v,i)=>{const z=$(`i-v-${i}-0`);z.value=num(v).replace('−','-');z.removeAttribute('aria-invalid')});all()});
+const up=e=>{if(!dr||e.pointerId!=dr.id)return;const q=dr;dr=null;frozen=null;if(q.on){if(!q.tip)S.build=S.p.length<2;all()}else if(e.type=='pointerup')clickNode(q.k)};
+// On touch screens, a finger that starts on a space draws; anywhere else it scrolls the page
+svg.addEventListener('touchstart',e=>{if(e.target.closest('[data-n]'))e.preventDefault()},{passive:false});
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('keydown',e=>{if(e.key!='Enter'&&e.key!=' ')return;const g=e.target.closest('[data-n]');if(!g)return;e.preventDefault();clickNode(g.dataset.n)});
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('lang',lang)}catch(q){}stop();note='';words();all(1)};
+// Address: #de, #transition or #de-transition
+const hash=()=>{const o={};for(const p of location.hash.slice(1).split('-')){if(TX[p])o.l=p;if(EX[p])o.x=p}return o};
+addEventListener('hashchange',()=>{const h=hash();if(h.l)lang=h.l;if(h.x)load(h.x);words();all(1)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,lang}));
+const start=d=>{const h=hash();lang=h.l||d?.lang||lang;load(h.x||'map');
+  try{if(d?.S?.rows&&EX[d.S.id]){S=d.S;compute()}}catch(e){load('map')}
+  words();all(1);const ro=new ResizeObserver(()=>{const w=$('dg').clientWidth;if(w!=shownW){shownW=w;run?stop():draw()}});ro.observe($('dg'))};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
