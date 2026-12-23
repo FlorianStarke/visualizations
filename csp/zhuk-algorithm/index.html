@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zhuk’s algorithm</title>
+<meta name="claude:search" content="Interactive page that runs Zhuk's polynomial-time algorithm for finite-domain constraint satisfaction problems step by step. The instance is drawn with its variables, domains and constraints. Each step shows what is removed and why: cycle-consistency, irreducibility, weaker constraints, binary absorption, central subuniverses, polynomially complete congruences and linear equations. Every subinstance of the recursion can be opened. Eleven examples and a form for own algebras and instances. Also: CSP dichotomy theorem, polymorphisms, strong subalgebras.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12141f);--ink:light-dark(#14162a,#eceefa);--mut:light-dark(#565a72,#a5a9c4);--rule:light-dark(#c9cee6,#363b56);--soft:light-dark(#eef1fc,#1e2237);--band:light-dark(#1c2fa8,#1a2468);
+--a:light-dark(#2440d8,#8499ff);--no:light-dark(#c8231f,#f0726f);--ok:light-dark(#0c7f69,#2fc3a2);--okb:light-dark(#d3f3ea,#17473f);--nob:light-dark(#fde3e1,#54262a);
+--b0:light-dark(#fbd38a,#7d5a16);--b1:light-dark(#a9d4ff,#234f82);--b2:light-dark(#f7bfe2,#74305c);--b3:light-dark(#93ecd0,#1c5e4c);--b4:light-dark(#d9c9fb,#4b3a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.m{font-family:"STIX Two Text",Cambria,Georgia,"Times New Roman",serif}
+h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:600}h2{margin:0;font-size:24px;line-height:1.2;font-weight:600}h3{margin:0;font-size:19px;line-height:1.3;font-weight:600}
+p{margin:0}i{font-style:normal;font-weight:600}i.o{text-decoration:overline;text-decoration-thickness:1.5px}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--a)}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}[hidden]{display:none!important}
+.w{max-width:1280px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+.b{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:none;font-weight:600}.b:hover:enabled{border-color:var(--ink)}.b:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding-block:22px}
+header p{max-width:84ch;color:#e6eaff;font-size:17px;margin-top:10px}
+#ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#ex button{min-height:44px;padding:4px 13px;border:1px solid #ffffff70;border-radius:6px;background:none;color:#fff}
+#ex [aria-pressed=true]{background:#fff;color:#1c2fa8;border-color:#fff;font-weight:600}
+#ds{padding:12px 16px;border-radius:8px;background:#ffffff1c;color:#fff}header :focus-visible{outline-color:#fff}
+</style>
+<header><div class="w"><h1>Zhuk’s algorithm</h1>
+<p>A finite-domain CSP whose constraints are preserved by a weak near-unanimity operation can be solved in polynomial time. This page runs the algorithm on small instances. At each step you see which values disappear, and why that cannot lose every solution.</p>
+<div id="ex" role="group" aria-label="Examples"></div><p id="ds"></p></div></header>
+<style>
+#bc{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding-block:12px;border-bottom:1px solid var(--rule)}
+#bc button{min-height:36px;border:0;background:none;color:var(--a);padding:0 4px;text-decoration:underline;text-underline-offset:3px}#bc b{padding:0 4px}
+main{display:grid;grid-template-columns:240px minmax(0,1.5fr) minmax(280px,1fr);gap:8px 32px;padding-block:16px 32px;align-items:start}
+#ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}#pl{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:88px}
+#ctl label{display:flex;flex:1 1 220px;gap:12px;align-items:center;max-width:440px}#ps{flex:1;accent-color:var(--a);height:44px}
+#rail{list-style:none;margin:8px 0 0;padding:0}#rail li{padding:9px 10px;border-bottom:1px solid var(--rule);line-height:1.3}
+#rail li span{display:block;font-size:14px;color:var(--mut)}#rail .on{background:var(--band);color:#fff;border-radius:6px;font-weight:600}#rail .on span{color:#e6eaff;font-weight:400}#rail .hit span{color:var(--ok);font-weight:600}#rail .wait{color:var(--mut)}#rail .on.hit span{color:#fff}
+#rd{font-size:14px;color:var(--mut);margin-top:10px}
+#st{display:block;width:100%;fill:var(--ink);font:17px "STIX Two Text",Cambria,Georgia,"Times New Roman",serif;margin-top:8px}
+#st text{text-anchor:middle;dominant-baseline:central}#st [data-c]{cursor:pointer}#st [data-c]:focus{outline:none}#st [data-c]:focus-visible rect{stroke:var(--ok);stroke-width:4}
+#tu{margin-top:8px;padding:10px 14px;background:var(--soft);border-radius:8px;overflow-wrap:anywhere}#tu .m{font-size:18px}
+#wy h2{margin-top:10px}#wy p{margin-top:10px}#wy .th{padding:10px 14px;background:var(--soft);border-radius:8px}#wy .m{font-size:18px}
+.eqs{list-style:none;margin:10px 0 0;padding:0}.eqs li{font-size:19px;padding:2px 0}.eqs .new{color:var(--ok);font-weight:600}
+.pts,.sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pts span{padding:3px 9px;border:1.5px solid var(--rule);border-radius:6px;font-size:17px}.pts .t{border-color:var(--ink);background:var(--b0)}.pts .x{color:var(--no);text-decoration:line-through;background:var(--nob);border-color:transparent}
+.sub button{min-height:40px;padding:0 11px;border:1.5px solid var(--ok);border-radius:6px;background:none;font-size:16px}.sub .n{border-color:var(--no);background:var(--nob)}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#md{grid-column:1/-1;order:1}#wy{order:2}#ra{order:3}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="w"><nav id="bc" aria-label="Recursion"></nav></div>
+<main class="w">
+<div id="ctl"><button class="b" id="bk">Back</button><button class="b" id="nx">Next step</button><button class="b" id="nr">Next change</button><button class="b" id="pl">Play</button><label><span id="ct"></span><input type="range" id="ps" min="0" value="0" aria-label="Step"></label></div>
+<section id="ra"><h3>Steps</h3><p id="rd"></p><ol id="rail"></ol></section>
+<section id="md"><svg id="st" role="group" aria-label="The instance: variables with their domains above, constraints below"></svg><div id="tu" aria-live="polite"></div></section>
+<section id="wy" aria-live="polite"></section>
+</main>
+<style>
+.sec{border-top:1px solid var(--rule);padding-block:26px 32px}.sec>.w>p{max-width:84ch;margin-top:8px}
+#al{display:flex;flex-wrap:wrap;gap:18px 28px;margin-top:16px}
+#al table{border-collapse:collapse;font-size:18px}#al td,#al th{width:34px;height:32px;text-align:center;border:1px solid var(--rule);font-weight:400}#al th{background:var(--soft);font-weight:600}#al caption{text-align:left;padding-bottom:5px}
+#tb{width:100%;border-collapse:collapse;margin-top:18px}#tb td,#tb th{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}#tb th{font-size:15px;color:var(--mut);font-weight:600}
+@media(max-width:600px){#tb thead{display:none}#tb tr{display:block;padding:8px 0;border-bottom:1px solid var(--rule)}#tb td{display:block;border:0;padding:2px 0}#tb td::before{content:attr(data-l) ": ";color:var(--mut)}}
+#de{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;margin:16px 0 0}#de dt{font-weight:600;font-size:18px}#de dd{margin:2px 0 0;color:var(--mut)}@media(max-width:800px){#de{grid-template-columns:minmax(0,1fr)}}
+#own{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin-top:16px}#own label{display:block;font-size:15px;color:var(--mut)}@media(max-width:800px){#own{grid-template-columns:minmax(0,1fr)}}
+#own input,#own select,#own textarea{display:block;width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);font-size:17px}#own textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;min-height:150px}
+#own .l>*{margin-bottom:12px}#er{color:var(--no);font-weight:600;min-height:1.5em}
+</style>
+<section class="sec"><div class="w"><h2>The algebra of this example</h2><p id="an"></p><div class="scroll"><div id="al" class="m"></div></div><table id="tb"><thead><tr><th>Domain</th><th>Binary absorbing</th><th>Central</th><th>PC congruence</th><th>Linear congruence</th></tr></thead><tbody></tbody></table></div></section>
+<section class="sec"><div class="w"><h2>Definitions</h2><p>A domain D is a subuniverse of the algebra with operation w. The subuniverses B and C of D below are always nonempty and smaller than D.</p>
+<dl id="de" class="m"></dl></div></section>
+<section class="sec"><div class="w"><h2>Your own instance</h2><p>Write one constraint per line: its variables, a colon, then some tuples. The page adds all tuples that w generates from them. Domains have at most 5 elements, constraints at most 3 variables.</p>
+<form id="own" autocomplete="off"><div class="l"><label>Algebra<select id="oa"></select></label><div id="oo" hidden><label>Elements, one character each<input id="oe" value="012" spellcheck="false"></label><label>Arity of w<select id="ok"><option value="2">2</option><option value="3">3</option></select></label><label><span id="ol"></span><input id="of" value="001 012 122" spellcheck="false"></label></div><button class="b">Solve</button><p id="er" role="alert"></p></div>
+<label>Constraints<textarea id="oc" spellcheck="false"></textarea></label></form></div></section>
+<section class="sec"><div class="w"><h2>What the page follows</h2>
+<p>The steps are those of D. Zhuk, <a href="https://arxiv.org/abs/1704.01914">A Proof of the CSP Dichotomy Conjecture</a> (J. ACM, 2020). The notions of strong subuniverse and the numbers of the theorems are those of D. Zhuk, <a href="https://arxiv.org/abs/2404.01080">A simplified proof of the CSP Dichotomy Conjecture and XY-symmetric operations</a> (2024).</p>
+<p>The page differs from the papers in three small points. A variable that is left in no constraint gets a value at once. “Weaker” means weaker among all invariant relations of the same or smaller arity. Finding a missing equation when the instance is not linked uses plain enumeration of the quotient solutions, which is fine for small instances only.</p></div></section>
+<script>
+{
+/* ---------- Zhuk's algorithm ----------
+   An algebra is {n, el:[labels], k, f:[flat table of the k-ary operation]}.
+   A constraint is {s:[variables], R:Set of codes}, a tuple (a0,a1,…) has code Σ ai·n^i. A domain is a sorted array. */
+const powr=(n,k)=>{let r=1;while(k--)r*=n;return r};
+const dec=(c,n,k)=>{const r=[];while(k--){r.push(c%n);c=(c-c%n)/n}return r};
+const enc=(t,n)=>{let c=0;for(let i=t.length;i--;)c=c*n+t[i];return c};
+function Engine(A,limit=4e6){
+const n=A.n,k=A.k,f=A.f;let work=0;
+const tick=m=>{work+=m;if(work>limit)throw new Error('limit')};
+const W=(...a)=>{let c=0;for(let i=k;i--;)c=c*n+a[i];return f[c]};
+const memo=new Map(),cached=(key,make)=>{let v=memo.get(key);if(v===undefined)memo.set(key,v=make());return v};
+/* Subalgebra of A^r generated by tuples */
+function gen(codes,r){
+  const g=[...new Set(codes)].sort((a,b)=>a-b);
+  return cached('g'+r+':'+g,()=>{
+    const S=new Set(g),L=g.map(c=>dec(c,n,r)),full=powr(n,r);let from=0;
+    while(from<L.length&&S.size<full){const m=L.length,ix=Array(k).fill(0);tick(powr(m,k)-powr(from,k));
+      for(;;){let hit=false;for(let i=0;i<k;i++)if(ix[i]>=from){hit=true;break}
+        if(hit){let c=0;for(let j=r;j--;){let q=0;for(let i=k;i--;)q=q*n+L[ix[i]][j];c=c*n+f[q]}
+          if(!S.has(c)){S.add(c);L.push(dec(c,n,r))}}
+        let i=0;while(i<k&&++ix[i]==m)ix[i++]=0;if(i==k)break}
+      from=m}
+    return S})}
+const closed=B=>cached('c'+B,()=>gen(B,1).size==B.length);
+const subsets=D=>{const r=[];for(let m=1;m<(1<<D.length)-1;m++)r.push(D.filter((_,i)=>m>>i&1));return r.sort((a,b)=>a.length-b.length)};
+const subs=D=>cached('s'+D,()=>subsets(D).filter(closed));
+/* Absorption by a term of arity m: no essential relation of arity m */
+const absorbs=(C,D,m)=>cached('a'+m+C+'|'+D,()=>{
+  const I=new Set(C),rows=[];
+  for(let i=0;i<m;i++){const o=[];(function go(j,t){if(j==m){o.push(enc(t,n));return}for(const a of j==i?D.filter(a=>!I.has(a)):C)go(j+1,[...t,a])})(0,[]);rows.push(o)}
+  const ok=S=>{for(const c of S)if(dec(c,n,m).every(a=>I.has(a)))return true;return false};
+  return (function all(i,g){if(i==m)return ok(gen(g,m));for(const c of rows[i])if(!all(i+1,[...g,c]))return false;return true})(0,[])});
+const BA=D=>cached('BA'+D,()=>subs(D).find(C=>absorbs(C,D,2))||null);
+const isCentral=(C,D)=>D.every(a=>C.includes(a)||!gen(C.flatMap(c=>[a+n*c,c+n*a]),2).has(a+n*a))&&absorbs(C,D,3);
+const central=D=>cached('CE'+D,()=>subs(D).find(C=>isCentral(C,D))||null);
+/* Congruences as arrays of blocks */
+const parts=D=>{if(!D.length)return[[]];const[a,...r]=D,o=[];for(const p of parts(r)){o.push([[a],...p]);p.forEach((b,i)=>o.push([[a,...b],...p.filter((_,j)=>j!=i)]))}return o};
+const cong=D=>cached('k'+D,()=>parts(D).filter(P=>{const g=P.flatMap(b=>b.flatMap(x=>b.map(y=>x+n*y)));return gen(g,2).size==g.length}).map(P=>P.sort((a,b)=>a[0]-b[0])));
+const finer=(P,Q)=>P.length>Q.length&&P.every(b=>Q.some(q=>b.every(x=>q.includes(x))));
+const maxi=D=>cached('m'+D,()=>{const c=cong(D).filter(P=>P.length>1);return c.filter(P=>!c.some(Q=>finer(P,Q)))});
+/* A bijection of the blocks to Z_p for which w is affine */
+const linear=(D,P)=>cached('l'+D+'|'+P.map(b=>b.join('')).join('/'),()=>{
+  const p=P.length;if(![2,3,5].includes(p))return null;
+  const perms=function*(r,l){if(!l.length)yield r;for(const x of l)yield*perms([...r,x],l.filter(y=>y!=x))};
+  for(const v of perms([0],[...Array(p-1)].map((_,i)=>i+1))){
+    const val=x=>v[P.findIndex(b=>b.includes(x))],rep=[];P.forEach((b,i)=>rep[v[i]]=b[0]);
+    const co=[...Array(k)].map((_,i)=>val(W(...[...Array(k)].map((_,j)=>rep[i==j?1:0])))) ;
+    let ok=true;for(let c=0;c<powr(p,k)&&ok;c++){const t=dec(c,p,k);ok=val(W(...t.map(x=>rep[x])))==t.reduce((s,x,i)=>s+x*co[i],0)%p}
+    if(ok)return{p,v:P.map((_,i)=>v[i])}}
+  return null});
+/* PC congruence whose blocks are dividing subuniverses of D */
+const PC=D=>cached('PC'+D,()=>maxi(D).find(P=>{
+  if(linear(D,P))return false;
+  const R=P.map(b=>b[0]),blk=x=>P.findIndex(b=>b.includes(x)),sig=P.flatMap(b=>b.flatMap(x=>b.map(y=>x+n*y)));
+  for(const a of R)for(const b of R)if(a!=b&&gen([...sig,a+n*b],2).size!=D.length**2)return false;
+  const un=subs(D).filter(C=>P.every(b=>b.every(x=>C.includes(x))||!b.some(x=>C.includes(x))));
+  return !un.some(C=>absorbs(C,D,2)||D.every(a=>C.includes(a)||![...gen(C.flatMap(c=>[a+n*c,c+n*a]),2)].some(t=>blk(t%n)==blk(a)&&blk((t-t%n)/n)==blk(a)))&&absorbs(C,D,3))})||null);
+/* ---------- instances ---------- */
+const sorted=S=>[...S].sort((a,b)=>a-b);
+const proj=(C,ix)=>{const r=C.s.length,S=new Set();for(const c of C.R){const t=dec(c,n,r);S.add(enc(ix.map(i=>t[i]),n))}return S};
+const restrict=(C,D)=>{const r=C.s.length,S=new Set();for(const c of C.R){const t=dec(c,n,r);if(t.every((a,i)=>D[C.s[i]].includes(a)))S.add(c)}return{...C,R:S}};
+const isFull=(C,D)=>C.R.size==C.s.reduce((m,v)=>m*D[v].length,1);
+const ckey=C=>C.s+':'+sorted(C.R);
+/* leave out variables a constraint does not depend on */
+function trim(C,D){
+  for(let i=0;i<C.s.length&&C.s.length>1;i++){const ix=C.s.map((_,j)=>j).filter(j=>j!=i),P=proj(C,ix);
+    if(P.size*D[C.s[i]].length==C.R.size)return trim({...C,s:ix.map(j=>C.s[j]),R:P},D)}
+  return C}
+const tidy=(Cs,D)=>{const seen=new Set(),o=[];for(let C of Cs){C=trim(restrict(C,D),D);if(isFull(C,D))continue;const q=ckey(C);if(!seen.has(q)){seen.add(q);o.push(C)}}return o};
+/* all minimal weaker constraints */
+function weaker(C,D){
+  return cached('w'+C.s.map(v=>D[v].join('')).join(',')+'|'+sorted(C.R),()=>{
+    const r=C.s.length,out=new Map(),put=(ix,R)=>out.set(ix+':'+sorted(R),{ix,R}),all=C.s.map((_,i)=>i);
+    const go=(i,t)=>{if(i==r){const c=enc(t,n);if(!C.R.has(c))put(all,gen([...C.R,c],r));return}for(const a of D[C.s[i]])go(i+1,[...t,a])};go(0,[]);
+    if(r>1)all.forEach(i=>{const ix=all.filter(j=>j!=i);put(ix,proj(C,ix))});
+    const L=[...out.values()];
+    return L.filter(a=>a.ix.length<r||!L.some(b=>b!=a&&b.ix.length==r&&b.R.size<a.R.size&&[...b.R].every(c=>a.R.has(c))))})
+  .map(({ix,R})=>({s:ix.map(i=>C.s[i]),R,from:C.id??C.from}))}
+/* drop constraints that follow from a single other one */
+function prune(Cs){
+  return Cs.filter((a,i)=>!Cs.some((b,j)=>{if(i==j||!a.s.every(v=>b.s.includes(v)))return false;
+    const P=proj(b,a.s.map(v=>b.s.indexOf(v)));return[...P].every(c=>a.R.has(c))&&(b.s.length>a.s.length||P.size<a.R.size||j<i)}))}
+const graph=(V,D,Cs)=>{ /* union-find on (variable,value) */
+  const p={},find=x=>p[x]==x?x:p[x]=find(p[x]);for(const v of V)for(const a of D[v])p[v+'.'+a]=v+'.'+a;
+  for(const C of Cs)for(const c of C.R){const t=dec(c,n,C.s.length),r=find(C.s[0]+'.'+t[0]);t.forEach((a,i)=>{p[find(C.s[i]+'.'+a)]=find(r)})}
+  return(v,a)=>find(v+'.'+a)};
+/* one round of (2,3)-consistency, returns new domains */
+function pairs(V,D,Cs){
+  const R={},K=(i,j)=>i+'_'+j;tick(V.length**3*20);
+  for(const i of V)for(const j of V)if(i!=j)R[K(i,j)]=new Set(D[i].flatMap(a=>D[j].map(b=>a+n*b)));
+  for(const C of Cs)for(let i=0;i<C.s.length;i++)for(let j=0;j<C.s.length;j++)if(i!=j){const P=proj(C,[i,j]),q=K(C.s[i],C.s[j]);R[q]=new Set([...R[q]].filter(c=>P.has(c)))}
+  let N={...D};for(const C of Cs)C.s.forEach((v,i)=>{const P=proj(C,[i]);N[v]=N[v].filter(a=>P.has(a))});
+  for(let ch=true;ch;){ch=false;
+    for(const i of V)for(const j of V)if(i!=j){const q=R[K(i,j)];
+      for(const c of[...q]){const a=c%n,b=(c-a)/n;
+        if(!N[i].includes(a)||!N[j].includes(b)||V.some(l=>l!=i&&l!=j&&!N[l].some(d=>R[K(i,l)].has(a+n*d)&&R[K(j,l)].has(b+n*d)))){q.delete(c);ch=true}}
+      const m=N[i].filter(a=>N[j].some(b=>q.has(a+n*b)));if(m.length<N[i].length){N[i]=m;ch=true}}}
+  return N}
+/* linear algebra mod p: solve rows [coefficients…, right side], returns {x0, basis} or null */
+function solveLin(rows,m,p){
+  rows=rows.map(r=>r.map(a=>((a%p)+p)%p));const inv=a=>{for(let i=1;i<p;i++)if(a*i%p==1)return i},piv=[];let r=0;
+  for(let c=0;c<m&&r<rows.length;c++){const q=rows.findIndex((R,i)=>i>=r&&R[c]);if(q<0)continue;[rows[r],rows[q]]=[rows[q],rows[r]];
+    const s=inv(rows[r][c]);rows[r]=rows[r].map(a=>a*s%p);rows.forEach((R,i)=>{if(i!=r&&R[c]){const h=R[c];rows[i]=R.map((a,j)=>(a-h*rows[r][j]%p+p)%p)}});piv.push(c);r++}
+  if(rows.slice(r).some(R=>R[m]))return null;
+  const x0=Array(m).fill(0);piv.forEach((c,i)=>x0[c]=rows[i][m]);
+  const basis=[];for(let c=0;c<m;c++)if(!piv.includes(c)){const b=Array(m).fill(0);b[c]=1;piv.forEach((d,i)=>b[d]=(p-rows[i][c])%p);basis.push(b)}
+  return{x0,basis}}
+/* equations over Z_p that hold on a set of vectors */
+function equations(vs,m,p){const s=solveLin(vs.map(v=>[...v,1,0]),m+1,p);return s.basis.map(b=>[...b.slice(0,m),(p-b[m])%p])}
+/* ---------- the algorithm ---------- */
+const store=new Map();let depth=0;
+const show=(V,D)=>Object.fromEntries(V.map(v=>[v,[...D[v]]]));
+function solve(V,D,Cs){
+  const key=V.map(v=>v+'='+D[v].join('')).join(';')+'|'+Cs.map(ckey).sort().join('&');
+  let F=store.get(key);if(F)return F;
+  tick(50);if(++depth>400)throw new Error('limit');
+  F={V,D0:show(V,D),C0:Cs,ev:[],ok:null,sol:null};store.set(key,F);run(F,V,{...D},Cs);depth--;return F}
+function run(F,V,D,Cs){
+  const put=(t,o={})=>{const e={t,D:show(V,D),C:Cs,...o};F.ev.push(e);return e};
+  const end=(ok,sol,why)=>{F.ok=ok;F.sol=sol;put(ok?'yes':'no',{sol,why})};
+  const cut=N=>{D={...D,...N}};
+  for(;;){
+    /* 1 */
+    const base=Cs,N=pairs(V,D,Cs),gone=V.filter(v=>N[v].length<D[v].length);
+    const e1=put('cycle',{to:show(V,N),gone});
+    if(V.some(v=>!N[v].length))return end(false,null,'cycle');
+    cut(N);Cs=tidy(base,D);if(gone.length)continue;
+    if(V.every(v=>D[v].length==1)){const sol={};V.forEach(v=>sol[v]=D[v][0]);return end(true,sol)}
+    const free=V.filter(v=>D[v].length>1&&!Cs.some(C=>C.s.includes(v)));
+    if(free.length){const M={};free.forEach(v=>M[v]=[D[v][0]]);put('free',{gone:free,to:{...show(V,D),...M}});cut(M);
+      if(V.every(v=>D[v].length==1)){const sol={};V.forEach(v=>sol[v]=D[v][0]);return end(true,sol)}}
+    /* 2 */
+    let shrunk=false,tested=[];
+    for(const v of V){for(const P of maxi(D[v])){
+      const G={[v]:P};
+      for(let ch=true;ch;){ch=false;for(const C of Cs)for(const i of C.s)if(G[i])for(const j of C.s)if(!G[j]){
+        const R=proj(C,[C.s.indexOf(i),C.s.indexOf(j)]),p={},find=x=>p[x]==x?x:p[x]=find(p[x]);D[j].forEach(b=>p[b]=b);
+        for(const b of G[i]){const im=D[j].filter(y=>b.some(x=>R.has(x+n*y)));im.forEach(y=>p[find(y)]=find(im[0]))}
+        const m={};D[j].forEach(y=>(m[find(y)]??=[]).push(y));const Q=Object.values(m);if(Q.length>1){G[j]=Q;ch=true}}}
+      const X=V.filter(u=>G[u]);if(X.length<2)continue;
+      const PCs=Cs.flatMap(C=>{const ix=C.s.map((_,i)=>i).filter(i=>G[C.s[i]]);return ix.length?[{s:ix.map(i=>C.s[i]),R:proj(C,ix),from:C.id??C.from}]:[]});
+      const comp=graph(X,Object.fromEntries(X.map(u=>[u,D[u]])),PCs),M={},sub=[];
+      for(const u of X)M[u]=D[u].filter(a=>{const E={};X.forEach(z=>E[z]=z==u?[a]:D[z].filter(b=>comp(z,b)==comp(u,a)));if(X.some(z=>!E[z].length))return false;
+        const S=solve(X,E,tidy(PCs,E));sub.push({l:[u,a],F:S});return S.ok});
+      tested.push({X,G,sub});
+      if(X.some(u=>M[u].length<D[u].length)){put('irred',{X,G,sub,to:{...show(V,D),...M},gone:X.filter(u=>M[u].length<D[u].length)});
+        if(X.some(u=>!M[u].length))return end(false,null,'irred');cut(M);Cs=tidy(Cs,D);shrunk=true;break}}
+      if(shrunk)break}
+    if(shrunk)continue;
+    put('irred',{tested,gone:[]});
+    /* 3 */
+    {const We=tidy(Cs.flatMap(C=>weaker(C,D)),D),M={},sub=[];
+     for(const v of V)M[v]=D[v].filter(a=>{const E={...show(V,D),[v]:[a]},S=solve(V,E,tidy(We,E));sub.push({l:[v,a],F:S});return S.ok});
+     const g=V.filter(v=>M[v].length<D[v].length);put('weak',{sub,W:We,to:M,gone:g});
+     if(V.some(v=>!M[v].length))return end(false,null,'weak');
+     if(g.length){cut(M);Cs=tidy(Cs,D);continue}}
+    /* 4, 5, 6: strong subuniverses */
+    let hit=null;
+    for(const[t,fn]of[['ba',BA],['cen',central],['pc',PC]]){
+      const v=V.find(v=>D[v].length>1&&fn(D[v]));
+      if(v===undefined){put(t,{none:true});continue}
+      const B=fn(D[v]),to=t=='pc'?B[0]:B;put(t,{v,B:to,P:t=='pc'?B:null,to:{...show(V,D),[v]:to},gone:[v]});cut({[v]:to});Cs=tidy(Cs,D);hit=t;break}
+    if(hit)continue;
+    /* 7–13: linear case */
+    const L=[];for(const v of V){let size=1,mine=[];
+      for(const P of maxi(D[v])){const l=linear(D[v],P);if(!l)continue;const t=[...mine,{x:v,P,p:l.p,w:l.v}],
+        m=new Set(D[v].map(a=>t.map(c=>c.P.findIndex(b=>b.includes(a))).join())).size;if(m==size*l.p){mine=t;size=m}}
+      if(D[v].length>1&&!mine.length)throw new Error('no strong subuniverse');L.push(...mine)}
+    const num=(c,a)=>c.w[c.P.findIndex(b=>b.includes(a))],primes=[...new Set(L.map(c=>c.p))];
+    const sys=[];for(const C of Cs)for(const p of primes){const ix=L.map((c,i)=>i).filter(i=>L[i].p==p&&C.s.includes(L[i].x));if(!ix.length)continue;
+      const vs=new Map();for(const c of C.R){const t=dec(c,n,C.s.length),u=ix.map(i=>num(L[i],t[C.s.indexOf(L[i].x)]));vs.set(u.join(),u)}
+      for(const q of equations([...vs.values()],ix.length,p)){const row=Array(L.length+1).fill(0);ix.forEach((i,j)=>row[i]=q[j]);row[L.length]=q[ix.length];sys.push({p,row,id:C.id??C.from})}}
+    const Eq=[];
+    for(;;){
+      const sols=primes.map(p=>({p,ix:L.map((c,i)=>i).filter(i=>L[i].p==p)})).map(g=>({...g,s:solveLin([...sys,...Eq].filter(e=>e.p==g.p).map(e=>[...g.ix.map(i=>e.row[i]),e.row[L.length]]),g.ix.length,g.p)}));
+      if(sols.some(g=>!g.s)){put('lin',{L,sys,Eq:[...Eq],none:true});return end(false,null,'lin')}
+      const par=sols.flatMap(g=>g.s.basis.map(b=>({p:g.p,g,b})));
+      const phi=a=>{const x=Array(L.length).fill(0);sols.forEach(g=>g.ix.forEach((i,j)=>x[i]=g.s.x0[j]));par.forEach((q,m)=>q.g.ix.forEach((i,j)=>x[i]=(x[i]+a[m]*q.b[j])%q.p));return x};
+      const box=x=>{const E={};for(const v of V)E[v]=D[v].filter(a=>L.every((c,i)=>c.x!=v||num(c,a)==x[i]));return E};
+      const ask=(T,x)=>{const E=box(x);return solve(V,E,tidy(T,E))};
+      const zero=par.map(()=>0),unit=(i,t=1)=>zero.map((_,j)=>j==i?t:0),F0=ask(Cs,phi(zero));
+      put('lin',{L,sys,Eq:[...Eq],x:phi(zero),to:box(phi(zero)),dim:par.length,par:par.map(q=>({p:q.p,b:L.map((_,i)=>{const j=q.g.ix.indexOf(i);return j<0?0:q.b[j]})})),F:F0});
+      if(F0.ok)return end(true,F0.sol);
+      if(!par.length)return end(false,null,'lift');
+      /* 10, 11: crucial instance */
+      let T=prune(Cs);const pts=[zero,...zero.map((_,i)=>unit(i))],bad=T=>pts.find(a=>!ask(T,phi(a)).ok);
+      for(let ch=true;ch;){ch=false;for(let i=0;i<T.length;i++){const O=prune(tidy([...T.slice(0,i),...T.slice(i+1),...weaker(T[i],D)],D));if(bad(O)){T=O;ch=true;break}}}
+      const b=bad(T),used=V.filter(v=>T.some(C=>C.s.includes(v))),comp=graph(used,D,T),linked=used.every(v=>D[v].every(a=>comp(v,a)==comp(v,D[v][0])));
+      const shift=a=>phi(a.map((t,i)=>(t+b[i])%par[i].p));
+      let eq=null,pr=null,asked=0;const q=(a)=>{asked++;return ask(T,shift(a)).ok};
+      if(linked){ /* 13: codimension 1 or empty (Theorem 44) */
+        const hits=par.map((_,i)=>{for(let t=1;t<par[i].p;t++)if(q(unit(i,t)))return t;return 0});
+        if(hits.some(t=>t)){pr=par[hits.findIndex(t=>t)].p;const inv=(a,p)=>{for(let i=1;i<p;i++)if(a*i%p==1)return i;return 0};
+          const c=hits.map(t=>t?inv(t,pr):0);eq=[...c,(1+c.reduce((s,x,i)=>s+x*b[i],0))%pr]}
+      }else{ /* 12: solve with a prefix fixed, on the linked parts */
+        const ext=(pre)=>{asked++;for(let c=0;;){ /* some continuation of the prefix */
+          const rest=par.slice(pre.length).map(q=>q.p),tot=rest.reduce((a,b)=>a*b,1);
+          for(c=0;c<tot;c++){let r=c;const a=[...pre,...rest.map(p=>{const t=r%p;r=(r-t)/p;return t})];if(ask(T,phi(a)).ok)return true}return false}};
+        if(ext([]))for(let i=0;i<par.length&&!eq;i++){const tst=[zero.slice(0,i+1),...zero.slice(0,i+1).map((_,j)=>unit(j).slice(0,i+1))];if(tst.every(ext))continue;
+          pr=par[i].p;const val=pre=>{for(let t=0;t<pr;t++)if(ext([...pre,t]))return t},t0=val(zero.slice(0,i)),c=[];
+          for(let j=0;j<i;j++)c.push(par[j].p==pr?(val(unit(j).slice(0,i))-t0+pr)%pr:0);
+          eq=[...c.map(x=>(pr-x)%pr),1,...zero.slice(i+1),t0]}}
+      if(!eq){put('eq',{T,linked,asked,none:true,L});return end(false,null,'eq')}
+      /* translate Σ c_j y_j = c0 into the coordinates of the quotients: y_j is the free coordinate of basis vector j */
+      const row=Array(L.length+1).fill(0);par.forEach((Q,j)=>{if(eq[j]){const m=Q.b.findIndex((t,z)=>t==1&&par.every((R,y)=>y==j||R.g!=Q.g||!R.b[z])&&Q.g.s.x0[z]==0);row[Q.g.ix[m]]=eq[j]}});row[L.length]=eq[eq.length-1];
+      const ne={p:pr,row,extra:true};put('eq',{T,linked,asked,eq:ne,L});Eq.push(ne)}
+  }}
+function brute(V,D,Cs){const s={};return (function go(i){if(i==V.length)return{...s};for(const a of D[V[i]]){s[V[i]]=a;if(Cs.every(C=>!C.s.every(v=>V.indexOf(v)<=i)||C.R.has(enc(C.s.map(v=>s[v]),n)))){const r=go(i+1);if(r)return r}}return null})(0)}
+return{A,gen,subs,closed,BA,central,isCentral,PC,cong,maxi,linear,absorbs,solve,brute,weaker,proj,dec:(c,r)=>dec(c,n,r),enc:t=>enc(t,n),W,work:()=>work,store}}
+/* ---------- algebras and examples ---------- */
+const table=(n,k,fn)=>[...Array(powr(n,k))].map((_,c)=>fn(...dec(c,n,k)));
+const alg=(el,k,fn,name,tx)=>({n:el.length,el:[...el],k,f:table(el.length,k,fn),name,tx});
+const win=(a,b)=>a==b?a:(a-b+3)%3==1?a:b;
+const ALG={
+and:alg('01',2,(x,y)=>x&y,'{0, 1} with minimum','The operation is w(x, y) = x ∧ y. The invariant relations are those defined by Horn clauses.'),
+maj:alg('01',3,(x,y,z)=>x+y+z>1?1:0,'{0, 1} with majority','The operation w(x, y, z) is the majority. The invariant relations are those defined by 2-clauses.'),
+rps:alg('RPS',2,win,'Rock, paper, scissors','The operation w(x, y) gives the winner: paper beats rock, scissors beat paper, rock beats scissors.'),
+z2:alg('01',3,(x,y,z)=>x^y^z,'Z₂ with x + y + z','The operation is w(x, y, z) = x + y + z mod 2. The invariant relations are the solution sets of linear equations over Z₂.'),
+mix:alg('∗01',3,(x,y,z)=>{const s=[x,y,z].filter(a=>a==2).length%2;return s?2:x+y+z?1:0},'{∗, 0, 1}, where ∗ counts as 0','The operation is x + y + z mod 2, where ∗ counts as 0. A result 0 becomes ∗ only if all three arguments are ∗.'),
+low:alg('abc',3,(x,y,z)=>{const r=[x,y,z].filter(a=>a!=2),c=3-r.length;return c%2?2:c?r[0]:Math.max(...r)},'{a, b, c}, a semilattice above Z₂','Count c as 1, and a and b as 0. An odd sum gives c. Otherwise w(x, y, z) is the only argument that is not c, or the maximum if there is no c, with a < b.'),
+z4:alg('0123',3,(x,y,z)=>(x-y+z+4)%4,'Z₄','The table shows x − y + z mod 4. It generates the same clone as the weak near-unanimity operation x₁ + x₂ + x₃ + x₄ + x₅ mod 4, but is easier to compute with.'),
+all:alg('RPS01',3,(x,y,z)=>{const l=[x,y,z].filter(a=>a>2);return l.length?3+l.filter(a=>a==4).length%2:win(win(x,y),z)},'Rock, paper, scissors with 0 and 1','If one of the arguments is a number, w adds the numbers mod 2 and ignores the rest. Otherwise it is the rock-paper-scissors product (xy)z.')};
+const odd=(t,o)=>t.filter(a=>a==o).length%2,sum=(co,b,m)=>(...t)=>t.reduce((s,a,i)=>s+co[i]*a,0)%m==b;
+const O=[0,1,2],Z=[3,4];
+const EX={
+horn:{t:'Horn clauses',a:'and',d:'0 absorbs every domain. Look at how one variable after another is reduced to 0, although nothing was decided by consistency.',V:'xyzw',c:[['xyz','x∧y → z',(x,y,z)=>!(x&&y)||z],['zwx','z∧w → x',(z,w,x)=>!(z&&w)||x],['yw','y → w',(y,w)=>!y||w],['xyw','¬(x∧y∧w)',(x,y,w)=>!(x&&y&&w)]]},
+twosat:{t:'2-SAT',a:'maj',d:'Majority has no binary absorption, but every one-element set is central. One reduction is enough here, and consistency does the rest.',V:'xyzw',c:[['xy','x ∨ y',(x,y)=>x||y],['yz','y → z',(x,y)=>!x||y],['zw','¬(z ∧ w)',(x,y)=>!x||!y],['xw','w → x',(x,y)=>x||!y]]},
+rps:{t:'Rock, paper, scissors',a:'rps',d:'The domains of z and w have two elements and get reduced by absorption. On the full domain nothing absorbs: it is polynomially complete, so any value may be chosen.',V:'xyzw',D:{z:[0,1],w:[1,2]},c:[['xy','R₁(x, y)','PR SP RS'],['xz','R₂(x, z)','PP SP RR'],['yw','R₃(y, w)','RP PS SS PP'],['xw','R₄(x, w)','RP PS SP SS']]},
+linear:{t:'Equations mod 2',a:'z2',d:'The purely linear case: no reduction is possible, and the equations are solved directly.',V:'xyzw',c:[['xyz','x+y+z = 1',sum([1,1,1],1,2)],['xyw','x+y+w = 0',sum([1,1,1],0,2)],['yzw','y+z+w = 1',sum([1,1,1],1,2)]]},
+irreducible:{t:'Irreducibility',a:'z4',d:'This instance is cycle-consistent, but it has no solution. The irreducibility check finds that out before any equation is solved.',V:'xyz',c:[['xyz','x+y+2z = 0',sum([1,1,2],0,4)],['xyz','x+2y+z = 0',sum([1,2,1],0,4)],['xyz','2x+y+z = 2',sum([2,1,1],2,4)]]},
+weaker:{t:'Weaker constraints',a:'z4',d:'Here it is enough to replace every constraint by all weaker ones. Already then no value of x is left.',V:'xyz',c:[['xyz','x+y+z = 0',sum([1,1,1],0,4)],['xyz','x+y+2z = 0',sum([1,1,2],0,4)],['xyz','x+y+3z = 1',sum([1,1,3],1,4)]]},
+absorb:{t:'Absorption, then equations',a:'mix',d:'Here ∗ counts as 0. First ∗ disappears from every domain by absorption. What remains is a linear system over Z₂.',V:'xyzw',c:[['xyz','x+y+z = 1',(...t)=>odd(t,2)==1],['xyw','x+y+w = 0',(...t)=>odd(t,2)==0],['yzw','y+z+w = 1',(...t)=>odd(t,2)==1]]},
+quotient:{t:'Equations, then absorption',a:'low',d:'Now the linear part is on top. The equations choose a block, {a, b} or {c}, for each variable. Open the subinstance of the last linear step: inside the blocks, b absorbs.',V:'xyzw',c:[['yzw','R₁(y, z, w)','bac cbb abc caa acb'],['xyw','R₂(x, y, w)','acc bba aab']]},
+lift:{t:'A solution that does not lift',a:'z4',d:'The first solution of the equations mod 2 does not come from a solution mod 4. The algorithm finds the missing equation, adds it and tries again.',V:'xyz',c:[['xyz','x+y+z = 0',sum([1,1,1],0,4)],['xyz','x+y+3z = 0',sum([1,1,3],0,4)],['xyz','x+3y+z = 2',sum([1,3,1],2,4)]]},
+nolift:{t:'No solution lifts',a:'z4',d:'The equations have solutions mod 2, but none of them lifts. The search for a missing equation shows that the instance has no solution.',V:'xyz',c:[['xyz','x+y+z = 0',sum([1,1,1],0,4)],['xyz','x+y+2z = 0',sum([1,1,2],0,4)],['xyz','2x+2y+z = 2',sum([2,2,1],2,4)]]},
+all:{t:'Three types in one run',a:'all',d:'Absorption, a polynomially complete congruence and linear equations, one after another. The constraint on u and x says: x is a number, or x = u.',V:'uvxwyz',D:{u:O,v:O,y:Z,z:Z},c:[['uv','v beats u',(a,b)=>b==(a+1)%3],['ux','x ∈ {0,1} or x=u',(u,x)=>x>2||x==u],['vw','w ∈ {0,1} or w=v',(u,x)=>x>2||x==u],['xyz','x+y+z = 1',(...t)=>odd(t,4)==1],['wyz','w+y+z = 0',(...t)=>odd(t,4)==0]]}};
+/* ---------- state ---------- */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ex='absorb',E,A,I,stack=[],sel=null,timer=0;
+const el=a=>esc(A.el[a]),set=B=>'{'+B.map(el).join(', ')+'}',vn=v=>`<i>${esc(v)}</i>`,list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const top_=()=>stack[stack.length-1];
+function build(a,V,D0,cons,limit){
+  A=a;E=Engine(a,limit);const D={};for(const v of V)D[v]=D0?.[v]||a.el.map((_,i)=>i);
+  const Cs=cons.map(([s,name,R],i)=>{s=[...s];let g;
+    if(typeof R=='string')g=R.split(/\s+/).filter(Boolean).map(t=>E.enc([...t].map(c=>a.el.indexOf(c))));
+    else g=[...Array(powr(a.n,s.length)).keys()].filter(c=>{const t=E.dec(c,s.length);return t.every((x,i)=>D[s[i]].includes(x))&&R(...t)});
+    return{s,R:E.gen(g,s.length),id:i}});
+  I={V,D,Cs,names:cons.map(c=>c[1])};
+  const F=E.solve(V,D,Cs);I.brute=E.brute(V,D,Cs);stack=[{F,i:0,l:'Your instance'}]}
+function open_(k,keep){ex=k;const x=EX[k];build(ALG[x.a],[...x.V],x.D,x.c,1e9);stack[0].l='Main instance';sel=null;$('ds').textContent=x.d;if(!keep)history.replaceState(null,'','#'+k);chips();algebra();draw()}
+const chips=()=>{$('ex').innerHTML=Object.entries(EX).map(([k,x])=>`<button data-k="${k}" aria-pressed="${k==ex}">${x.t}</button>`).join('')};
+/* ---------- words ---------- */
+const RAIL=[['cycle','Cycle-consistency'],['irred','Irreducibility'],['weak','Weaker constraints'],['ba','Binary absorption'],['cen','Central subuniverse'],['pc','PC congruence'],['lin','Linear equations']];
+const cname=C=>C.id!==undefined?I.names[C.id]:C.from!==undefined?I.names[C.from]+' ′':'R';
+const changed=e=>!!(e.gone&&e.gone.length)||['yes','no','lin','eq'].includes(e.t);
+const lost=(e,v)=>e.D[v].filter(a=>!e.to[v].includes(a));
+const losses=e=>list(e.gone.map(v=>`${e.to[v].length?set(lost(e,v)):'every value'} from ${vn(v)}`)).replace(/every value from (?=.*every value)/g,'').replace(/^([^{]*)every value from/,'every value from $1').replace(/  +/g,' ');
+const T43='<p class="th m"><b>Theorem 43.</b> Let the instance be cycle-consistent and irreducible, and let B be a binary absorbing, central or PC subuniverse of the domain of x. If there is a solution, then there is one with x in B.</p>';
+const sub='₀₁₂₃₄₅₆₇₈₉';
+const qn=(L,i)=>{const s=L.filter(c=>c.x==L[i].x);return`<i class="o">${esc(L[i].x)}</i>`+(s.length>1?sub[s.indexOf(L[i])+1]:'')};
+const eqn=(L,e)=>{const t=e.row.slice(0,-1).map((c,i)=>c?(c>1?c+' ':'')+qn(L,i):'').filter(Boolean);return`${t.join(' + ')||'0'} = ${e.row[L.length]} <small>(mod ${e.p})</small>`};
+const sols=(L,sys)=>{let r=[[]];for(const c of L)r=r.flatMap(t=>[...Array(c.p).keys()].map(a=>[...t,a]));return r.filter(t=>sys.every(e=>(t.reduce((s,a,i)=>s+a*e.row[i],0)-e.row[L.length])%e.p==0))};
+const uniq=L=>{const s=new Set();return L.filter(e=>{const k=e.p+':'+e.row;if(s.has(k)||e.row.every(a=>!a))return false;s.add(k);return true})};
+const kids=(l,note)=>l.length?`<p>${note}</p><div class="sub">${l.map(([t,F],i)=>`<button data-s="${i}" class="${F.ok?'':'n'}">${t} ${F.ok?'✓':'✗'}</button>`).join('')}</div>`:'';
+let subs_=[];
+function words(F,i){
+  const e=F.ev[i];subs_=[];const S=(l,n)=>{subs_=l;return kids(l,n)};
+  const fix=s=>s.map(({l:[v,a],F})=>[`${vn(v)} = ${el(a)}`,F,`${v} = ${A.el[a]}`]);
+  switch(e.t){
+  case'cycle':return e.gone.length?`<h2>Remove ${losses(e)}</h2><p>The page enforces (2,3)-consistency, which implies cycle-consistency: a pair of values stays only if every third variable has a value that fits both. The removed values are left without a partner for some variable.</p><p>${F.V.some(v=>!e.to[v].length)?'A domain is now empty.':'The domains have changed, so the algorithm starts again from the top.'}</p>`:
+    `<h2>The instance is cycle-consistent</h2><p>Take any variable, any of its values and any closed walk through the constraints. Going round, you can always return to the value you started with. So nothing is removed.</p>`;
+  case'free':return`<h2>${list(e.gone.map(vn))}: any value will do</h2><p>${e.gone.length>1?'These variables occur':'This variable occurs'} in no constraint any more. The page takes the first value.</p>`;
+  case'irred':if(e.gone.length)return`<h2>Not irreducible: remove ${losses(e)}</h2><p>The constraints carry a congruence from one domain to the next. This links the blocks of ${list(e.X.map(vn))}, shown in matching colours. Each block gives a smaller instance on these variables, where one value is fixed at a time.</p>${S(fix(e.sub),'A value stays if its subinstance has a solution:')}`;
+    {const t=e.tested.flatMap(t=>t.sub);return`<h2>The instance is irreducible</h2><p>${e.tested.length?`The algorithm carries each maximal congruence through the constraints and solves the instances on the linked blocks. ${t.length?'Every value has a solution there.':''}`:'No maximal congruence can be carried from one variable to another, so there is nothing to check.'}</p>${t.length?S(fix(t),'The subinstances:'):''}`}
+  case'weak':return`<h2>${e.gone.length?'Remove '+losses(e):'Weaker constraints remove nothing'}</h2><p>Replace every constraint by all weaker ones. This gives ${e.W.length||'no'} constraint${e.W.length==1?'':'s'}. Then fix one value at a time and solve the weaker instance.</p>${S(fix(e.sub),e.gone.length?'A value without a solution here has none in the original instance either:':'Every value extends to a solution of the weaker instance:')}`;
+  case'ba':return e.none?`<h2>No binary absorption</h2><p>No domain has a proper binary absorbing subuniverse.</p>`:
+    `<h2>Reduce ${vn(e.v)} to ${set(e.B)}</h2><p>${set(e.B)} is a binary absorbing subuniverse of ${set(e.D[e.v])}: some binary term t satisfies t(a, b) ∈ B and t(b, a) ∈ B for all b in B and a in the domain.${(t=>t?` Here t(x, y) = ${t} works.`:'')(term(e.B,e.D[e.v]))}</p>${T43}`;
+  case'cen':return e.none?`<h2>No central subuniverse</h2><p>No domain has a proper central subuniverse.</p>`:
+    `<h2>Reduce ${vn(e.v)} to ${set(e.B)}</h2><p>${set(e.B)} is a central subuniverse of ${set(e.D[e.v])}: it is absorbing, and for a outside C, the pair (a, a) is not generated by {a} × C and C × {a}.</p>${T43}`;
+  case'pc':return e.none?`<h2>No PC congruence</h2><p>No domain has a suitable polynomially complete quotient. ${F.ev[i+1]?.t=='lin'?'By Lemma 13, every domain with more than one element now has a linear congruence.':''}</p>`:
+    `<h2>Reduce ${vn(e.v)} to ${set(e.B)}</h2><p>The quotient of ${set(e.D[e.v])} by the congruence with blocks ${e.P.map(set).join(', ')} is polynomially complete, without binary absorption or centre. Then every block is as good as any other, and the page takes the first.</p>${T43}`;
+  case'lin':{const L=e.L,sys=[...uniq(e.sys),...e.Eq];
+    const eqs=`<ul class="eqs m">${sys.map(q=>`<li class="${q.extra?'new':''}">${eqn(L,q)}${q.extra?' · found':''}</li>`).join('')||'<li>no equations</li>'}</ul>`;
+    const cl=`<p>Every domain with more than one element has a linear quotient: ${L.map((c,i)=>`${qn(L,i)} = ${[...c.P].map((b,j)=>[c.w[j],b]).sort((a,b)=>a[0]-b[0]).map(([w,b])=>`${w} on ${set(b)}`).join(', ')}`).join('; ')}.</p>`;
+    if(e.none)return`<h2>The equations have no solution</h2>${cl}<p>On the quotients the constraints become linear equations:</p>${eqs}<p>They contradict each other, so the instance has no solution.</p>`;
+    const all=sols(L,sys),x=e.x+'';
+    return`<h2>${e.F.ok?'This solution of the equations lifts':'This solution of the equations does not lift'}</h2>${cl}<p>On the quotients the constraints become linear equations:</p>${eqs}<p>Solutions (${L.map((_,i)=>qn(L,i)).join(', ')}), the tested one marked:</p><div class="pts m">${all.slice(0,40).map(t=>`<span class="${t+''==x?'t':''}">${t.join(' ')}</span>`).join('')}${all.length>40?`<span>… ${all.length} in total</span>`:''}</div>${S([['tested solution',e.F,'tested solution']],'It chooses a block in every domain. The original constraints on these smaller domains are a subinstance:')}`}
+  case'eq':{const L=e.L,p=F.ev[i-1],sys=[...uniq(p.sys),...p.Eq],all=sols(L,sys);
+    const pr=`<p>The algorithm weakens the constraints one by one, as long as some solution of the equations still does not lift. ${e.T.length} constraint${e.T.length==1?' is':'s are'} left, shown on the left. The instance is now crucial, and it is ${e.linked?'linked':'not linked'}.</p>`;
+    const th=e.linked?'<p class="th m"><b>Theorem 44.</b> For a crucial, linked instance of this kind, the solutions of the equations that lift form an affine subspace of codimension 1, or there are none, or all of them lift.</p>':'<p>An instance that is not linked falls apart into instances on smaller domains. They show directly which solutions of the equations lift.</p>';
+    if(e.none)return`<h2>No solution of the equations lifts</h2>${pr}${th}<p>${e.asked} further test${e.asked==1?'':'s'} found no solution that lifts. So there is none, and the instance has no solution.</p>`;
+    const ok=t=>(t.reduce((s,a,i)=>s+a*e.eq.row[i],0)-e.eq.row[L.length])%e.eq.p==0;
+    return`<h2>A missing equation</h2>${pr}${th}<p>${e.asked} further test${e.asked==1?'':'s'} determine${e.asked==1?'s':''} the equation:</p><ul class="eqs m"><li class="new">${eqn(L,e.eq)}</li></ul><p>It excludes these solutions, and the system is solved again:</p><div class="pts m">${all.slice(0,40).map(t=>`<span class="${ok(t)?'':'x'}">${t.join(' ')}</span>`).join('')}</div>`}
+  case'yes':return`<h2>There is a solution</h2><p class="m" style="font-size:21px">${F.V.map(v=>`${vn(v)} = ${el(e.sol[v])}`).join(', ')}</p>${stack.length<2?summary():back()}`;
+  case'no':return`<h2>There is no solution</h2><p>${{cycle:'A domain became empty.',irred:'No value is left for one of the variables.',weak:'Even the weaker instance has no solution for one of the variables.',lin:'The linear equations contradict each other.',lift:'The equations had only one solution, and it does not lift.',eq:'The equations have solutions, but none of them lifts.'}[e.why]}</p>${stack.length<2?summary():back()}`}
+}
+const summary=()=>`<p>Checking all assignments one by one gives the same answer.</p><p>The algorithm solved ${E.store.size-1} different subinstance${E.store.size==2?'':'s'} along the way.</p>`;
+const back=()=>'<p>This was a subinstance. Use the links above the steps to go back.</p>';
+/* a shortest-found binary term that shows absorption */
+function term(B,D){
+  if(A===ALG.z4)return'';const P=D.flatMap(a=>D.map(b=>[a,b])),ok=t=>P.every(([a,b],i)=>!(B.includes(a)||B.includes(b))||B.includes(t[i])),S=new Map([[P.map(p=>p[0])+'','x'],[P.map(p=>p[1])+'','y']]);
+  for(let d=0;d<3;d++){const L=[...S].map(([t,n])=>[t.split(',').map(Number),n]);if(L.length**A.k>60000)return'';
+    for(let c=0;c<L.length**A.k;c++){const u=dec(c,L.length,A.k).map(i=>L[i]),t=P.map((_,i)=>E.W(...u.map(q=>q[0][i])));if(!S.has(t+'')){const n=`w(${u.map(q=>q[1]).join(', ')})`;if(ok(t))return n;S.set(t+'',n)}}}
+  return''}
+/* ---------- drawing ---------- */
+function rail(F,i){
+  let s=0,r=1;for(let j=0;j<i;j++)if(F.ev[j].gone?.length){s=j+1;r++}
+  const now=F.ev[i].t,st={};for(let j=s;j<=i;j++){const e=F.ev[j],k=e.t=='eq'?'lin':e.t;st[k]=e.gone?.length?['hit',e.v?`${esc(e.v)} → ${set(e.B)}`:'values removed']:e.t=='eq'?['hit',e.none?'nothing lifts':'equation found']:e.t=='lin'?['hit',e.none?'no solution':e.F.ok?'solution lifts':'solution does not lift']:['','nothing to do']}
+  const cur=now=='eq'?'lin':now;
+  $('rd').textContent=`Round ${r}. After every reduction the algorithm starts again from the top.`;
+  $('rail').innerHTML=RAIL.map(([k,t])=>`<li class="${st[k]?st[k][0]:'wait'}${k==cur?' on':''}"${k==cur?' aria-current="step"':''}>${t}${st[k]?`<span>${st[k][1]}</span>`:''}</li>`).join('')}
+function picture(F,i){
+  const e=F.ev[i],V=F.V,W=Math.max(300,$('st').clientWidth||600),Cs=e.t=='eq'?e.T:e.C,r=W<420?15:18,gap=r*2+7;
+  const n=Math.max(...V.map(v=>F.D0[v].length)),H=n*gap+14,X=j=>W*(j+.5)/V.length,bw=Math.min(142,W/Math.min(3,Math.max(1,Cs.length))-8),per=Math.max(1,Math.floor(W/(bw+8))),y0=34,yb=y0+H+64;
+  const rows=Math.ceil(Cs.length/per),pos=j=>{const row=Math.floor(j/per),m=Math.min(per,Cs.length-row*per);return[W*((j%per)+.5)/m,yb+row*58]};
+  const TH=Cs.length?yb+(rows-1)*58+26:y0+H+10;$('st').setAttribute('viewBox',`0 0 ${W} ${TH}`);$('st').style.height=TH+'px';
+  const nxt=e.gone?.length?e.to:null,G={};
+  if(e.t=='irred'&&e.gone.length){ /* matching colours along the links */
+    const f=e.X[0];Object.entries(e.G).forEach(([v,P])=>P.forEach((b,j)=>b.forEach(a=>G[v+a]=j)));
+    const bl=Object.fromEntries(e.X.map(v=>[v,{}]));e.G[f].forEach((b,j)=>b.forEach(a=>bl[f][a]=j));
+    for(let k=0;k<e.X.length;k++)for(const C of e.C)for(const u of C.s)for(const v of C.s)if(bl[u]&&bl[v]&&u!=v)for(const c of C.R){const t=E.dec(c,C.s.length),a=t[C.s.indexOf(u)],b=t[C.s.indexOf(v)];if(bl[u][a]!==undefined&&bl[v][b]===undefined)bl[v][b]=bl[u][a]}
+    e.X.forEach(v=>Object.entries(bl[v]).forEach(([a,j])=>G[v+a]=j))}
+  if(e.t=='pc'&&e.v)e.P.forEach((b,j)=>b.forEach(a=>G[e.v+a]=j));
+  const L=(e.t=='lin'||e.t=='eq')&&e.L;if(L)L.forEach(c=>{if(L.find(d=>d.x==c.x)==c)c.P.forEach((b,j)=>b.forEach(a=>G[c.x+a]=c.w[j]))});
+  let o='';
+  Cs.forEach((C,j)=>{const[x,y]=pos(j),on=sel!=null&&sel==j;C.s.forEach(v=>o+=`<line x1="${X(V.indexOf(v))}" y1="${y0+H}" x2="${x}" y2="${y}" stroke="var(${on?'--a':'--rule'})" stroke-width="${on?3:1.5}"/>`)});
+  V.forEach((v,j)=>{const x=X(j),w=r+9;
+    o+=`<text x="${x}" y="15" font-size="22" font-weight="600">${esc(v)}</text><rect x="${x-w}" y="${y0}" width="${2*w}" height="${H}" rx="${w}" fill="var(--bg)" stroke="var(--mut)" stroke-width="1.5"/>`;
+    F.D0[v].forEach((a,k)=>{const y=y0+7+gap/2+k*gap+(n-F.D0[v].length)*gap/2,has=e.D[v].includes(a),go=has&&nxt&&!nxt[v].includes(a),keep=has&&nxt&&nxt[v].length<e.D[v].length&&!go,s=e.t=='yes',pick=L&&e.to&&e.to[v].includes(a)&&e.D[v].length>e.to[v].length;
+      if(!has){o+=`<circle cx="${x}" cy="${y}" r="2.5" fill="var(--rule)"/>`;return}
+      const fill=s?'var(--okb)':G[v+a]!==undefined?`var(--b${G[v+a]%5})`:go?'var(--nob)':keep?'var(--okb)':'var(--soft)';
+      o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(${go?'--no':keep||s?'--ok':pick?'--ink':'--mut'})" stroke-width="${go||keep||s||pick?3:1}" ${go?'stroke-dasharray="4 4"':''}/><text x="${x}" y="${y+1}" font-size="${r+3}">${el(a)}</text>`;
+      if(go)o+=`<path d="M${x-r*.7} ${y+r*.7}L${x+r*.7} ${y-r*.7}" stroke="var(--no)" stroke-width="2"/>`})});
+  Cs.forEach((C,j)=>{const[x,y]=pos(j),on=sel===j,nm=cname(C),f=Math.min(17,(bw-10)/(nm.length*.5));
+    o+=`<g data-c="${j}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Constraint ${esc(nm)}, show tuples"><rect x="${x-bw/2}" y="${y-20}" width="${bw}" height="42" rx="6" fill="var(${on?'--soft':'--bg'})" stroke="var(${on?'--a':'--mut'})" stroke-width="${on?3:1.5}"/><text x="${x}" y="${y+1}" font-size="${f}">${esc(nm)}</text></g>`});
+  $('st').innerHTML=o;
+  const C=sel!=null&&Cs[sel];$('tu').innerHTML=C?`<span class="m">${esc(cname(C))}</span> on (${C.s.map(vn).join(', ')}), ${C.R.size} tuples:<br><span class="m">${[...C.R].sort((a,b)=>a-b).slice(0,70).map(c=>E.dec(c,C.s.length).map(el).join('')).join('&ensp;')}${C.R.size>70?' …':''}</span>`:
+    Cs.length?`Click a constraint to see its tuples.${Cs.some(C=>C.id===undefined)?' A prime ′ marks a constraint that has been weakened or projected.':''}`:'No constraint is left that excludes anything.'}
+function draw(){
+  const t=top_(),{F,i}=t;
+  $('bc').innerHTML=stack.map((s,j)=>j==stack.length-1?`<b>${esc(s.l)}</b>`:`<button data-j="${j}">${esc(s.l)}</button> ›`).join('');
+  $('ps').max=F.ev.length-1;$('ps').value=i;$('ct').textContent=`Step ${i+1} of ${F.ev.length}`;$('ps').setAttribute('aria-valuetext',`Step ${i+1} of ${F.ev.length}`);
+  $('bk').disabled=!i;$('nx').disabled=$('nr').disabled=i==F.ev.length-1;
+  rail(F,i);$('wy').innerHTML=words(F,i);picture(F,i)}
+const go=i=>{const t=top_();t.i=Math.max(0,Math.min(t.F.ev.length-1,i));sel=null;draw()};
+const stop=()=>{clearInterval(timer);timer=0;$('pl').textContent='Play'};
+/* ---------- algebra ---------- */
+function algebra(){
+  const n=A.n,cell=(...a)=>el(E.W(...a)),tb=(cap,f)=>`<table><caption>${cap}</caption><tr><th></th>${A.el.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${A.el.map((c,x)=>`<tr><th>${esc(c)}</th>${A.el.map((_,y)=>`<td>${f(x,y)}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('an').innerHTML=`<b>${esc(A.name||'Your algebra')}.</b> ${esc(A.tx||'')} In the table${A.k>2?'s':''}, x is the row and y the column.`;
+  $('al').innerHTML=A.k==2?tb('w(x, y)',(x,y)=>cell(x,y)):A.k==3?A.el.map((c,z)=>tb(`${A===ALG.z4?'x − y + z':'w(x, y, z)'} for z = ${esc(c)}`,(x,y)=>cell(x,y,z))).join(''):'';
+  const all=[A.el.map((_,i)=>i),...E.subs(A.el.map((_,i)=>i)).filter(B=>B.length>1).reverse()],no='–',P=p=>p.map(set).join(' | ');
+  $('tb').tBodies[0].innerHTML=all.map(D=>{const sb=E.subs(D),b=sb.filter(C=>E.absorbs(C,D,2)),c=sb.filter(C=>E.isCentral(C,D)),pc=E.PC(D),li=E.maxi(D).map(p=>[p,E.linear(D,p)]).filter(q=>q[1]);
+    return`<tr>${[['Domain',set(D)],['Binary absorbing',b.map(set).join('; ')||no],['Central',c.map(set).join('; ')||no],['PC congruence',pc?P(pc):no],['Linear congruence',li.map(([p,l])=>`${P(p)}, quotient Z${sub[l.p]}`).join('; ')||no]].map(([l,t])=>`<td class="m" data-l="${l}">${t}</td>`).join('')}</tr>`}).join('')}
+$('de').innerHTML=[
+['Weak near-unanimity operation','w(y, x, …, x) = w(x, y, x, …, x) = … = w(x, …, x, y) for all x and y. All operations here are also idempotent: w(x, …, x) = x.'],
+['Binary absorbing subuniverse','B such that some binary term t has t(B, D) ⊆ B and t(D, B) ⊆ B.'],
+['Central subuniverse','An absorbing C such that for every a in D outside C, the pair (a, a) is not in the subalgebra generated by {a} × C and C × {a}.'],
+['Irreducible congruence σ','σ is not an intersection of larger binary invariant relations that are stable under σ. The smallest such larger relation is called σ*. In the reductions, σ* is all of D × D.'],
+['Linear congruence','An irreducible σ for which the blocks of σ* become vector spaces over some Z_p modulo σ, compatible with the operation.'.replace('Z_p','Zₚ')],
+['PC congruence','An irreducible congruence that is not linear. A PC subuniverse is one of its blocks, if D/σ has no binary absorbing and no central subuniverse.'],
+['Four types (Lemma 13)','Every domain with more than one element that occurs in the algorithm has a binary absorbing, central, PC or linear subuniverse.'],
+['Cycle-consistent','For every variable, every value a and every closed walk of constraints at this variable, the walk connects a to a.'],
+['Linked','For every variable, any two of its values are connected by some closed walk of constraints.'],
+['Irreducible instance','Every instance built from projections of the constraints is fragmented, linked, or has a solution set that uses all values.'],
+['Crucial instance','It has no solution on the chosen blocks, but replacing any one constraint by all weaker ones creates a solution there.']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+/* ---------- own instance ---------- */
+$('oa').innerHTML=Object.entries(ALG).map(([k,a])=>`<option value="${k}">${esc(a.name)}</option>`).join('')+'<option value="own">Own operation</option>';
+$('oa').value='mix';$('oc').value='x y z: 001 010 100 ∗∗1\ny w: 11 0∗ ∗0\nz w: 00 1∗ 11';
+const hint=()=>{const m=[...new Set([...$('oe').value.replace(/\s/g,'')])].length,k=+$('ok').value;$('ol').textContent=k==2?`Values of w(x, y), one row for each x (${m*m} values)`:`Values of w(x, y, z): for each z, one row for each x (${m**3} values)`};
+$('oa').onchange=()=>{$('oo').hidden=$('oa').value!='own'};$('oe').oninput=$('ok').onchange=hint;hint();
+$('own').onsubmit=ev=>{ev.preventDefault();const old=[A,E,I,stack];
+  try{
+    let a=ALG[$('oa').value];
+    if(!a){const e=[...new Set([...$('oe').value.replace(/\s/g,'')])],k=+$('ok').value,n=e.length,f=[...$('of').value.replace(/\s/g,'')].map(c=>e.indexOf(c));
+      if(n<2||n>5)throw'Please give 2 to 5 different elements.';if(f.length!=n**k)throw`The operation needs ${n**k} values, there are ${f.length}.`;if(f.includes(-1))throw'The operation has a value that is not among the elements.';
+      /* typed row by row: z, then x, then y */
+      const w=(x,y,z)=>f[k==2?x*n+y:z*n*n+x*n+y];a=alg(e.join(''),k,w,'Your operation','');
+      for(let x=0;x<n;x++){if(w(x,x,x)!=x)throw`The operation is not idempotent: w(${Array(k).fill(e[x]).join(', ')}) = ${e[w(x,x,x)]}.`;
+        for(let y=0;y<n;y++)if(k==2?w(x,y)!=w(y,x):w(x,x,y)!=w(x,y,x)||w(x,x,y)!=w(y,x,x))throw`The operation is not a weak near-unanimity operation. Look at ${e[x]} and ${e[y]}.`}}
+    const V=[],cons=$('oc').value.split('\n').map(s=>s.trim()).filter(Boolean).map((l,i)=>{const m=l.match(/^([^:]+):(.*)$/);if(!m)throw`Line ${i+1} needs a colon after the variables.`;
+      const s=m[1].trim().split(/[\s,]+/),t=m[2].replaceAll('*',a.el.includes('*')?'*':'∗').trim().split(/[\s,]+/).filter(Boolean);if(s.length>3||new Set(s).size<s.length)throw`Line ${i+1} needs 1 to 3 different variables.`;if(s.some(v=>v.length>2))throw`Line ${i+1}: names of variables may have at most 2 characters.`;
+      if(!t.length)throw`Line ${i+1} has no tuples.`;for(const u of t)if([...u].length!=s.length||[...u].some(c=>!a.el.includes(c)))throw`Line ${i+1}: “${u}” is not a tuple of ${s.length} element${s.length>1?'s':''} of the algebra.`;
+      s.forEach(v=>V.includes(v)||V.push(v));return[s,`R${sub[(i+1)%10]}(${s.join(', ')})`,t.join(' ')]});
+    if(!cons.length)throw'Please write at least one constraint.';if(cons.length>9||V.length>7)throw'Please use at most 9 constraints and 7 variables.';
+    build(a,V,null,cons,6e7);ex='';sel=null;stop();$('er').textContent='';$('ds').textContent='This is your own instance. Tuples generated by w have been added to the constraints.';chips();algebra();draw();$('ctl').scrollIntoView({block:'start'})
+  }catch(e){[A,E,I,stack]=old;$('er').textContent=typeof e=='string'?e:e.message=='limit'||e instanceof RangeError?'This instance needs too many steps for this page. Please try fewer or smaller constraints.':'This instance could not be solved here.'}};
+/* ---------- events ---------- */
+$('ex').onclick=e=>{const b=e.target.closest('[data-k]');if(b){stop();open_(b.dataset.k)}};
+$('bk').onclick=()=>{stop();go(top_().i-1)};$('nx').onclick=()=>{stop();go(top_().i+1)};
+$('nr').onclick=()=>{stop();const{F,i}=top_();let j=i+1;while(j<F.ev.length-1&&!changed(F.ev[j]))j++;go(j)};
+$('ps').oninput=()=>{stop();go(+$('ps').value)};
+$('pl').onclick=()=>{if(timer)return stop();const t=top_();if(t.i==t.F.ev.length-1)go(0);$('pl').textContent='Pause';timer=setInterval(()=>{const t=top_();if(t.i<t.F.ev.length-1)go(t.i+1);if(t.i==t.F.ev.length-1)stop()},2600)};
+$('bc').onclick=e=>{const b=e.target.closest('[data-j]');if(b){stop();stack.length=+b.dataset.j+1;sel=null;draw()}};
+$('wy').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=subs_[b.dataset.s];if(stack.some(t=>t.F==s[1]))return;stop();stack.push({F:s[1],i:0,l:s[2]});sel=null;draw();$('ctl').scrollIntoView({block:'nearest'})};
+const pick=e=>{const g=e.target.closest('[data-c]');if(!g)return;const j=+g.dataset.c;sel=sel===j?null:j;const{F,i}=top_();picture(F,i);if(e.type=='keydown')$('st').querySelector(`[data-c="${j}"]`)?.focus()};
+$('st').onclick=pick;$('st').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}};
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='ArrowRight'){stop();go(top_().i+1)}if(e.key=='ArrowLeft'){stop();go(top_().i-1)}});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(EX[k]&&k!=ex){stop();open_(k,1)}});
+let wd=0;const ro=new ResizeObserver(()=>{const w=$('st').clientWidth;if(w!=wd&&stack.length){wd=w;const{F,i}=top_();picture(F,i)}});
+const start=d=>{const k=location.hash.slice(1);d=d||{};open_(EX[k]?k:EX[d.ex]?d.ex:'absorb',1);if(d.own)for(const i in d.own)$(i).value=d.own[i];$('oa').onchange();hint();if(d.i&&d.ex==ex)go(d.i);ro.observe($('st'))};
+const hot=globalThis.claude?.hot;hot?.snapshot?.(()=>({ex,i:stack[0].i,own:Object.fromEntries(['oa','oe','ok','of','oc'].map(i=>[i,$(i).value]))}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

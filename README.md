@@ -8,6 +8,7 @@ Interactive visualizations for teaching. Each one is a standalone page in its ow
 | Linear algebra | Change of basis diagrams | [`linear-algebra/change-of-basis`](linear-algebra/change-of-basis) |
 | Linear algebra | Permutation cycles (English only) | [`linear-algebra/permutations`](linear-algebra/permutations) |
 | Algebra | Group actions and the orbit-stabilizer theorem | [`algebra/group-actions`](algebra/group-actions) |
+| Constraint satisfaction | Zhuk’s algorithm for finite-domain CSPs (English only) | [`csp/zhuk-algorithm`](csp/zhuk-algorithm) |
 | Geometry | Einstein tile and other tilings | [`geometry/einstein-tile`](geometry/einstein-tile) |
 
 ## Put it online
@@ -19,11 +20,13 @@ In the repository, open **Settings → Pages**, choose **Deploy from a branch**,
 - `https://<username>.github.io/<repository>/linear-algebra/change-of-basis/`
 - `https://<username>.github.io/<repository>/linear-algebra/permutations/`
 - `https://<username>.github.io/<repository>/algebra/group-actions/`
+- `https://<username>.github.io/<repository>/csp/zhuk-algorithm/`
 - `https://<username>.github.io/<repository>/geometry/einstein-tile/`
 
 The continuity page opens in a given language with `#en`, `#de`, `#es`, `#fr`, `#it`, `#tr`, `#uk` or `#zh` at the end of its address.
 The change of basis page opens a given example with `#map`, `#change`, `#transition`, `#endo`, `#compose` or `#poly`, and in a given language with, for example, `#de-transition`.
 The group actions page opens a given example with `#cyc`, `#sq`, `#diag`, `#col`, `#face`, `#edge`, `#corn`, `#conj`, `#cau`, `#wie`, `#cos`, `#syl` or `#cnt`, and in a given language with, for example, `#de-wie`.
+The page on Zhuk’s algorithm opens a given example with `#horn`, `#twosat`, `#rps`, `#linear`, `#irreducible`, `#weaker`, `#absorb`, `#quotient`, `#lift`, `#nolift` or `#all`.
 The tiling page opens a given tiling with, for example, `#hat`, `#spectre` or `#penrose`.
 
 ## Add a visualization
